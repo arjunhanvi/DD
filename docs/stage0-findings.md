@@ -1,5 +1,17 @@
 # DDTube Stage 0 — de-risk findings
 
+> **HISTORICAL — the UI code described in sections A and B was reverted.**
+>
+> DDTube's direction changed: it is SmartTube with DDTube branding, not a redesign.
+> The navigation rail and the `PlayerInputCoordinator` input state machine were both
+> removed from the `ddtube` branch. They remain recoverable from commits `0cddd198e`
+> and `f1c2cb644` if ever wanted.
+>
+> Sections **C** (network and buffering baseline) and **E** (pre-existing upstream test
+> breakage) describe unmodified upstream code and are still accurate and useful.
+> Section C in particular records the starting state that any future performance work
+> must measure against.
+
 Stage 0 exists to prove the two highest-risk mechanisms before any UI work begins, and
 to record the *measured or source-verified* starting state of the network and playback
 stack before it is touched.

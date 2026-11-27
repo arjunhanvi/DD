@@ -54,14 +54,6 @@
     <!-- Old value: 238dp -->
     <dimen name="lb_browse_rows_margin_start">265dp</dimen>
 
-    <!-- DDTube navigation rail.
-         Collapsed width = the icon column only. The DDTube Browse theme points
-         browseRowsMarginStart at this, so content begins just right of the icons
-         and does NOT reflow when the rail expands: the expanded labels are drawn
-         over the rows instead, which is how the official TV app behaves and what
-         keeps expansion free of any measure/layout pass. -->
-    <dimen name="ddtube_nav_rail_collapsed_width">96dp</dimen>
-
     <!-- Make search bar more compact so more buttons could be added after it. -->
     <dimen name="lb_search_bar_items_width">600dp</dimen>
 

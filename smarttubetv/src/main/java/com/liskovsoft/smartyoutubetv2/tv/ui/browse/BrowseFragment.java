@@ -22,7 +22,6 @@ import androidx.leanback.widget.Presenter;
 import androidx.leanback.widget.PresenterSelector;
 import androidx.leanback.widget.TitleHelper;
 import com.liskovsoft.sharedutils.helpers.Helpers;
-import com.liskovsoft.smartyoutubetv2.common.misc.DDTubeFlags;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
@@ -388,22 +387,6 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
     private void startHeadersTransitionSafe(boolean withHeaders) {
         // Fix: IllegalStateException: "Can not perform this action after onSaveInstanceState"
         if (!Utils.checkActivity(getActivity())) {
-            return;
-        }
-
-        // DDTube: keep the navigation rail on screen.
-        //
-        // Leanback's model is binary: the sidebar is either fully shown or slid
-        // completely off screen. The official TV app instead keeps a permanent icon
-        // rail that only widens on focus. Suppressing the collapse leaves the headers
-        // permanently "shown", so the rows keep their browseRowsMarginStart indent and
-        // the rail stays visible; IconHeaderItemPresenter then fades the labels in and
-        // out from the focus select level, which is what produces the collapsed and
-        // expanded looks without any layout pass.
-        //
-        // Expanding only requests focus, never a fragment transition, so this also
-        // removes the transition entirely from D-pad navigation.
-        if (DDTubeFlags.NAV_RAIL_ENABLED && !withHeaders) {
             return;
         }
 

@@ -60,9 +60,9 @@ android {
         applicationId "com.arjunhanvi.ddtube"
         minSdkVersion project.properties.minSdkVersion
         targetSdkVersion project.properties.targetSdkVersion
-        // DDTube versioning is independent of upstream. See docs/VERSIONING.md.
-        versionCode 1
-        versionName "1.0.0"
+        // DDTube versioning is independent of upstream.
+        versionCode 2
+        versionName "1.0.1"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField "long", "TIMESTAMP", System.currentTimeMillis() + "L"
 

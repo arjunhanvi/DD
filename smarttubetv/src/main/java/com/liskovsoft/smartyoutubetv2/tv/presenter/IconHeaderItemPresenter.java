@@ -21,14 +21,11 @@ import com.bumptech.glide.load.engine.GlideException;
 import com.bumptech.glide.request.RequestListener;
 import com.bumptech.glide.request.target.Target;
 import com.liskovsoft.sharedutils.mylogger.Log;
-import com.liskovsoft.smartyoutubetv2.common.misc.DDTubeFlags;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
 public class IconHeaderItemPresenter extends RowHeaderPresenter {
     private static final String TAG = IconHeaderItemPresenter.class.getSimpleName();
-    /** Below this select level the rail label is taken out of the draw pass entirely. */
-    private static final float LABEL_VISIBILITY_THRESHOLD = 0.01f;
     private float mUnselectedAlpha;
     private final int mResId;
     private final String mIconUrl;
@@ -99,33 +96,6 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
     protected void onSelectLevelChanged(RowHeaderPresenter.ViewHolder holder) {
         holder.view.setAlpha(mUnselectedAlpha + holder.getSelectLevel() *
                 (1.0f - mUnselectedAlpha));
-
-        // DDTube: drive the collapsible navigation rail from the same select level.
-        if (DDTubeFlags.NAV_RAIL_ENABLED) {
-            applyRailSelectLevel(holder.view, holder.getSelectLevel());
-        }
-    }
-
-    /**
-     * DDTube: YouTube TV-style rail. The icon column stays put while the label fades
-     * in as the header gains focus.
-     *
-     * <p>Uses alpha plus VISIBLE/INVISIBLE deliberately -- never GONE, and never a
-     * LayoutParams width change -- so expanding the rail costs no measure/layout pass
-     * and cannot drop frames during D-pad navigation. The sidebar container is already
-     * wide enough ({@code lb_browse_headers_width} is 270dp), so the revealed label
-     * overlays the rows area instead of reflowing it, which is how the official app
-     * behaves.
-     */
-    private void applyRailSelectLevel(View rootView, float selectLevel) {
-        View label = rootView.findViewById(R.id.header_label);
-
-        if (label == null) {
-            return;
-        }
-
-        label.setAlpha(selectLevel);
-        label.setVisibility(selectLevel > LABEL_VISIBILITY_THRESHOLD ? View.VISIBLE : View.INVISIBLE);
     }
 
     private final RequestListener<Drawable> mErrorListener = new RequestListener<Drawable>() {
