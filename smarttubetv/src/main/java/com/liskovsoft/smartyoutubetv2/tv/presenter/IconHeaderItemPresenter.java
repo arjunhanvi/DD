@@ -29,6 +29,8 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
     private static final String TAG = IconHeaderItemPresenter.class.getSimpleName();
     /** Below this select level the rail label is taken out of the draw pass entirely. */
     private static final float LABEL_VISIBILITY_THRESHOLD = 0.01f;
+    /** Select level at which a row is treated as the current section. */
+    private static final float PILL_THRESHOLD = 0.99f;
     private float mUnselectedAlpha;
     private final int mResId;
     private final String mIconUrl;
@@ -118,14 +120,40 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
      * behaves.
      */
     private void applyRailSelectLevel(View rootView, float selectLevel) {
-        View label = rootView.findViewById(R.id.header_label);
+        TextView label = rootView.findViewById(R.id.header_label);
 
-        if (label == null) {
-            return;
+        if (label != null) {
+            label.setAlpha(selectLevel);
+            label.setVisibility(selectLevel > LABEL_VISIBILITY_THRESHOLD ? View.VISIBLE : View.INVISIBLE);
         }
 
-        label.setAlpha(selectLevel);
-        label.setVisibility(selectLevel > LABEL_VISIBILITY_THRESHOLD ? View.VISIBLE : View.INVISIBLE);
+        applySelectedPill(rootView, label, selectLevel >= PILL_THRESHOLD);
+    }
+
+    /**
+     * DDTube: draws the selected navigation row as a near-white pill with a dark icon
+     * and label, per the reference screenshots.
+     *
+     * <p>Only a background drawable, a colour filter and a text colour change, so
+     * nothing is re-measured as selection moves between rows.
+     */
+    private void applySelectedPill(View rootView, TextView label, boolean selected) {
+        Context context = rootView.getContext();
+
+        rootView.setBackgroundResource(selected ? R.drawable.ddtube_nav_selected_pill : 0);
+
+        int tint = ContextCompat.getColor(context,
+                selected ? R.color.ddtube_background : R.color.ddtube_text_primary);
+
+        ImageView icon = rootView.findViewById(R.id.header_icon);
+
+        if (icon != null) {
+            icon.setColorFilter(tint);
+        }
+
+        if (label != null) {
+            label.setTextColor(tint);
+        }
     }
 
     private final RequestListener<Drawable> mErrorListener = new RequestListener<Drawable>() {

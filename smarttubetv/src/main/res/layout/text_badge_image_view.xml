@@ -28,7 +28,7 @@
         <TextView android:visibility="invisible"
                   android:id="@+id/extra_text_badge"
                   android:layout_marginEnd="@dimen/lb_basic_card_info_badge_margin"
-                  android:background="@color/black"
+                  android:background="@drawable/ddtube_duration_badge"
                   android:layout_width="wrap_content"
                   android:layout_height="wrap_content"
                   android:maxLines="1"
@@ -47,4 +47,12 @@
             android:max="100"
             android:progress="45"/>
     </LinearLayout>
+    <!-- DDTube: focus outline, drawn last so it sits above the thumbnail.
+         Toggled from ComplexImageCardView.setSelected(). -->
+    <View
+        android:id="@+id/ddtube_focus_border"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone"
+        android:background="@drawable/ddtube_card_focus_border" />
 </merge>

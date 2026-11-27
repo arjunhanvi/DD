@@ -36,6 +36,8 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.SubtitleTrack;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.ScreensaverManager;
+import com.liskovsoft.smartyoutubetv2.common.misc.DDTubeFlags;
+import com.liskovsoft.smartyoutubetv2.common.misc.input.PlayerInputCoordinator;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SearchData;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
@@ -142,9 +144,55 @@ public class PlayerUIController extends BasePlayerController {
             return true; // don't show UI
         }
 
+        // DDTube: state-based fallback.
+        //
+        // Deliberately consulted AFTER the upstream chain, never instead of it. Every
+        // existing handler, tweak and user shortcut keeps priority, so this cannot
+        // change any behaviour that already works; it only gives a defined meaning to
+        // keys upstream left unclaimed in a given state. Anything the coordinator does
+        // not claim falls straight through, which is what keeps SponsorBlock skipping
+        // and chapter navigation untouched.
+        if (DDTubeFlags.INPUT_STATE_MACHINE_ENABLED && handleStateBasedInput(keyCode)) {
+            return true;
+        }
+
         enableUiAutoHideTimeout();
 
         return false;
+    }
+
+    private boolean handleStateBasedInput(int keyCode) {
+        if (getPlayer() == null) {
+            return false;
+        }
+
+        PlayerInputCoordinator.State state = PlayerInputCoordinator.resolveState(
+                false, // a modal dialog owns input before this controller ever sees it
+                false, // seek state lives in the fragment; SEEKING only ever passes through
+                getPlayer().isSuggestionsShown(),
+                getPlayer().isOverlayShown());
+
+        PlayerInputCoordinator.Action action = PlayerInputCoordinator.map(
+                state, keyCode, getPlayerData().getOKButtonBehavior() == PlayerData.OK_UI_AND_PAUSE);
+
+        switch (action) {
+            case SHOW_CONTROLS:
+                getPlayer().showOverlay(true);
+                return true;
+            case SHOW_SUGGESTIONS:
+                getPlayer().showSuggestions(true);
+                return true;
+            case HIDE_OVERLAY:
+                getPlayer().showOverlay(false);
+                return true;
+            case TOGGLE_PLAY_PAUSE:
+                getPlayer().setPlayWhenReady(!getPlayer().getPlayWhenReady());
+                return true;
+            default:
+                // PASS_THROUGH, SEEK_* and EXIT_PLAYER stay with the existing handling:
+                // Leanback already seeks on LEFT/RIGHT and upstream owns BACK.
+                return false;
+        }
     }
 
     private void onSubtitleClicked(int buttonState) {

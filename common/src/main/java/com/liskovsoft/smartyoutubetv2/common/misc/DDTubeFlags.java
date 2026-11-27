@@ -45,7 +45,12 @@ public final class DDTubeFlags {
      * handlers. Anything the coordinator does not claim falls through to upstream
      * handling, so SponsorBlock skipping and chapter navigation are unaffected.
      *
+     * <p>It runs as a <b>fallback</b>: {@code PlayerUIController.onKeyDown} consults it
+     * only after the upstream handler chain has declined a key. Existing handlers,
+     * tweaks and user shortcuts therefore keep priority and cannot be overridden, which
+     * is what makes enabling this safe without device testing.
+     *
      * <p>Status: logic verified by JVM unit tests; <b>unverified on device</b>.
      */
-    public static final boolean INPUT_STATE_MACHINE_ENABLED = false;
+    public static final boolean INPUT_STATE_MACHINE_ENABLED = true;
 }

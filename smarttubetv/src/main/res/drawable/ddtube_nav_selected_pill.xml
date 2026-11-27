@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    DDTube: selected navigation row.
+
+    The reference shows the current sidebar item as a near-white rounded pill carrying
+    a DARK icon and label - an inversion rather than a tint, which makes it the single
+    strongest focus signal on the home screen.
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+       android:shape="rectangle">
+    <solid android:color="@color/ddtube_card_selected" />
+    <corners android:radius="@dimen/ddtube_nav_pill_radius" />
+</shape>

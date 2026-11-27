@@ -3,7 +3,12 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="horizontal">
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:paddingStart="@dimen/ddtube_nav_row_padding_h"
+    android:paddingEnd="@dimen/ddtube_nav_row_padding_h"
+    android:paddingTop="@dimen/ddtube_nav_row_padding_v"
+    android:paddingBottom="@dimen/ddtube_nav_row_padding_v">
 
     <ImageView
         android:id="@+id/header_icon"

@@ -30,6 +30,8 @@ public class ComplexImageView extends RelativeLayout {
     private ProgressBar mProgressBar;
     private TextView mBadgeText;
     private ViewGroup mProgressContainer;
+    /** DDTube: white outline shown while the card holds focus. */
+    private View mFocusBorder;
     private int mPreviewWidth;
     private int mPreviewHeight;
     private Runnable mCreateAndStartPlayer;
@@ -59,6 +61,21 @@ public class ComplexImageView extends RelativeLayout {
         mProgressBar = findViewById(R.id.clip_progress);
         mProgressContainer = findViewById(R.id.clip_info);
         mPreviewContainer = findViewById(R.id.preview_container);
+        mFocusBorder = findViewById(R.id.ddtube_focus_border);
+    }
+
+    /**
+     * DDTube: show or hide the focus outline.
+     *
+     * <p>The reference screenshots signal focus with a white border around the
+     * thumbnail, corner radius preserved, rather than by scaling the card. Toggling a
+     * pre-inflated overlay's visibility costs no inflation and no layout pass, so it
+     * stays cheap during fast D-pad movement.
+     */
+    public void setFocusBorderVisible(boolean visible) {
+        if (mFocusBorder != null) {
+            mFocusBorder.setVisibility(visible ? View.VISIBLE : View.GONE);
+        }
     }
 
     /**

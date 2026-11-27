@@ -1,12 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- MOD: intention to replace class name with custom one -->
+<!--
+    MOD (DDTube): player transport row rebuilt to the reference screenshot.
 
-<!-- Note: clipChildren/clipToPadding false are needed to apply shadows to child
-     views with no padding of their own. Also to allow for negative margin on description. -->
+    Layout from the reference, top to bottom:
+      - title / channel / metadata block (description_dock) with the channel avatar
+      - full-width timeline, CURRENT TIME at the far left, TOTAL DURATION at the far right
+      - control row in three groups: left (avatar + pills), centre (prev / large play /
+        next), right (actions)
+
+    Upstream placed both time labels together on the right. The reference splits them to
+    opposite ends of the timeline, which is the change that most affects how "YouTube"
+    the player reads.
+
+    Every view id that application code looks up is preserved - controls_dock,
+    current_time, description_dock, image, playback_progress, secondary_controls_dock,
+    thumbs_row, total_time, transport_row, plus quality_info, date_time, ending_time,
+    top_edge, time_info, additional_info and thumbs_row_wrapper - so no presenter loses
+    a view. Only their positions change.
+-->
 
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:clipChildren="false"
@@ -16,6 +32,8 @@
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent" >
+
+        <!-- Title / channel / metadata, plus the channel avatar. -->
         <LinearLayout
             android:id="@+id/controls_card"
             android:layout_width="match_parent"
@@ -44,6 +62,8 @@
                 android:clipToPadding="false"
                 android:gravity="bottom" />
         </LinearLayout>
+
+        <!-- Seek-preview thumbnails. -->
         <LinearLayout
             android:id="@+id/thumbs_row_wrapper"
             android:visibility="invisible"
@@ -52,18 +72,20 @@
             android:layout_gravity="bottom"
             android:orientation="vertical"
             android:layout_marginBottom="@dimen/lb_playback_transport_thumbs_bottom_margin" >
+
             <com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.seekpreview.ThumbsBar
                 android:id="@+id/thumbs_row"
                 android:orientation="horizontal"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content" />
+
             <TextView
                 android:id="@+id/thumbs_row_title"
                 android:visibility="gone"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
-                android:text="Hello World!"
+                android:text="@string/app_name"
                 style="?attr/playbackControlsTimeStyle" />
         </LinearLayout>
     </FrameLayout>
@@ -85,123 +107,115 @@
                       android:focusable="true"
                       android:layout_height="1dp"/>
 
-        <!-- Original top player row -->
-        <!--
-        <FrameLayout
-            android:id="@+id/controls_dock"
+        <!-- Quality / clock readouts, right aligned above the timeline. -->
+        <RelativeLayout android:id="@+id/additional_info"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layoutDirection="ltr"
+                        android:focusable="false" >
+            <TextView
+                android:id="@+id/quality_info"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentEnd="true"
+                style="?attr/playbackControlsTimeStyle" />
+            <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.time.DateTimeView
+                android:id="@+id/date_time"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentEnd="true"
+                android:layout_below="@+id/quality_info"
+                style="?attr/playbackControlsTimeStyle" />
+        </RelativeLayout>
+
+        <!-- DDTube: timeline with the elapsed time at the far left and the total
+             duration at the far right, as in the reference. -->
+        <RelativeLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layoutDirection="ltr"
-            android:layout_marginLeft="@dimen/lb_playback_transport_controlbar_margin_start"
-        />
-        -->
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            tools:ignore="RtlHardcoded" >
 
-        <RelativeLayout android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layoutDirection="ltr"
-                        android:layout_marginLeft="@dimen/lb_playback_transport_controlbar_margin_start"
-                        tools:ignore="RtlHardcoded" >
+            <TextView
+                android:id="@+id/current_time"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentStart="true"
+                android:layout_centerVertical="true"
+                style="?attr/playbackControlsTimeStyle" />
+
+            <TextView
+                android:id="@+id/total_time"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true"
+                style="?attr/playbackControlsTimeStyle" />
+
+            <com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.misc.SeekBar
+                android:id="@+id/playback_progress"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/lb_playback_transport_progressbar_height"
+                android:layout_toEndOf="@+id/current_time"
+                android:layout_toStartOf="@+id/total_time"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="@dimen/ddtube_timeline_label_gap"
+                android:layout_marginEnd="@dimen/ddtube_timeline_label_gap"
+                android:focusable="true"
+                android:focusableInTouchMode="true" />
+        </RelativeLayout>
+
+        <!-- DDTube: control row. Primary transport centred, secondary actions right,
+             matching the three-group arrangement in the reference. -->
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layoutDirection="ltr"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:layout_marginTop="@dimen/ddtube_control_row_margin_top"
+            tools:ignore="RtlHardcoded" >
 
             <FrameLayout
                 android:id="@+id/controls_dock"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_alignParentStart="true"
-            />
+                android:layout_centerHorizontal="true" />
 
-            <RelativeLayout android:id="@+id/additional_info"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layoutDirection="ltr"
-                            android:layout_gravity="bottom"
-                            android:layout_alignParentEnd="true"
-                            android:layout_centerVertical="true"
-                            android:focusable="false" >
-                <TextView
-                    android:id="@+id/quality_info"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_alignParentEnd="true"
-                    style="?attr/playbackControlsTimeStyle" />
-                <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.time.DateTimeView
-                    android:id="@+id/date_time"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_alignParentEnd="true"
-                    android:layout_below="@+id/quality_info"
-                    style="?attr/playbackControlsTimeStyle" />
-            </RelativeLayout>
-        </RelativeLayout>
-
-        <com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.misc.SeekBar
-            android:id="@+id/playback_progress"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/lb_playback_transport_progressbar_height"
-            android:focusable="true"
-            android:focusableInTouchMode="true" />
-
-        <RelativeLayout android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layoutDirection="ltr"
-                        android:layout_marginLeft="@dimen/lb_playback_transport_controlbar_margin_start"
-                        tools:ignore="RtlHardcoded" >
             <FrameLayout
                 android:id="@+id/secondary_controls_dock"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_alignParentStart="true" >
-            </FrameLayout>
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true" />
 
+            <!-- Retained for the "ends at" readout and its separator; positioned out of
+                 the way of the three control groups. -->
             <RelativeLayout android:id="@+id/time_info"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layoutDirection="ltr"
-                            android:layout_gravity="bottom"
-                            android:layout_alignParentEnd="true"
+                            android:layout_alignParentStart="true"
                             android:layout_centerVertical="true"
+                            android:layoutDirection="ltr"
                             android:focusable="false" >
                 <TextView
                     android:id="@+id/ending_time"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_alignParentEnd="true"
+                    android:layout_alignParentStart="true"
                     style="?attr/playbackControlsTimeStyle" />
-
-                <RelativeLayout android:id="@+id/current_time_wrapper"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layoutDirection="ltr"
-                                android:layout_alignParentEnd="true"
-                                android:layout_below="@+id/ending_time"
-                                android:focusable="false" >
-                    <TextView
-                        android:id="@+id/current_time"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_toStartOf="@+id/separate_time"
-                        android:layout_marginStart="@dimen/lb_playback_transport_time_margin"
-                        style="?attr/playbackControlsTimeStyle" />
-
-                    <TextView
-                        android:id="@+id/separate_time"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/lb_playback_time_separator"
-                        android:layout_toStartOf="@+id/total_time"
-                        android:layout_marginStart="@dimen/lb_playback_transport_time_margin"
-                        style="?attr/playbackControlsTimeStyle" />
-
-                    <TextView
-                        android:id="@+id/total_time"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentEnd="true"
-                        android:layout_marginStart="@dimen/lb_playback_transport_time_margin"
-                        style="?attr/playbackControlsTimeStyle" />
-                </RelativeLayout>
+                <TextView
+                    android:id="@+id/separate_time"
+                    android:visibility="gone"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/lb_playback_time_separator"
+                    android:layout_below="@+id/ending_time"
+                    style="?attr/playbackControlsTimeStyle" />
             </RelativeLayout>
         </RelativeLayout>
-
 
     </com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowView>
 </LinearLayout>

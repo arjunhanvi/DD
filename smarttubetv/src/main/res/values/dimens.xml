@@ -60,7 +60,10 @@
          and does NOT reflow when the rail expands: the expanded labels are drawn
          over the rows instead, which is how the official TV app behaves and what
          keeps expansion free of any measure/layout pass. -->
-    <dimen name="ddtube_nav_rail_collapsed_width">96dp</dimen>
+    <dimen name="ddtube_nav_rail_collapsed_width">80dp</dimen>
+    <!-- Expanded panel width. Reference: content starts ~8% collapsed and
+         ~27% expanded; on a 960dp-wide TV that is ~77dp and ~259dp. -->
+    <dimen name="ddtube_nav_rail_expanded_width">260dp</dimen>
 
     <!-- DDTube type scale. Tuned for a 1080p TV panel at normal viewing distance,
          matching the hierarchy measured from the reference screenshots. -->
@@ -151,4 +154,17 @@
     <dimen name="tooltip_vertical_padding_mod">6.5dp</dimen>
     <dimen name="tooltip_y_offset_non_touch_mod">0dp</dimen>
     <dimen name="tooltip_y_offset_touch_mod">16dp</dimen>
+
+    <!-- DDTube card focus treatment, per the reference screenshots: a white border
+         around the thumbnail with the corner radius preserved, no scale-up. -->
+    <dimen name="ddtube_card_focus_stroke">3dp</dimen>
+    <dimen name="ddtube_card_corner_radius">12dp</dimen>
+
+    <!-- DDTube player: gap between the timeline and the time labels at each end,
+         and the breathing room above the control row. -->
+    <dimen name="ddtube_timeline_label_gap">16dp</dimen>
+    <dimen name="ddtube_control_row_margin_top">12dp</dimen>
+    <dimen name="ddtube_nav_pill_radius">28dp</dimen>
+    <dimen name="ddtube_nav_row_padding_h">16dp</dimen>
+    <dimen name="ddtube_nav_row_padding_v">10dp</dimen>
 </resources>

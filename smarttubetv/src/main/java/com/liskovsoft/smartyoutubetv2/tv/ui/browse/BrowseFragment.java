@@ -48,6 +48,12 @@ import java.util.Map;
  */
 public class BrowseFragment extends BrowseSupportFragment implements BrowseView {
     private static final String TAG = BrowseFragment.class.getSimpleName();
+    /** DDTube navigation rail. See {@link #setupNavRail()}. */
+    private static final int NAV_RAIL_ANIM_MS = 200;
+    private View mRowsContainer;
+    private View mHeadersDock;
+    private float mNavRailShiftPx;
+    private Boolean mNavRailExpanded;
     private ArrayObjectAdapter mSectionRowAdapter;
     private BrowsePresenter mBrowsePresenter;
     private Map<Integer, BrowseSection> mSections;
@@ -103,6 +109,8 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
     @Override
     public void onActivityCreated(Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
+
+        setupNavRail();
 
         setupEventListeners();
 
@@ -385,6 +393,107 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
     /**
      * Fix: IllegalStateException: "Can not perform this action after onSaveInstanceState"
      */
+    /**
+     * DDTube: YouTube TV-style navigation rail.
+     *
+     * <p>The reference screenshots show the sidebar collapsed to an icon column with
+     * content starting at roughly 8% of the screen width, and expanded with labels and
+     * content starting at roughly 27%. Crucially the content <b>shifts right</b> on
+     * expand; the panel does not overlay it.
+     *
+     * <p>Leanback cannot express that natively: its sidebar is either fully shown or
+     * slid entirely off screen, and the rows' indent comes from a single theme value.
+     * So the collapse transition is suppressed (the rail stays on screen, rows keep the
+     * collapsed indent from {@code browseRowsMarginStart}) and the shift is produced by
+     * translating the rows container instead.
+     *
+     * <p>Using translationX rather than a margin change is deliberate: translation is a
+     * draw-time transform, so expanding costs no measure or layout pass on a container
+     * holding every visible shelf. Labels cross-fade over the same interval.
+     */
+    private void setupNavRail() {
+        if (!DDTubeFlags.NAV_RAIL_ENABLED) {
+            return;
+        }
+
+        View root = getView();
+
+        if (root == null) {
+            return;
+        }
+
+        mRowsContainer = root.findViewById(androidx.leanback.R.id.scale_frame);
+        mHeadersDock = root.findViewById(androidx.leanback.R.id.browse_headers_dock);
+
+        if (mRowsContainer == null || mHeadersDock == null) {
+            return;
+        }
+
+        float collapsed = getResources().getDimension(R.dimen.ddtube_nav_rail_collapsed_width);
+        float expanded = getResources().getDimension(R.dimen.ddtube_nav_rail_expanded_width);
+        mNavRailShiftPx = Math.max(0f, expanded - collapsed);
+
+        // A global focus listener is used rather than per-view listeners because the
+        // header rows are recycled; this survives recycling and section changes.
+        root.getViewTreeObserver().addOnGlobalFocusChangeListener(
+                (oldFocus, newFocus) -> applyNavRailState(isInsideHeaders(newFocus)));
+
+        // Start collapsed.
+        applyNavRailState(false);
+    }
+
+    private boolean isInsideHeaders(View view) {
+        if (view == null || mHeadersDock == null) {
+            return false;
+        }
+
+        for (android.view.ViewParent p = view.getParent(); p != null; p = p.getParent()) {
+            if (p == mHeadersDock) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private void applyNavRailState(boolean expanded) {
+        if (mRowsContainer == null || mNavRailExpanded != null && mNavRailExpanded == expanded) {
+            return;
+        }
+
+        mNavRailExpanded = expanded;
+
+        mRowsContainer.animate()
+                .translationX(expanded ? mNavRailShiftPx : 0f)
+                .setDuration(NAV_RAIL_ANIM_MS)
+                .start();
+
+        setNavLabelsVisible(expanded);
+    }
+
+    /**
+     * Cross-fades the sidebar labels. Alpha only, and visibility never goes to GONE, so
+     * no row is ever re-measured while the rail opens or closes.
+     */
+    private void setNavLabelsVisible(boolean visible) {
+        HeadersSupportFragment headers = getHeadersSupportFragment();
+
+        if (headers == null || headers.getVerticalGridView() == null) {
+            return;
+        }
+
+        androidx.leanback.widget.VerticalGridView grid = headers.getVerticalGridView();
+
+        for (int i = 0; i < grid.getChildCount(); i++) {
+            View label = grid.getChildAt(i).findViewById(R.id.header_label);
+
+            if (label != null) {
+                label.setVisibility(View.VISIBLE);
+                label.animate().alpha(visible ? 1f : 0f).setDuration(NAV_RAIL_ANIM_MS).start();
+            }
+        }
+    }
+
     private void startHeadersTransitionSafe(boolean withHeaders) {
         // Fix: IllegalStateException: "Can not perform this action after onSaveInstanceState"
         if (!Utils.checkActivity(getActivity())) {

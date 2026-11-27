@@ -32,8 +32,10 @@ public class ViewUtil {
     /**
      * Focused card zoom factor
      */
-    public static final int FOCUS_ZOOM_FACTOR = FocusHighlight.ZOOM_FACTOR_SMALL;
-    //public static final int FOCUS_ZOOM_FACTOR = FocusHighlight.ZOOM_FACTOR_NONE;
+    // DDTube: the reference signals focus with a white border around the thumbnail,
+    // not by scaling the card. Zoom stays off so the border is the only focus cue
+    // and shelves do not reflow on every focus move.
+    public static final int FOCUS_ZOOM_FACTOR = FocusHighlight.ZOOM_FACTOR_NONE;
     /**
      * Dim focused card?
      */

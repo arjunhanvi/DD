@@ -94,6 +94,9 @@ public class ComplexImageCardView extends ImageCardView {
     public void setSelected(boolean selected) {
         super.setSelected(selected);
 
+        // DDTube: the white outline is the primary focus signal (see VISUAL-SPEC.md).
+        mComplexImageView.setFocusBorderVisible(selected);
+
         if (mIsCardTextAutoScrollEnabled) {
             enableTitleAnimation(selected);
             enableContentAnimation(selected);
