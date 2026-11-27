@@ -71,3 +71,9 @@ tmp/
 fabric.properties
 *BAK.java
 hs_err_pid*.log
+
+# DDTube signing secrets - never commit
+keystore.properties
+*.jks
+*.p12
+/keys/

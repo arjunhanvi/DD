@@ -68,4 +68,18 @@
     <color name="lb_speech_orb_not_recording">@color/orb_color</color>
     <color name="lb_speech_orb_not_recording_pulsed">@color/orb_bright_color</color>
     <color name="lb_speech_orb_not_recording_icon">@color/orb_icon_color</color>
+
+    <!-- ===================== DDTube design system ===================== -->
+    <!-- Additive only. Nothing above is modified, so every upstream colour
+         scheme keeps its original appearance. -->
+    <color name="ddtube_background">#0F0F0F</color>       <!-- app / shelf background -->
+    <color name="ddtube_surface">#212121</color>          <!-- raised surfaces, dialogs -->
+    <color name="ddtube_card">#1C1C1C</color>             <!-- video card body -->
+    <color name="ddtube_card_selected">#F1F1F1</color>    <!-- focused card body -->
+    <color name="ddtube_text_primary">#FFFFFF</color>
+    <color name="ddtube_text_secondary">#AAAAAA</color>
+    <color name="ddtube_accent">#FF0000</color>           <!-- brand red -->
+    <color name="ddtube_accent_dim">#CC0000</color>       <!-- pressed / secondary progress -->
+    <color name="ddtube_progress_track">#5C5C5C</color>   <!-- unplayed timeline -->
+    <color name="ddtube_focus_outline">#FFFFFF</color>
 </resources>

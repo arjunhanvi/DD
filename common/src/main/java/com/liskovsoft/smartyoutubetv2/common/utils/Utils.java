@@ -109,7 +109,14 @@ import okhttp3.Request;
 import okhttp3.Response;
 
 public class Utils {
+    // DDTube package ids are listed first so backup/restore prefers DDTube's own
+    // data. The upstream SmartTube ids are intentionally retained: they let a user
+    // coming from SmartTube restore their existing settings, history and prefs into
+    // DDTube. DDTube installs alongside those apps rather than replacing them.
     public static final String[] KNOWN_PACKAGES = {
+            "com.arjunhanvi.ddtube",
+            "com.arjunhanvi.ddtube.beta",
+            "com.arjunhanvi.ddtube.fdroid",
             "com.liskovsoft.smarttubetv.beta",
             "com.teamsmart.videomanager.tv",
             "org.smarttube.beta",

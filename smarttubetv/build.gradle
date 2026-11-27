@@ -54,11 +54,15 @@ android {
     
     defaultConfig {
         // values linked with applicationId: searchable.searchSuggestAuthority, searchable.searchSuggestIntentData, VideoContract.CONTENT_AUTHORITY
-        applicationId "app.smarttube"
+        // DDTube: distinct application id so DDTube installs alongside the official
+        // YouTube app (com.google.android.youtube.tv) and upstream SmartTube
+        // (org.smarttube.*/app.smarttube) without replacing either.
+        applicationId "com.arjunhanvi.ddtube"
         minSdkVersion project.properties.minSdkVersion
         targetSdkVersion project.properties.targetSdkVersion
-        versionCode 2475
-        versionName "32.85"
+        // DDTube versioning is independent of upstream. See docs/VERSIONING.md.
+        versionCode 1
+        versionName "1.0.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField "long", "TIMESTAMP", System.currentTimeMillis() + "L"
 
@@ -119,18 +123,18 @@ android {
         }
     }
 
-    // naming example: SmartYouTubeTV_Xwalk_v6.8.12_r.apk
-    // https://stackoverflow.com/questions/18332474/how-to-set-versionname-in-apk-filename-using-gradle
+    // DDTube release naming. Release outputs are named exactly DDTube-<abi>.apk so
+    // they can be uploaded to GitHub Releases unchanged and served from the stable
+    // direct-download URL used by Downloader on the TV:
+    //   https://github.com/arjunhanvi/DD/releases/latest/download/DDTube-universal.apk
+    // Debug outputs get a -debug suffix so they can never be published by mistake.
     applicationVariants.all { variant ->
         variant.outputs.all { output ->
-            def project = "SmartTube"
-            def flavor = variant.productFlavors[-1].name.substring(2) // remove st prefix
-            def buildType = variant.buildType.name.take(1)
-            def version = variant.versionName
             def arch = output.getFilter(com.android.build.OutputFile.ABI)
             arch = arch != null ? arch : "universal"
 
-            def newApkName = sprintf("%s_%s_%s_%s.apk", [project, flavor, version, arch])
+            def suffix = variant.buildType.name == "release" ? "" : "-" + variant.buildType.name
+            def newApkName = sprintf("DDTube-%s%s.apk", [arch, suffix])
 
             // gradle 4.6 migration
             output.outputFileName = new File(newApkName)
@@ -160,15 +164,16 @@ android {
     // NOTE: The main goal of prefixing a flavor is to group flavors' folders together
     productFlavors {
         stbeta {
-            applicationId "org.smarttube.beta"
+            applicationId "com.arjunhanvi.ddtube.beta"
             targetSdkVersion project.properties.compileSdkVersion
         }
         ststable {
-            applicationId "org.smarttube.stable"
+            // Primary DDTube build. This is the flavor that ships.
+            applicationId "com.arjunhanvi.ddtube"
             targetSdkVersion project.properties.compileSdkVersion
         }
         stfdroid {
-            applicationId "app.smarttube.fdroid"
+            applicationId "com.arjunhanvi.ddtube.fdroid"
             minSdkVersion 21
             targetSdkVersion project.properties.compileSdkVersion
 
@@ -236,15 +241,18 @@ dependencies {
     implementation 'io.reactivex.rxjava2:rxandroid:' + rxAndroidVersion
     implementation 'io.reactivex.rxjava2:rxjava:' + rxJavaVersion
 
-    // Add the Firebase Crashlytics SDK.
-
-    stbetaImplementation('com.google.firebase:firebase-crashlytics:' + firebaseCrashlyticsVersion) {
-        transitive = true
-    }
-
-    ststableImplementation('com.google.firebase:firebase-crashlytics:' + firebaseCrashlyticsVersion) {
-        transitive = true
-    }
+    // DDTube: Firebase Crashlytics removed.
+    //
+    // Upstream shipped a google-services.json for the 'smarttube-tv' Firebase
+    // project, which would have sent DDTube crash reports to the upstream
+    // author's account. That config has been removed from this repository, so
+    // the Crashlytics SDK would have no configuration to initialise against.
+    // Dropping the dependency keeps startup safe and the APK smaller. If crash
+    // reporting is wanted later, create a DDTube-owned Firebase project and add
+    // its own google-services.json.
+    //
+    // stbetaImplementation('com.google.firebase:firebase-crashlytics:' + firebaseCrashlyticsVersion) { transitive = true }
+    // ststableImplementation('com.google.firebase:firebase-crashlytics:' + firebaseCrashlyticsVersion) { transitive = true }
 
     // debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.14'
 
