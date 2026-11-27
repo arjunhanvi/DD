@@ -85,6 +85,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
     private boolean mIsLongSpeedListEnabled;
     private boolean mIsExtraLongSpeedListEnabled;
     private int mPlayerDataSource;
+    private boolean mIsMediaHttp2Enabled;
     private boolean mUnlockAllFormats;
     private boolean mIsBufferOnStreamsDisabled;
     private boolean mIsSectionPlaylistEnabled;
@@ -291,6 +292,33 @@ public class PlayerTweaksData implements ProfileChangeListener {
 
     public int getPlayerDataSource() {
         return mPlayerDataSource;
+    }
+
+    /**
+     * DDTube: whether media segment downloads may negotiate HTTP/2.
+     *
+     * <p>Upstream pins the shared OkHttp client to HTTP/1.1 in
+     * {@code OkHttpCommons.fixStreamResetError()} to work around
+     * {@code StreamResetException: stream was reset: CANCEL}, which appeared when
+     * streams were frequently interrupted and recreated. That client is used for API
+     * and extraction calls as well as media, and it lives in the SharedModules git
+     * submodule, so it cannot be changed from this repository.
+     *
+     * <p>This flag instead applies only to the ExoPlayer media data source, built in
+     * {@code ExoMediaSourceFactory}. Segment downloads are long-lived sequential reads,
+     * which is the traffic most likely to benefit from multiplexing and least likely to
+     * trigger the reset bug. API traffic is untouched.
+     *
+     * <p>Defaults to {@code false}: identical to upstream until measured on the target
+     * device. Toggle it and compare with the built-in diagnostics before deciding.
+     */
+    public boolean isMediaHttp2Enabled() {
+        return mIsMediaHttp2Enabled;
+    }
+
+    public void setMediaHttp2Enabled(boolean enabled) {
+        mIsMediaHttp2Enabled = enabled;
+        persistData();
     }
 
     public void setPlayerDataSource(int dataSource) {
@@ -783,13 +811,22 @@ public class PlayerTweaksData implements ProfileChangeListener {
         mIsAudioFocusEnabled = Helpers.parseBoolean(split, 54, true);
         mIsDontResizeVideoToFitDialogEnabled = Helpers.parseBoolean(split, 55, false);
         mIsSuggestionsHorizontallyScrolled = Helpers.parseBoolean(split, 56, false);
-        mIsQuickSkipShortsAltEnabled = Helpers.parseBoolean(split, 57, false);
+        // DDTube: default ON so Shorts navigate vertically with UP/DOWN, as on the
+        // official app (DOWN = next Short, UP = previous). LEFT/RIGHT already move
+        // between Shorts via mIsQuickSkipShortsEnabled, so both axes now work and the
+        // Shorts player behaves like a vertical feed rather than a single video.
+        // Only applies while the controls overlay is hidden, so it never steals keys
+        // from the control row. Still user-overridable in Settings.
+        mIsQuickSkipShortsAltEnabled = Helpers.parseBoolean(split, 57, true);
         mIsQuickSkipVideosAltEnabled = Helpers.parseBoolean(split, 58, false);
         mIsAudioTimeStretchingEnabled = Helpers.parseBoolean(split, 59, true);
         mIsQueueRespectsPlaybackMode = Helpers.parseBoolean(split, 60, false);
         //mIsSabrLiveEnabled = Helpers.parseBoolean(split, 61, false);
         mIsLiveEdgeEnabled = Helpers.parseBoolean(split, 62, false);
         mIsQuickSkipChaptersEnabled = Helpers.parseBoolean(split, 63, false);
+        // DDTube: HTTP/2 for media segment traffic. Default OFF so behaviour matches
+        // upstream until it has been measured on the target device. See getter javadoc.
+        mIsMediaHttp2Enabled = Helpers.parseBoolean(split, 64, false);
 
         updateDefaultValues();
     }
@@ -818,7 +855,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
                 mIsOculusQuestFixEnabled, null, mIsExtraLongSpeedListEnabled, mIsQuickSkipVideosEnabled, mIsNetworkErrorFixingDisabled, mIsCommentsPlacedLeft,
                 null, mIsAudioFocusEnabled, mIsDontResizeVideoToFitDialogEnabled, mIsSuggestionsHorizontallyScrolled,
                 mIsQuickSkipShortsAltEnabled, mIsQuickSkipVideosAltEnabled, mIsAudioTimeStretchingEnabled, mIsQueueRespectsPlaybackMode, null,
-                mIsLiveEdgeEnabled, mIsQuickSkipChaptersEnabled
+                mIsLiveEdgeEnabled, mIsQuickSkipChaptersEnabled, mIsMediaHttp2Enabled
                 ));
     }
 

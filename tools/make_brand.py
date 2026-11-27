@@ -15,6 +15,7 @@ Palette (as specified for DDTube):
 
 Everything is drawn at 4x and downsampled for clean antialiased edges.
 """
+import math
 import os
 import sys
 from PIL import Image, ImageDraw, ImageFont
@@ -47,28 +48,25 @@ def draw_mark(size, fill=RED, glyph=WHITE, bg=None, inset_ratio=0.06):
 
     # Double play motif. Two right-pointing triangles, the trailing one smaller,
     # reading as "double play" / motion rather than a single YouTube triangle.
+    # DDTube mark: a white five-pointed star in place of the conventional play
+    # triangle. Distinct from Google's mark while keeping the familiar red
+    # rounded-video silhouette.
     cx, cy = s / 2, s / 2
-    big_h = (s - 2 * inset) * 0.44
-    big_w = big_h * 0.78
-    sh = big_h * 0.64
-    sw = big_w * 0.64
-    gap = big_w * 0.26
+    outer_r = (s - 2 * inset) * 0.30
+    inner_r = outer_r * 0.400  # classic 5-point star ratio, reads cleanly at distance
 
-    # Centre the pair as one optical group rather than centring each triangle.
-    group_w = sw + gap + big_w
-    tx = cx - group_w / 2
+    points = []
+    for i in range(10):
+        r = outer_r if i % 2 == 0 else inner_r
+        # start at -90deg so a point faces straight up
+        theta = math.radians(-90 + i * 36)
+        points.append((cx + r * math.cos(theta), cy + r * math.sin(theta)))
 
-    # trailing (smaller) triangle
-    d.polygon(
-        [(tx, cy - sh / 2), (tx, cy + sh / 2), (tx + sw, cy)],
-        fill=glyph,
-    )
-    # leading (large) triangle
-    lx = tx + sw + gap
-    d.polygon(
-        [(lx, cy - big_h / 2), (lx, cy + big_h / 2), (lx + big_w, cy)],
-        fill=glyph,
-    )
+    # Optical centring: a 5-point star's visual centre sits slightly below its
+    # geometric centre, so nudge it up a touch.
+    points = [(px, py - outer_r * 0.04) for px, py in points]
+
+    d.polygon(points, fill=glyph)
 
     return img.resize((size, size), Image.LANCZOS)
 

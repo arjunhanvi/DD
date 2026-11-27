@@ -31,7 +31,20 @@ import io.reactivex.disposables.Disposable;
 public class VideoLoaderController extends BasePlayerController {
     private static final String TAG = VideoLoaderController.class.getSimpleName();
     private static final int MIN_SHUFFLE_SIZE = 30;
+    /**
+     * DDTube: start preloading the next video's stream info this far before the end of
+     * a regular video. Only metadata/stream URLs are fetched, not media data.
+     */
+    private static final int PRELOAD_THRESHOLD_MS = 50_000;
+    /**
+     * DDTube: Shorts are typically under a minute, so this threshold effectively means
+     * "preload as soon as the current Short starts". That is what removes the black gap
+     * when moving between Shorts.
+     */
+    private static final int SHORTS_PRELOAD_THRESHOLD_MS = 120_000;
     private final Playlist mPlaylist;
+    /** DDTube: id of the upcoming video already preloaded, so it is fetched only once. */
+    private String mPreloadedVideoId;
     private Video mPendingVideo;
     private SuggestionsController mSuggestionsController;
     private ErrorFixerController mErrorFixerController;
@@ -76,6 +89,9 @@ public class VideoLoaderController extends BasePlayerController {
         if (item == null) {
             return;
         }
+
+        // DDTube: a new current video means a new upcoming video to preload.
+        mPreloadedVideoId = null;
 
         item.isShuffled = false;
 
@@ -612,13 +628,61 @@ public class VideoLoaderController extends BasePlayerController {
         }
     }
 
+    /**
+     * DDTube: periodic hook. {@link BasePlayerController#onTickle()} fires on a timer
+     * during playback.
+     *
+     * <p>Upstream defined {@link #preloadNextVideoIfNeeded()} but never called it from
+     * anywhere, so the preload path was dead code and every transition to the next video
+     * — including between Shorts — paid the full stream-extraction latency as a visible
+     * gap. Overriding onTickle is what actually activates it.
+     */
+    @Override
+    public void onTickle() {
+        preloadNextVideoIfNeeded();
+    }
+
+    /**
+     * Fetches the NEXT video's format info (stream URLs) ahead of time so that switching
+     * to it does not stall on extraction. Only metadata is fetched here, never media
+     * data, so this costs one small request rather than wasted bandwidth.
+     */
     private void preloadNextVideoIfNeeded() {
         if (isEmbedPlayer() || getPlayer() == null || getVideo() == null || getVideo().isLive) {
             return;
         }
 
-        if (getPlayer().getDurationMs() - getPlayer().getPositionMs() < 50_000) {
-            MediaServiceManager.instance().loadFormatInfo(mSuggestionsController.getNext(), formatInfo -> {});
+        if (mSuggestionsController == null) {
+            return;
         }
+
+        Video next = mSuggestionsController.getNext();
+
+        if (next == null || next.videoId == null) {
+            return;
+        }
+
+        // Preload each upcoming video once. Without this guard onTickle would refire the
+        // request on every tick for the whole tail of the video.
+        if (Helpers.equals(next.videoId, mPreloadedVideoId)) {
+            return;
+        }
+
+        long remainingMs = getPlayer().getDurationMs() - getPlayer().getPositionMs();
+
+        // Duration is not known yet right after a load.
+        if (remainingMs <= 0) {
+            return;
+        }
+
+        int thresholdMs = getVideo().belongsToShortsGroup()
+                ? SHORTS_PRELOAD_THRESHOLD_MS : PRELOAD_THRESHOLD_MS;
+
+        if (remainingMs > thresholdMs) {
+            return;
+        }
+
+        mPreloadedVideoId = next.videoId;
+        MediaServiceManager.instance().loadFormatInfo(next, formatInfo -> {});
     }
 }

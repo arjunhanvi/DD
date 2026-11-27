@@ -49,11 +49,13 @@ import com.liskovsoft.googlecommon.common.helpers.DefaultHeaders;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 import okhttp3.OkHttpClient;
+import okhttp3.Protocol;
 
 public class ExoMediaSourceFactory {
     private static final String TAG = ExoMediaSourceFactory.class.getSimpleName();
@@ -285,8 +287,32 @@ public class ExoMediaSourceFactory {
      */
     private HttpDataSource.Factory buildOkHttpDataSourceFactory(DefaultBandwidthMeter bandwidthMeter, int readTimeoutMs) {
         OkHttpClient client = OkHttpManager.instance().getClient();
-        if (readTimeoutMs != client.readTimeoutMillis()) {
-            client = client.newBuilder().readTimeout(readTimeoutMs, TimeUnit.MILLISECONDS).build(); // shares the connection pool
+        boolean http2 = PlayerTweaksData.instance(mContext).isMediaHttp2Enabled();
+
+        if (readTimeoutMs != client.readTimeoutMillis() || http2) {
+            OkHttpClient.Builder builder = client.newBuilder(); // shares the connection pool
+
+            if (readTimeoutMs != client.readTimeoutMillis()) {
+                builder.readTimeout(readTimeoutMs, TimeUnit.MILLISECONDS);
+            }
+
+            // DDTube: optionally allow HTTP/2 for media segments only.
+            //
+            // The shared client is pinned to HTTP/1.1 upstream (OkHttpCommons
+            // .fixStreamResetError) to dodge StreamResetException, and that client also
+            // serves API and extraction calls. Media segment downloads are long
+            // sequential reads and are the traffic most likely to gain from
+            // multiplexing, so this re-enables H2 for that path alone and leaves API
+            // traffic exactly as upstream. HTTP_1_1 stays in the list, so this is a
+            // negotiation, not a forced upgrade: a server or middlebox that cannot do
+            // H2 simply continues on 1.1.
+            //
+            // Off by default. Measure with the diagnostics before turning it on.
+            if (http2) {
+                builder.protocols(Arrays.asList(Protocol.HTTP_2, Protocol.HTTP_1_1));
+            }
+
+            client = builder.build();
         }
         OkHttpDataSourceFactory dataSourceFactory = new OkHttpDataSourceFactory(client, USER_AGENT,
                 bandwidthMeter);
