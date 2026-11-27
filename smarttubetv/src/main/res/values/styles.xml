@@ -259,6 +259,7 @@
          keeps the rail behaviour exclusive to DDTube's own scheme.
     -->
     <style name="App.Theme.DDTube.Browse" parent="App.Theme.Leanback.Browse">
+        <item name="android:fontFamily">@font/manrope</item>
         <item name="android:windowBackground">@color/ddtube_background</item>
         <item name="brandColor">@color/ddtube_background</item>
         <item name="brandAccentColor">@color/ddtube_accent</item>
@@ -273,6 +274,7 @@
     </style>
 
     <style name="App.Theme.DDTube.Player" parent="App.Theme.Leanback.Player">
+        <item name="android:fontFamily">@font/manrope</item>
         <item name="playbackProgressPrimaryColor">@color/ddtube_accent</item>
         <item name="playbackProgressSecondaryColor">@color/ddtube_progress_track</item>
         <item name="playbackControlsIconHighlightColor">@color/ddtube_accent</item>
@@ -284,17 +286,75 @@
     </style>
 
     <style name="App.Theme.DDTube.Preferences" parent="App.Theme.Leanback.Preferences">
+        <item name="android:fontFamily">@font/manrope</item>
         <item name="android:colorPrimary" tools:targetApi="21">@color/ddtube_surface</item>
         <item name="android:colorAccent" tools:targetApi="21">@color/ddtube_accent</item>
     </style>
 
     <style name="App.Theme.DDTube.GuidedStep" parent="App.Theme.Leanback.GuidedStep">
+        <item name="android:fontFamily">@font/manrope</item>
         <item name="android:windowBackground">@color/ddtube_background</item>
         <item name="shelfBackground">@color/ddtube_background</item>
     </style>
 
     <style name="ProgressBarHorizontal.DDTube" parent="@android:style/Widget.ProgressBar.Horizontal">
         <item name="android:progressDrawable">@drawable/ddtube_card_progress</item>
+    </style>
+
+    <!-- ============== DDTube typography system ==============
+         One typeface across every screen: Manrope, the closest open-licensed
+         match to the reference screenshots' YouTube Sans (proprietary, not
+         redistributable). Sizes are tuned for a 1080p panel at normal TV
+         viewing distance.
+
+         NOTE: @font resource references in android:fontFamily resolve on
+         API 26+. The TCL Google TV target is API 30+, so it applies there;
+         older devices fall back to the platform default rather than failing.
+    -->
+    <style name="TextAppearance.DDTube" parent="android:TextAppearance">
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="android:textColor">@color/ddtube_text_primary</item>
+    </style>
+
+    <!-- Player video title: the largest type in the product. -->
+    <style name="TextAppearance.DDTube.Title" parent="TextAppearance.DDTube">
+        <item name="android:textSize">@dimen/ddtube_text_title</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- Shelf headings: "Recommended", "Listen again". -->
+    <style name="TextAppearance.DDTube.SectionHeading" parent="TextAppearance.DDTube">
+        <item name="android:textSize">@dimen/ddtube_text_section</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- Video card title, beneath the thumbnail. -->
+    <style name="TextAppearance.DDTube.CardTitle" parent="TextAppearance.DDTube">
+        <item name="android:textSize">@dimen/ddtube_text_card_title</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- Sidebar row label. -->
+    <style name="TextAppearance.DDTube.NavLabel" parent="TextAppearance.DDTube">
+        <item name="android:textSize">@dimen/ddtube_text_nav_label</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- Channel name: one step down from the card title. -->
+    <style name="TextAppearance.DDTube.Channel" parent="TextAppearance.DDTube">
+        <item name="android:textSize">@dimen/ddtube_text_meta</item>
+    </style>
+
+    <!-- Views / age / separators: grey, regular weight. -->
+    <style name="TextAppearance.DDTube.Metadata" parent="TextAppearance.DDTube">
+        <item name="android:textSize">@dimen/ddtube_text_meta</item>
+        <item name="android:textColor">@color/ddtube_text_secondary</item>
+    </style>
+
+    <!-- Pill button labels: Description, Subscribe. -->
+    <style name="TextAppearance.DDTube.Button" parent="TextAppearance.DDTube">
+        <item name="android:textSize">@dimen/ddtube_text_button</item>
+        <item name="android:textStyle">bold</item>
     </style>
     <!--  End Color scheme: DDTube  -->
 </resources>
