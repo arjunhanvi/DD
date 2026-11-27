@@ -30,9 +30,11 @@ public final class DDTubeFlags {
      * sliding fully off screen. Uses alpha + VISIBLE/INVISIBLE only -- never GONE --
      * so expanding the rail triggers no relayout and cannot drop frames.
      *
-     * <p>Status: mechanism verified by source analysis; <b>unverified on device</b>.
+     * <p>Status: mechanism verified by source analysis and compiled; <b>visual result
+     * unverified on device</b>. Set to {@code false} and rebuild to fall straight back
+     * to upstream sidebar behaviour.
      */
-    public static final boolean NAV_RAIL_ENABLED = false;
+    public static final boolean NAV_RAIL_ENABLED = true;
 
     /**
      * State-based remote input model for the player.
