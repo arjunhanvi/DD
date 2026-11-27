@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    DDTube: watched-progress bar drawn across the bottom of a video card.
+    Red fill on a translucent track, matching the official TV look.
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@android:id/background">
+        <shape>
+            <solid android:color="@color/white_20" />
+        </shape>
+    </item>
+    <item android:id="@android:id/progress">
+        <clip>
+            <shape>
+                <solid android:color="@color/ddtube_accent" />
+            </shape>
+        </clip>
+    </item>
+</layer-list>
