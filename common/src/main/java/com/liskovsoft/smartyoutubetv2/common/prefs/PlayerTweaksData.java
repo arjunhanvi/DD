@@ -821,7 +821,11 @@ public class PlayerTweaksData implements ProfileChangeListener {
         // Shorts hanging. DDTube had turned this on, which changes what UP and DOWN
         // mean inside the player for Shorts; that is exactly the surface the report
         // describes as misbehaving, so it goes back before anything else is tried.
-        mIsQuickSkipShortsAltEnabled = Helpers.parseBoolean(split, 57, false);
+        // DDTube: Up/Down moves between Shorts by default, as YouTube does on TV. Upstream
+        // defaulted this off, so DOWN on a Short opened the full video control row
+        // instead (seen on the emulator). Still a user setting (General > Quick Shorts
+        // skip); an install that has already saved a value keeps it.
+        mIsQuickSkipShortsAltEnabled = Helpers.parseBoolean(split, 57, true);
         mIsQuickSkipVideosAltEnabled = Helpers.parseBoolean(split, 58, false);
         mIsAudioTimeStretchingEnabled = Helpers.parseBoolean(split, 59, true);
         mIsQueueRespectsPlaybackMode = Helpers.parseBoolean(split, 60, false);
