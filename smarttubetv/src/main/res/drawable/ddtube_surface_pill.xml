@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+
+    DDTube pill surface: navigation rows, chips, the search field.
+
+    All five states in one drawable so a component cannot implement three of them
+    and forget the rest. Requirement A-06.
+-->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item android:state_enabled="false">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/ddtube_surface_disabled" />
+            <corners android:radius="@dimen/ddtube_radius_pill" />
+        </shape>
+    </item>
+
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/ddtube_surface_pressed" />
+            <corners android:radius="@dimen/ddtube_radius_pill" />
+        </shape>
+    </item>
+
+    <item android:state_focused="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/ddtube_surface_focused" />
+            <corners android:radius="@dimen/ddtube_radius_pill" />
+        </shape>
+    </item>
+
+    <item android:state_selected="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/ddtube_surface_focused" />
+            <corners android:radius="@dimen/ddtube_radius_pill" />
+        </shape>
+    </item>
+
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/ddtube_surface_idle" />
+            <corners android:radius="@dimen/ddtube_radius_pill" />
+        </shape>
+    </item>
+</selector>

@@ -2,16 +2,15 @@
 <!--
     DDTube: focused video card outline.
 
-    Per the reference screenshots, focus is signalled by a white border drawn around
-    the thumbnail with its corner radius preserved - not by scaling the card up and
-    not by filling its background. The fill here stays transparent so the thumbnail
-    shows through, and the view carrying this drawable sits above the image.
+    Focus is a white border round the thumbnail with its corner radius preserved -
+    not a scale-up and not a background fill. Now expressed in design tokens; the
+    canonical multi-state version is ddtube_surface_card.
 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
        android:shape="rectangle">
     <solid android:color="@android:color/transparent" />
     <stroke
-        android:width="@dimen/ddtube_card_focus_stroke"
-        android:color="@color/ddtube_focus_outline" />
-    <corners android:radius="@dimen/ddtube_card_corner_radius" />
+        android:width="@dimen/ddtube_stroke_focus"
+        android:color="@color/ddtube_outline_focus" />
+    <corners android:radius="@dimen/ddtube_radius_m" />
 </shape>

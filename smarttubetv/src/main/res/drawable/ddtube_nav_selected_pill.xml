@@ -2,12 +2,13 @@
 <!--
     DDTube: selected navigation row.
 
-    The reference shows the current sidebar item as a near-white rounded pill carrying
-    a DARK icon and label - an inversion rather than a tint, which makes it the single
-    strongest focus signal on the home screen.
+    The current sidebar item is a near-white pill carrying a dark icon and label -
+    an inversion, not a tint. Kept as a single-state shape because
+    IconHeaderItemPresenter applies it conditionally; Widget.DDTube.NavRow carries
+    the full state set for components that can use a selector directly.
 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
        android:shape="rectangle">
-    <solid android:color="@color/ddtube_card_selected" />
-    <corners android:radius="@dimen/ddtube_nav_pill_radius" />
+    <solid android:color="@color/ddtube_surface_focused" />
+    <corners android:radius="@dimen/ddtube_radius_pill" />
 </shape>

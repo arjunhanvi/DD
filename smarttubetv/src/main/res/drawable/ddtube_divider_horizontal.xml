@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hairline used between grouped navigation rows and in settings lists. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+       android:shape="rectangle">
+    <solid android:color="@color/ddtube_outline_subtle" />
+    <size android:height="@dimen/ddtube_stroke_hairline" />
+</shape>

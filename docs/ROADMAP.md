@@ -52,11 +52,11 @@ drifted into its own look.
 
 | # | Task | Closes |
 |---|---|---|
-| 1.1 | **Settle the typeface conflict** (A-04). M8 said "do not leave Roboto unchanged"; M16 said "complete YouTube fonts"; M16 also said "consistent Manrope". 2.4.2 ships Roboto because that is what YouTube TV actually uses for UI. **One decision needed from you.** | A-04, P-03 |
-| 1.2 | Spacing scale (4dp base) and icon scale (16/20/24/32/40dp); replace ad-hoc dimens | A-05 |
-| 1.3 | State matrix: idle, focused, selected, pressed, disabled — one drawable set, applied everywhere | A-06 |
-| 1.4 | Motion spec: durations, easing, what animates and what must not | A-07 |
-| 1.5 | **Component library** — `DDTubeCard`, `DDTubeShelf`, `DDTubeNavRow`, `DDTubeButton`, `DDTubeDialog`, `DDTubeField`, `DDTubeControl` | A-08, A-09 |
+| 1.1 | ~~Settle the typeface conflict~~ **DONE 28 Nov — Roboto.** Manrope removed: 4 TTFs, family resource, OFL licence; 160 KB off the APK | A-04, P-03 |
+| 1.2 | ~~Spacing and icon scales~~ **DONE** — `ddtube_tokens.xml`: spacing xxs–xxxl, icons xs–xl, radii, strokes, motion. 13 dimens and 9 colours now alias tokens | A-05 |
+| 1.3 | ~~State matrix~~ **DONE** — `ddtube_surface_pill/circle/card` + 2 colour state lists. Pressed and disabled now exist | A-06 |
+| 1.4 | Motion spec — tokens defined; **still to apply** to the animations that exist | A-07 |
+| 1.5 | **Component library** — style layer **DONE** (12 `Widget.DDTube.*`). **Still to do:** port the screens onto it, plus `DDTubeDialog` and the settings components | A-08, A-09 |
 | 1.6 | Catalogue screen (debug-only) rendering every component in every state, so the whole system can be screenshotted at once | O-17 |
 
 1.6 is the highest-leverage item in the roadmap: it makes the entire design system
@@ -207,7 +207,6 @@ moment ADB reaches the television.
 1. **The SDK licence command** (0.1) — one command, unblocks all screenshot evidence.
 2. **ADB access to the TCL** (0.4) — unblocks the Shorts diagnosis and every
    performance number.
-3. **The typeface decision** (1.1) — Roboto or Manrope. One word.
-4. **The "COMPLETE YOUTUBE TV EXPERIENCE REPLICATION" document**, if it exists
+3. **The "COMPLETE YOUTUBE TV EXPERIENCE REPLICATION" document**, if it exists
    anywhere — it is not in this project, and if it has requirements beyond the 17
    messages, they are not yet in the matrix.

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    DDTube design tokens.
+
+    One place for every scale the interface is built from. Before this file the
+    dimensions grew ad hoc - a gap here, a radius there - which is how the screens
+    drifted into looking like separate products. Components reference tokens; they
+    do not invent values.
+
+    Requirements: A-05 (consistent icon sizes), A-06 (state matrix), A-07 (motion).
+    See docs/REQUIREMENTS.md.
+-->
+<resources>
+
+    <!-- ============================================================
+         SPACING. Four-density-pixel base. Every margin, padding and gap
+         in a DDTube component comes from this ladder; nothing in between.
+         ============================================================ -->
+    <dimen name="ddtube_space_xxs">4dp</dimen>
+    <dimen name="ddtube_space_xs">8dp</dimen>
+    <dimen name="ddtube_space_s">12dp</dimen>
+    <dimen name="ddtube_space_m">16dp</dimen>
+    <dimen name="ddtube_space_l">24dp</dimen>
+    <dimen name="ddtube_space_xl">32dp</dimen>
+    <dimen name="ddtube_space_xxl">48dp</dimen>
+    <dimen name="ddtube_space_xxxl">64dp</dimen>
+
+    <!-- ============================================================
+         ICONS. Five sizes, no others. Glyph artwork is centred inside a
+         touch/focus target that is larger than the glyph itself, so the
+         target sizes live with the components rather than here.
+         ============================================================ -->
+    <dimen name="ddtube_icon_xs">16dp</dimen>
+    <dimen name="ddtube_icon_s">20dp</dimen>
+    <dimen name="ddtube_icon_m">24dp</dimen>
+    <dimen name="ddtube_icon_l">32dp</dimen>
+    <dimen name="ddtube_icon_xl">40dp</dimen>
+
+    <!-- ============================================================
+         CORNER RADII. "pill" is deliberately larger than any component
+         height so a stadium shape falls out of it at any size; Android
+         clamps a radius to half the shorter side.
+         ============================================================ -->
+    <dimen name="ddtube_radius_xs">4dp</dimen>
+    <dimen name="ddtube_radius_s">8dp</dimen>
+    <dimen name="ddtube_radius_m">12dp</dimen>
+    <dimen name="ddtube_radius_l">16dp</dimen>
+    <dimen name="ddtube_radius_pill">999dp</dimen>
+
+    <!-- ============================================================
+         STROKES.
+         ============================================================ -->
+    <dimen name="ddtube_stroke_hairline">1dp</dimen>
+    <dimen name="ddtube_stroke_focus">3dp</dimen>
+
+    <!-- ============================================================
+         MOTION. "Smooth, restrained animations" (A-07). Anything longer
+         than slow reads as sluggish from a sofa; anything shorter than
+         fast reads as a jump cut.
+
+         Focus movement uses FAST, because it happens on every D-pad press
+         and the remote must feel immediate. State changes use NORMAL.
+         Surfaces entering or leaving use SLOW.
+         ============================================================ -->
+    <integer name="ddtube_motion_fast">120</integer>
+    <integer name="ddtube_motion_normal">200</integer>
+    <integer name="ddtube_motion_slow">320</integer>
+
+    <!-- Focus must not scale cards; the reference does not. Kept as a token
+         so the decision is visible rather than buried in ViewUtil. -->
+    <item name="ddtube_focus_scale" format="float" type="dimen">1.0</item>
+
+</resources>

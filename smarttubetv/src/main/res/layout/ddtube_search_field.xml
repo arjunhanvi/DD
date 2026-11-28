@@ -44,7 +44,6 @@
             android:layout_marginLeft="@dimen/ddtube_search_field_gap"
             android:singleLine="true"
             android:ellipsize="end"
-            android:fontFamily="@font/manrope"
             android:textSize="@dimen/ddtube_text_button"
             android:textColor="@color/ddtube_text_secondary"
             android:text="@string/title_search" />

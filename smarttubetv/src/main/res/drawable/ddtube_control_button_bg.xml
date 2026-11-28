@@ -2,32 +2,46 @@
 <!--
     DDTube: player transport button.
 
-    YouTube TV draws every player control as a circle: a faint translucent fill
-    when idle, inverting to near-white when focused, with the glyph flipping to
-    dark. Leanback's own drawable has no idle state at all - the circle only
-    appears as a focus ripple - so an unfocused control row reads as a line of
-    bare glyphs floating on the video.
+    Every control is a circle: faint and translucent at rest, inverting to
+    near-white when focused, with the glyph flipping dark. Leanback's own drawable
+    has no idle state at all, so an unfocused control row read as bare glyphs
+    floating on the video.
+
+    All five states are present (A-06). Pressed and disabled were missing before
+    this; a control that cannot be pressed now looks like one.
 
     The glyph inversion is applied in ControlButtonPresenterSelector, because the
-    icon is a separate ImageView that a background selector cannot reach.
+    icon is a sibling ImageView that a background selector cannot reach.
 -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <item android:state_focused="true">
+    <item android:state_enabled="false">
         <shape android:shape="oval">
-            <solid android:color="@color/ddtube_control_focused" />
+            <solid android:color="@color/ddtube_surface_disabled" />
         </shape>
     </item>
 
     <item android:state_pressed="true">
         <shape android:shape="oval">
-            <solid android:color="@color/ddtube_control_focused" />
+            <solid android:color="@color/ddtube_surface_pressed" />
+        </shape>
+    </item>
+
+    <item android:state_focused="true">
+        <shape android:shape="oval">
+            <solid android:color="@color/ddtube_surface_focused" />
+        </shape>
+    </item>
+
+    <item android:state_selected="true">
+        <shape android:shape="oval">
+            <solid android:color="@color/ddtube_surface_focused" />
         </shape>
     </item>
 
     <item>
         <shape android:shape="oval">
-            <solid android:color="@color/ddtube_control_idle" />
+            <solid android:color="@color/ddtube_surface_idle_translucent" />
         </shape>
     </item>
 

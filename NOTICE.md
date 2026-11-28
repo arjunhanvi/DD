@@ -68,8 +68,7 @@ method and for what each one is for.
 | Apache Commons IO 2.8.0, Commons Lang | The Apache Software Foundation | Apache 2.0 — see `SharedModules/commons-io-2.8.0/LICENSE.txt`, `NOTICE.txt` |
 | OkHttp Profiler 1.0.8 (debug builds only) | LocaleBro | Apache 2.0 |
 | **ZXing core 3.3.3** | ZXing Authors | Apache 2.0 |
-| Roboto typeface | Google LLC | Apache 2.0 |
-| **Manrope typeface** | Mikhail Sharanda | SIL Open Font Licence 1.1 — see [`MANROPE-OFL.txt`](MANROPE-OFL.txt) |
+| Roboto typeface | Google LLC | Apache 2.0 — the Android platform family, requested as `sans-serif`; not bundled |
 
 ### Note on J2V8 and the Eclipse Public License
 

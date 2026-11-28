@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    DDTube component styles.
+
+    The layer requirement A-08 says is missing: one named style per component,
+    built from tokens, so Home, Search, Library and the player stop each inventing
+    their own spacing and states. A screen applies a style; it does not set a
+    radius.
+
+    Typeface: "sans-serif" is Roboto, the Android platform family. YouTube TV sets
+    its interface in Roboto and reserves YouTube Sans - which is proprietary and
+    not redistributable - for its wordmark alone. Settled; see
+    docs/LIMITATIONS.md L-02.
+-->
+<resources>
+
+    <!-- =========================== foundations =========================== -->
+
+    <style name="Widget.DDTube" parent="">
+        <item name="android:fontFamily">sans-serif</item>
+    </style>
+
+    <!-- =========================== surfaces ============================== -->
+
+    <style name="Widget.DDTube.Pill" parent="Widget.DDTube">
+        <item name="android:background">@drawable/ddtube_surface_pill</item>
+        <item name="android:paddingStart">@dimen/ddtube_space_m</item>
+        <item name="android:paddingLeft">@dimen/ddtube_space_m</item>
+        <item name="android:paddingEnd">@dimen/ddtube_space_m</item>
+        <item name="android:paddingRight">@dimen/ddtube_space_m</item>
+        <item name="android:paddingTop">@dimen/ddtube_space_xs</item>
+        <item name="android:paddingBottom">@dimen/ddtube_space_xs</item>
+        <item name="android:textColor">@color/ddtube_content_on_surface</item>
+        <item name="android:textSize">@dimen/ddtube_text_button</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Widget.DDTube.NavRow" parent="Widget.DDTube">
+        <item name="android:background">@drawable/ddtube_surface_pill</item>
+        <item name="android:paddingStart">@dimen/ddtube_space_m</item>
+        <item name="android:paddingLeft">@dimen/ddtube_space_m</item>
+        <item name="android:paddingEnd">@dimen/ddtube_space_m</item>
+        <item name="android:paddingRight">@dimen/ddtube_space_m</item>
+        <item name="android:paddingTop">@dimen/ddtube_space_s</item>
+        <item name="android:paddingBottom">@dimen/ddtube_space_s</item>
+    </style>
+
+    <style name="Widget.DDTube.NavRow.Label" parent="Widget.DDTube">
+        <item name="android:textColor">@color/ddtube_content_on_surface</item>
+        <item name="android:textSize">@dimen/ddtube_text_nav_label</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:layout_marginStart">@dimen/ddtube_space_s</item>
+        <item name="android:layout_marginLeft">@dimen/ddtube_space_s</item>
+        <item name="android:singleLine">true</item>
+    </style>
+
+    <!-- =========================== cards ================================= -->
+
+    <style name="Widget.DDTube.Card" parent="Widget.DDTube">
+        <item name="android:background">@drawable/ddtube_surface_card</item>
+    </style>
+
+    <style name="Widget.DDTube.Card.Title" parent="Widget.DDTube">
+        <item name="android:textColor">@color/ddtube_on_surface</item>
+        <item name="android:textSize">@dimen/ddtube_text_card_title</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <style name="Widget.DDTube.Card.Meta" parent="Widget.DDTube">
+        <item name="android:textColor">@color/ddtube_on_surface_muted</item>
+        <item name="android:textSize">@dimen/ddtube_text_meta</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <style name="Widget.DDTube.Card.Badge" parent="Widget.DDTube">
+        <item name="android:background">@drawable/ddtube_duration_badge</item>
+        <item name="android:textColor">@color/ddtube_on_surface</item>
+        <item name="android:textSize">@dimen/ddtube_text_meta</item>
+        <item name="android:paddingStart">@dimen/ddtube_space_xxs</item>
+        <item name="android:paddingLeft">@dimen/ddtube_space_xxs</item>
+        <item name="android:paddingEnd">@dimen/ddtube_space_xxs</item>
+        <item name="android:paddingRight">@dimen/ddtube_space_xxs</item>
+    </style>
+
+    <!-- =========================== shelves =============================== -->
+
+    <style name="Widget.DDTube.Shelf.Header" parent="Widget.DDTube">
+        <item name="android:textColor">@color/ddtube_on_surface</item>
+        <item name="android:textSize">@dimen/ddtube_text_section</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:paddingBottom">@dimen/ddtube_space_xs</item>
+    </style>
+
+    <!-- =========================== player controls ======================= -->
+
+    <style name="Widget.DDTube.Control" parent="Widget.DDTube">
+        <item name="android:background">@drawable/ddtube_surface_circle</item>
+    </style>
+
+    <style name="Widget.DDTube.Control.Label" parent="Widget.DDTube">
+        <item name="android:textColor">@color/ddtube_on_surface</item>
+        <item name="android:textSize">@dimen/ddtube_text_control_label</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <!-- =========================== input ================================= -->
+
+    <style name="Widget.DDTube.Field" parent="Widget.DDTube">
+        <item name="android:background">@drawable/ddtube_surface_pill</item>
+        <item name="android:textColor">@color/ddtube_content_on_surface_muted</item>
+        <item name="android:textSize">@dimen/ddtube_text_button</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+</resources>

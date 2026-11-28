@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    DDTube surface and content colours, by state.
+
+    The interface has exactly one focus idea: a focused or selected surface
+    INVERTS to near-white and its content goes dark. Everything else - cards,
+    player controls, navigation rows, the search field - is a variation on that
+    single rule, which is what makes the screens read as one application.
+
+    Requirement A-06. See docs/REQUIREMENTS.md.
+-->
+<resources>
+
+    <!-- Surfaces -->
+    <color name="ddtube_surface_idle">#1A1A1A</color>
+    <color name="ddtube_surface_idle_translucent">#33FFFFFF</color>
+    <color name="ddtube_surface_hover">#2A2A2A</color>
+    <color name="ddtube_surface_focused">#F1F1F1</color>
+    <color name="ddtube_surface_pressed">#D6D6D6</color>
+    <color name="ddtube_surface_disabled">#141414</color>
+
+    <!-- Content drawn on those surfaces -->
+    <color name="ddtube_on_surface">#FFFFFF</color>
+    <color name="ddtube_on_surface_muted">#AAAAAA</color>
+    <color name="ddtube_on_surface_inverted">#0F0F0F</color>
+    <color name="ddtube_on_surface_disabled">#5C5C5C</color>
+
+    <!-- Lines -->
+    <color name="ddtube_outline_focus">#FFFFFF</color>
+    <color name="ddtube_outline_subtle">#303030</color>
+
+</resources>

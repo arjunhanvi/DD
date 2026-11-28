@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    DDTube card surface.
+
+    Deliberately NOT a fill. A focused card shows a white outline round its
+    thumbnail and nothing else - no background, no scale. Filling the card was the
+    defect reported from the television in 2.4.1, where the focused metadata area
+    turned into a near-white block. Requirement C-05.
+-->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item android:state_focused="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@android:color/transparent" />
+            <stroke
+                android:width="@dimen/ddtube_stroke_focus"
+                android:color="@color/ddtube_outline_focus" />
+            <corners android:radius="@dimen/ddtube_radius_m" />
+        </shape>
+    </item>
+
+    <item android:state_selected="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@android:color/transparent" />
+            <stroke
+                android:width="@dimen/ddtube_stroke_focus"
+                android:color="@color/ddtube_outline_focus" />
+            <corners android:radius="@dimen/ddtube_radius_m" />
+        </shape>
+    </item>
+
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@android:color/transparent" />
+            <corners android:radius="@dimen/ddtube_radius_m" />
+        </shape>
+    </item>
+
+</selector>

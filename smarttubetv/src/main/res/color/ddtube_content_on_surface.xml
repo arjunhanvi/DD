@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Text and glyph colour that follows the surface beneath it: dark once the
+    surface has inverted to near-white, white otherwise. Attach this instead of
+    flipping colours by hand in a presenter, so no state can be forgotten.
+-->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="false" android:color="@color/ddtube_on_surface_disabled" />
+    <item android:state_pressed="true" android:color="@color/ddtube_on_surface_inverted" />
+    <item android:state_focused="true" android:color="@color/ddtube_on_surface_inverted" />
+    <item android:state_selected="true" android:color="@color/ddtube_on_surface_inverted" />
+    <item android:color="@color/ddtube_on_surface" />
+</selector>

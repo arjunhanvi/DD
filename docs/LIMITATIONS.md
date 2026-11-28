@@ -58,15 +58,21 @@ Apache-2.0, already on every Google TV.
   YouTube Sans — the same face YouTube uses for everything except its logo. Also
   removes the API-26 font-resource caveat Manrope carried.
 
-**Unresolved.** This directly contradicts M8 and half of M16. **One decision is
-needed from you** (ROADMAP 1.1):
+**RESOLVED 28 Nov 2026 — Roboto.** Manrope is removed from the project entirely:
+the four instanced TTFs, the family resource and the OFL licence file, 160 KB off
+the APK. `Widget.DDTube` declares `sans-serif` once and every component style
+inherits it, replacing nine scattered `fontFamily` items.
+
+The contradiction was real and not resolvable by engineering (M8 forbade leaving
+Roboto; M16 asked for Manrope and for "complete YouTube fonts" in the same
+message), so it needed the owner's decision. It has one. For the record, the
+options were:
 
 - **Roboto** — what YouTube TV actually uses for UI. Current state.
 - **Manrope** — closer to YouTube's *brand* lettering, which is not what the
   interface is set in.
 
-Both are legal and already integrated. This is the only requirement in the project
-where the instructions contradict each other and I cannot resolve it by engineering.
+Both were legal and already integrated.
 
 ---
 
@@ -227,7 +233,7 @@ the revision counter so this stops recurring.
 | ID | Limitation | Hard? | Unblocked by |
 |---|---|---|---|
 | L-01 | YouTube logo/wordmark | **Yes** | nothing — DDTube's own mark is the answer |
-| L-02 | YouTube Sans; conflicting instructions | **Yes** (font) | your decision: Roboto or Manrope |
+| L-02 | YouTube Sans not redistributable | **Yes** | resolved — Roboto, 28 Nov |
 | L-03 | No rendered output | No | one `sdkmanager --licenses` + network ADB |
 | L-04 | Submodules not editable here | No | vendoring or forking, if ever needed |
 | L-05 | Unfair benchmark vs a system app | **Yes** | nothing — compare DDTube to itself |

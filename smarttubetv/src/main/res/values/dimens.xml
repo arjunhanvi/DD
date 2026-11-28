@@ -168,32 +168,32 @@
 
     <!-- DDTube card focus treatment, per the reference screenshots: a white border
          around the thumbnail with the corner radius preserved, no scale-up. -->
-    <dimen name="ddtube_card_focus_stroke">3dp</dimen>
-    <dimen name="ddtube_card_corner_radius">12dp</dimen>
+    <dimen name="ddtube_card_focus_stroke">@dimen/ddtube_stroke_focus</dimen>
+    <dimen name="ddtube_card_corner_radius">@dimen/ddtube_radius_m</dimen>
 
     <!-- DDTube player: gap between the timeline and the time labels at each end,
          and the breathing room above the control row. -->
-    <dimen name="ddtube_timeline_label_gap">16dp</dimen>
-    <dimen name="ddtube_control_row_margin_top">12dp</dimen>
-    <dimen name="ddtube_nav_pill_radius">28dp</dimen>
-    <dimen name="ddtube_nav_row_padding_h">16dp</dimen>
-    <dimen name="ddtube_nav_row_padding_v">10dp</dimen>
+    <dimen name="ddtube_timeline_label_gap">@dimen/ddtube_space_m</dimen>
+    <dimen name="ddtube_control_row_margin_top">@dimen/ddtube_space_s</dimen>
+    <dimen name="ddtube_nav_pill_radius">@dimen/ddtube_radius_pill</dimen>
+    <dimen name="ddtube_nav_row_padding_h">@dimen/ddtube_space_m</dimen>
+    <dimen name="ddtube_nav_row_padding_v">@dimen/ddtube_space_s</dimen>
     <!-- DDTube: YouTube-TV-style search field in the browse title bar.
          Derived from the reference recording: the field measures ~316dp x ~28dp
          on a 1920x1080 / 320dpi panel. The height is rounded up to 36dp so the
          label keeps its ascender room at the Manrope sizes used here. -->
     <dimen name="ddtube_search_field_width">320dp</dimen>
     <dimen name="ddtube_search_field_height">36dp</dimen>
-    <dimen name="ddtube_search_field_radius">18dp</dimen>
+    <dimen name="ddtube_search_field_radius">@dimen/ddtube_radius_pill</dimen>
     <dimen name="ddtube_search_field_padding_h">18dp</dimen>
-    <dimen name="ddtube_search_field_icon">18dp</dimen>
-    <dimen name="ddtube_search_field_gap">12dp</dimen>
+    <dimen name="ddtube_search_field_icon">@dimen/ddtube_icon_s</dimen>
+    <dimen name="ddtube_search_field_gap">@dimen/ddtube_space_s</dimen>
     <!-- DDTube: player title block at the top of the screen. The bottom padding is
          generous on purpose: it is what the top scrim fades out across, so the
          gradient ends well clear of the text. -->
     <dimen name="ddtube_player_title_padding_top">28dp</dimen>
     <dimen name="ddtube_player_title_padding_bottom">52dp</dimen>
-    <dimen name="ddtube_player_title_gap">6dp</dimen>
+    <dimen name="ddtube_player_title_gap">@dimen/ddtube_space_xxs</dimen>
     <!-- DDTube: player transport controls, measured off the reference recording.
          The centre transport group is the larger size; the right-hand action
          group is the smaller one. The play control gets its own, bigger, size -
@@ -204,12 +204,12 @@
     <dimen name="ddtube_control_icon_inset">15dp</dimen>
     <dimen name="ddtube_control_icon_inset_play">20dp</dimen>
     <dimen name="ddtube_control_icon_inset_small">12dp</dimen>
-    <dimen name="ddtube_control_label_gap">6dp</dimen>
+    <dimen name="ddtube_control_label_gap">@dimen/ddtube_space_xxs</dimen>
     <dimen name="ddtube_control_label_max_width">120dp</dimen>
     <dimen name="ddtube_text_control_label">14sp</dimen>
     <!-- DDTube: microphone button, chapter title and the sidebar divider. -->
-    <dimen name="ddtube_mic_gap">12dp</dimen>
-    <dimen name="ddtube_chapter_title_gap">10dp</dimen>
+    <dimen name="ddtube_mic_gap">@dimen/ddtube_space_s</dimen>
+    <dimen name="ddtube_chapter_title_gap">@dimen/ddtube_space_s</dimen>
     <dimen name="ddtube_chapter_title_max_width">360dp</dimen>
     <dimen name="ddtube_nav_divider_height">1dp</dimen>
     <dimen name="ddtube_nav_divider_margin_v">10dp</dimen>

@@ -1,12 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    DDTube: video duration badge.
-
-    The reference shows a small dark translucent pill in the bottom-right corner of
+    DDTube: video duration badge - a small dark translucent pill in the corner of
     the thumbnail, rather than the opaque square upstream uses.
 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
        android:shape="rectangle">
     <solid android:color="#CC000000" />
-    <corners android:radius="4dp" />
+    <corners android:radius="@dimen/ddtube_radius_xs" />
 </shape>
