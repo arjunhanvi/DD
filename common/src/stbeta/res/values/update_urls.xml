@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- DDTube beta update feed. See the ststable flavour for the rationale. -->
     <string-array name="update_urls">
-        <item>https://github.com/yuliskov/SmartTubeNext/releases/download/latest/smarttube_beta2.json</item>
+        <item>https://github.com/arjunhanvi/DD/releases/latest/download/ddtube_beta.json</item>
     </string-array>
 </resources>

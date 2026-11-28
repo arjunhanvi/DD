@@ -1,0 +1,42 @@
+{
+  "package": {
+    "downloadUrl": "https://github.com/arjunhanvi/DD/releases/latest/download/DDTube-universal.apk",
+    "downloadUrlList": [
+      "https://github.com/arjunhanvi/DD/releases/latest/download/DDTube-universal.apk"
+    ]
+  },
+  "2.3.0": {
+    "versionCode": 6,
+    "changelog": [
+      "In-app update now points at DDTube, not upstream SmartTube",
+      "QR codes are generated on the device; the sign-in code no longer leaves it",
+      "Removed every path that downloaded and installed a third-party APK",
+      "Removed upstream's donation addresses and support channels",
+      "APK is now signed with v1, v2 and v3; same key as every earlier release",
+      "Full release audit published in docs/AUDIT.md"
+    ]
+  },
+  "2.2.0": {
+    "versionCode": 5,
+    "changelog": [
+      "Card sizes measured against a YouTube TV recording and corrected",
+      "Sidebar labels now collapse when focus is in the content",
+      "Clock, remaining-time label and codec readout off by default"
+    ]
+  },
+  "2.1.0": {
+    "versionCode": 4,
+    "changelog": [
+      "Navigation rail, cards and player rebuilt to the reference screenshots",
+      "Manrope typography throughout"
+    ]
+  },
+  "2.0.0": {
+    "versionCode": 3,
+    "changelog": [
+      "DDTube star identity",
+      "Working next-video preload",
+      "Vertical Shorts navigation"
+    ]
+  }
+}

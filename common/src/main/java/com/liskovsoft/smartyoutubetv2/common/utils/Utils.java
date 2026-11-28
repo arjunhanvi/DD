@@ -141,7 +141,6 @@ public class Utils {
     private static final String BOOTSTRAP_ACTIVITY_CLASS_NAME = "com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity";
     private static final String TASK_ID = RemoteControlWorker.class.getSimpleName();
     private static final String TAG = Utils.class.getSimpleName();
-    private static final String QR_CODE_URL_TEMPLATE = "https://api.qrserver.com/v1/create-qr-code/?data=%s";
     private static final int GLOBAL_VOLUME_TYPE = AudioManager.STREAM_MUSIC;
     private static final String GLOBAL_VOLUME_SERVICE = Context.AUDIO_SERVICE;
     public static final Handler sHandler = new Handler(Looper.getMainLooper());
@@ -515,8 +514,22 @@ public class Utils {
         }
     }
 
+    /**
+     * DDTube: builds a QR code for {@code data} on the device.
+     *
+     * <p>Upstream returned an api.qrserver.com URL, so displaying any QR code handed
+     * the payload to a third-party image service. On the sign-in screen that payload
+     * is the Google activation URL carrying the pairing code; on the share screen it
+     * is the video being watched. This now returns a self-contained {@code data:} URL
+     * that the in-app browser renders without a single network request.
+     *
+     * <p>If encoding fails the raw link is returned, so the browser opens the target
+     * page instead of showing nothing.
+     */
     public static String toQrCodeLink(String data) {
-        return String.format(QR_CODE_URL_TEMPLATE, data);
+        String dataUrl = QrCodes.toDataUrl(data);
+
+        return dataUrl != null ? dataUrl : data;
     }
 
     public static void openLink(Context context, String url) {
@@ -810,14 +823,6 @@ public class Utils {
         MessageHelpers.showMessage(context, String.format("%s '%s'",
                 context.getString(R.string.not_compatible_with),
                 context.getString(msgResId)));
-    }
-
-    public static String getCountryFlagUrl(String countryCode) {
-        // Sometimes down
-        //return "https://countryflagsapi.com/png/" + countryCode;
-
-        // https://flagpedia.net/download/api
-        return String.format("https://flagcdn.com/w160/%s.png", countryCode.toLowerCase());
     }
 
     public static void showPlayerControls(Context context, boolean show) {

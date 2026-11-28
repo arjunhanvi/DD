@@ -61,8 +61,8 @@ android {
         minSdkVersion project.properties.minSdkVersion
         targetSdkVersion project.properties.targetSdkVersion
         // DDTube versioning is independent of upstream.
-        versionCode 5
-        versionName "2.2.0"
+        versionCode 6
+        versionName "2.3.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField "long", "TIMESTAMP", System.currentTimeMillis() + "L"
 
@@ -100,6 +100,18 @@ android {
                 keyAlias = keystoreProperties['keyAlias']
                 keyPassword = keystoreProperties['keyPassword']
             }
+
+            // DDTube: sign with every scheme the platform range supports.
+            //   v1 - required for API 17..23, which cannot read v2.
+            //   v2 - API 24+, verifies the whole archive.
+            //   v3 - API 28+, and the only scheme that can carry a signing-key
+            //        rotation proof. Without it the current key could never be
+            //        rotated without breaking in-place updates for every user.
+            // The signing identity itself is unchanged: same keystore, same alias,
+            // same certificate, so DDTube still updates over 1.0.x, 2.0.0-2.2.0.
+            enableV1Signing true
+            enableV2Signing true
+            enableV3Signing true
         }
     }
     

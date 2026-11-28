@@ -306,7 +306,9 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         // Use delay to fix icon initialization on app boot
         Utils.postDelayed(() -> {
             Locale locale = LocaleUtility.getCurrentLocale(getContext());
-            loadIcon(mLanguageView, Utils.getCountryFlagUrl(locale.getCountry()), true); // flag server could be down
+            // DDTube: upstream fetched a flag image from flagcdn.com here, a third-party
+            // CDN contacted purely for decoration. The button, the language picker it
+            // opens and the tooltip all still work; only the flag picture is gone.
             TooltipCompatHandler.setTooltipText(mLanguageView, String.format("%s (%s)", locale.getDisplayCountry(), locale.getDisplayLanguage()));
         }, 100);
     }

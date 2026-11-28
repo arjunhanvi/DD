@@ -98,6 +98,12 @@ dependencies {
 
     implementation 'com.jakewharton:process-phoenix:' + phoenixVersion
 
+    // DDTube: local QR code generation. Replaces the upstream call to the
+    // third-party api.qrserver.com image service, which was handed the Google
+    // sign-in activation URL on every sign-in. 3.3.3 is the last release that
+    // targets Java 7 and so is safe for minSdk 17. Apache 2.0.
+    implementation 'com.google.zxing:core:3.3.3'
+
     implementation project(':leanbackassistant')
 
     implementation project(':appupdatechecker2')

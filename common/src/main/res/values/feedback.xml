@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!--
+        DDTube feedback goes to DDTube's own tracker. Upstream pointed this at
+        the SmartTube Telegram and Discord groups, which do not support DDTube.
+    -->
     <string-array name="feedback">
-        <item>Telegram|https://t.me/SmartTubeEN</item>
-        <item>Discord|https://discord.gg/Wt8HDDej5z</item>
-        <!--<item>Email|firsthash@gmail.com</item>-->
+        <item>Report an issue|https://github.com/arjunhanvi/DD/issues</item>
     </string-array>
 </resources>

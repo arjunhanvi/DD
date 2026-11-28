@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!--
+        DDTube update feed.
+
+        Upstream SmartTube pointed this at the upstream author's own release
+        manifest. Left unchanged, DDTube would have checked SmartTube's version
+        on every launch and offered to download and install SmartTube's APK.
+        It now points at DDTube's own release, published from this repository.
+    -->
     <string-array name="update_urls">
-        <item>https://github.com/yuliskov/SmartTubeNext/releases/download/latest/smarttube_stable2.json</item>
+        <item>https://github.com/arjunhanvi/DD/releases/latest/download/ddtube_stable.json</item>
     </string-array>
 </resources>
