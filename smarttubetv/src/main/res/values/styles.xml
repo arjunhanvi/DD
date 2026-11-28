@@ -259,22 +259,35 @@
          keeps the rail behaviour exclusive to DDTube's own scheme.
     -->
     <style name="App.Theme.DDTube.Browse" parent="App.Theme.Leanback.Browse">
-        <item name="android:fontFamily">@font/manrope</item>
+        <item name="android:fontFamily">sans-serif</item>
         <item name="android:windowBackground">@color/ddtube_background</item>
         <item name="brandColor">@color/ddtube_background</item>
         <item name="brandAccentColor">@color/ddtube_accent</item>
         <item name="shelfBackground">@color/ddtube_background</item>
-        <item name="cardDefaultBackground">@color/ddtube_card</item>
-        <item name="cardSelectedBackground">@color/ddtube_card_selected</item>
+
+        <!-- FIX: the focused card used to fill its metadata area with #F1F1F1.
+             VideoCardPresenter.updateCardBackgroundColor() paints info_field with
+             cardSelectedBackground on focus, so every focused card grew a large
+             near-white block under the thumbnail with dark text on it. YouTube TV
+             never fills that area: the only focus signal is the white outline
+             round the thumbnail, which ComplexImageView already draws. Both
+             colours are transparent so the shelf background shows through and the
+             card reads as a thumbnail with text beneath it, focused or not. -->
+        <item name="cardDefaultBackground">@android:color/transparent</item>
+        <item name="cardSelectedBackground">@android:color/transparent</item>
+
         <item name="cardProgressStyle">@style/ProgressBarHorizontal.DDTube</item>
         <item name="appLogo">@mipmap/app_logo</item>
-        <!-- Content starts just right of the collapsed icon rail and never
-             reflows when the rail expands over it. -->
-        <item name="browseRowsMarginStart">@dimen/ddtube_nav_rail_collapsed_width</item>
+
+        <!-- FIX: browseRowsMarginStart was pinned to the 80dp collapsed rail width
+             while the headers dock is lb_browse_headers_width = 270dp, so the rows
+             began underneath the sidebar and the leftmost card was clipped by it.
+             Removed, which restores leanback's own margin and keeps the content
+             clear of the sidebar at every rail state. -->
     </style>
 
     <style name="App.Theme.DDTube.Player" parent="App.Theme.Leanback.Player">
-        <item name="android:fontFamily">@font/manrope</item>
+        <item name="android:fontFamily">sans-serif</item>
         <item name="playbackProgressPrimaryColor">@color/ddtube_accent</item>
         <item name="playbackProgressSecondaryColor">@color/ddtube_progress_track</item>
         <item name="playbackControlsIconHighlightColor">@color/ddtube_accent</item>
@@ -290,7 +303,7 @@
          palette, which is a lighter grey than the rest of DDTube and is the single
          most obvious place the interface stops looking like one product. -->
     <style name="App.Theme.DDTube.Preferences" parent="App.Theme.Leanback.Preferences">
-        <item name="android:fontFamily">@font/manrope</item>
+        <item name="android:fontFamily">sans-serif</item>
         <item name="android:windowBackground">@color/ddtube_surface</item>
         <item name="android:textColorPrimary">@color/ddtube_text_primary</item>
         <item name="android:textColorSecondary">@color/ddtube_text_secondary</item>
@@ -306,7 +319,7 @@
 
     <!-- Sign-in, account pickers and anything else on a GuidedStep screen. -->
     <style name="App.Theme.DDTube.GuidedStep" parent="App.Theme.Leanback.GuidedStep">
-        <item name="android:fontFamily">@font/manrope</item>
+        <item name="android:fontFamily">sans-serif</item>
         <item name="android:windowBackground">@color/ddtube_background</item>
         <item name="shelfBackground">@color/ddtube_background</item>
         <item name="android:textColorPrimary">@color/ddtube_text_primary</item>
@@ -316,14 +329,14 @@
     </style>
 
     <style name="Guidance.Title.DDTube" parent="Widget.Leanback.GuidanceTitleStyle">
-        <item name="android:fontFamily">@font/manrope</item>
+        <item name="android:fontFamily">sans-serif</item>
         <item name="android:textColor">@color/ddtube_text_primary</item>
         <item name="android:textSize">@dimen/ddtube_text_title</item>
         <item name="android:textStyle">bold</item>
     </style>
 
     <style name="Guidance.Description.DDTube" parent="Widget.Leanback.GuidanceDescriptionStyle">
-        <item name="android:fontFamily">@font/manrope</item>
+        <item name="android:fontFamily">sans-serif</item>
         <item name="android:textColor">@color/ddtube_text_secondary</item>
         <item name="android:textSize">@dimen/ddtube_text_meta</item>
     </style>
@@ -338,12 +351,15 @@
          redistributable). Sizes are tuned for a 1080p panel at normal TV
          viewing distance.
 
-         NOTE: @font resource references in android:fontFamily resolve on
-         API 26+. The TCL Google TV target is API 30+, so it applies there;
-         older devices fall back to the platform default rather than failing.
+         The face is Roboto, the platform family, requested as "sans-serif".
+         YouTube TV sets its interface in Roboto and reserves YouTube Sans for the
+         wordmark alone; YouTube Sans is proprietary and cannot be redistributed,
+         so Roboto is not a substitute here, it is the same face YouTube uses for
+         everything except its logo. It also needs no font resource, so it renders
+         identically on every API level instead of only on 26+.
     -->
     <style name="TextAppearance.DDTube" parent="android:TextAppearance">
-        <item name="android:fontFamily">@font/manrope</item>
+        <item name="android:fontFamily">sans-serif</item>
         <item name="android:textColor">@color/ddtube_text_primary</item>
     </style>
 

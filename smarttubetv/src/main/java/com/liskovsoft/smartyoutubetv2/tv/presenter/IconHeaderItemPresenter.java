@@ -95,32 +95,6 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
         if (DDTubeFlags.NAV_RAIL_ENABLED) {
             applyRailLabelState(rootView, sRailExpanded);
         }
-
-        applyDivider(rootView, headerItem.getId());
-    }
-
-    /**
-     * DDTube: shared id of the one sidebar row that carries a divider above it.
-     *
-     * <p>Static for the same reason {@link #sRailExpanded} is: every section builds
-     * its own presenter instance, but the divider is a property of the sidebar as a
-     * whole. {@code BrowseFragment} recomputes it whenever the section list changes,
-     * because the order is the user's to rearrange and a fixed position would land in
-     * the wrong place for anyone who has.
-     */
-    private static volatile long sDividerSectionId = -1;
-
-    public static void setDividerSectionId(long sectionId) {
-        sDividerSectionId = sectionId;
-    }
-
-    private static void applyDivider(View rootView, long sectionId) {
-        View divider = rootView.findViewById(R.id.ddtube_nav_divider);
-
-        if (divider != null) {
-            divider.setVisibility(sectionId == sDividerSectionId && sDividerSectionId != -1
-                    ? View.VISIBLE : View.GONE);
-        }
     }
 
     /**
@@ -198,12 +172,7 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
     private void applySelectedPill(View rootView, TextView label, boolean selected) {
         Context context = rootView.getContext();
 
-        // Paint the row, never the root: the root also holds the divider and the gap
-        // around it, and a pill drawn there would swallow both.
-        View row = rootView.findViewById(R.id.ddtube_nav_row);
-        View pillTarget = row != null ? row : rootView;
-
-        pillTarget.setBackgroundResource(selected ? R.drawable.ddtube_nav_selected_pill : 0);
+        rootView.setBackgroundResource(selected ? R.drawable.ddtube_nav_selected_pill : 0);
 
         int tint = ContextCompat.getColor(context,
                 selected ? R.color.ddtube_background : R.color.ddtube_text_primary);

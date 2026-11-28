@@ -2,6 +2,7 @@ package com.liskovsoft.smartyoutubetv2.tv.presenter;
 
 import android.app.Activity;
 import android.content.Context;
+import android.graphics.Color;
 import android.graphics.Bitmap;
 import android.graphics.drawable.Drawable;
 import android.os.Build.VERSION;
@@ -94,7 +95,13 @@ public class VideoCardPresenter extends LongClickPresenter {
 
     private void updateCardBackgroundColor(ComplexImageCardView view, boolean selected) {
         int backgroundColor = selected ? mSelectedBackgroundColor : mDefaultBackgroundColor;
-        int textColor = selected ? mSelectedTextColor : mDefaultTextColor;
+
+        // DDTube: when the theme asks for a transparent focused card -- as the DDTube
+        // scheme does, so the metadata area is never filled -- the inverted dark text
+        // colour would land on the shelf background and be unreadable. A theme that
+        // does not fill the card does not want its text inverted either.
+        boolean fillsCard = Color.alpha(backgroundColor) != 0;
+        int textColor = selected && fillsCard ? mSelectedTextColor : mDefaultTextColor;
 
         // Both background colors should be set because the view's
         // background is temporarily visible during animations.

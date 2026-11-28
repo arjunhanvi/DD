@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    DDTube adaptive launcher icon.
+
+    Google TV masks launcher icons into a circle. Supplying the background
+    and the glyph as separate layers lets the launcher do that masking
+    itself, so the shape is always the one the firmware intends instead of a
+    square tile being cropped.
+-->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@mipmap/app_icon_background" />
+    <foreground android:drawable="@mipmap/app_icon_foreground" />
+</adaptive-icon>

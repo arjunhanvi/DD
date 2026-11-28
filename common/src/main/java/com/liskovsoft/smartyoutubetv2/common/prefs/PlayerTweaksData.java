@@ -817,7 +817,11 @@ public class PlayerTweaksData implements ProfileChangeListener {
         // Shorts player behaves like a vertical feed rather than a single video.
         // Only applies while the controls overlay is hidden, so it never steals keys
         // from the control row. Still user-overridable in Settings.
-        mIsQuickSkipShortsAltEnabled = Helpers.parseBoolean(split, 57, true);
+        // Back to upstream's default (false) after the 2.4.1 television test reported
+        // Shorts hanging. DDTube had turned this on, which changes what UP and DOWN
+        // mean inside the player for Shorts; that is exactly the surface the report
+        // describes as misbehaving, so it goes back before anything else is tried.
+        mIsQuickSkipShortsAltEnabled = Helpers.parseBoolean(split, 57, false);
         mIsQuickSkipVideosAltEnabled = Helpers.parseBoolean(split, 58, false);
         mIsAudioTimeStretchingEnabled = Helpers.parseBoolean(split, 59, true);
         mIsQueueRespectsPlaybackMode = Helpers.parseBoolean(split, 60, false);

@@ -41,7 +41,6 @@ public class VideoLoaderController extends BasePlayerController {
      * "preload as soon as the current Short starts". That is what removes the black gap
      * when moving between Shorts.
      */
-    private static final int SHORTS_PRELOAD_THRESHOLD_MS = 120_000;
     private final Playlist mPlaylist;
     /** DDTube: id of the upcoming video already preloaded, so it is fetched only once. */
     private String mPreloadedVideoId;
@@ -675,10 +674,16 @@ public class VideoLoaderController extends BasePlayerController {
             return;
         }
 
-        int thresholdMs = getVideo().belongsToShortsGroup()
-                ? SHORTS_PRELOAD_THRESHOLD_MS : PRELOAD_THRESHOLD_MS;
+        // Shorts are not preloaded. A Short is shorter than the preload threshold for
+        // its whole duration, so the request fired the moment each one started, and
+        // while scrolling the feed that is a format lookup per swipe. Upstream never
+        // preloaded at all; after the 2.4.1 report of Shorts hanging, the preload
+        // stays only where it was meant to help -- long videos approaching their end.
+        if (getVideo().belongsToShortsGroup()) {
+            return;
+        }
 
-        if (remainingMs > thresholdMs) {
+        if (remainingMs > PRELOAD_THRESHOLD_MS) {
             return;
         }
 

@@ -34,7 +34,14 @@ public final class DDTubeFlags {
      * unverified on device</b>. Set to {@code false} and rebuild to fall straight back
      * to upstream sidebar behaviour.
      */
-    public static final boolean NAV_RAIL_ENABLED = true;
+    public static final boolean NAV_RAIL_ENABLED = false;
+
+    // Shipped OFF after the 2.4.1 television test reported the sidebar missing or
+    // misplaced. The rail drove the headers dock and the rows container from a focus
+    // listener and a bind-time flag, and with browseRowsMarginStart pinned to the
+    // collapsed width the two disagreed about where the content started. Leanback's
+    // own sidebar behaviour is known to work; the selected-row pill, which does
+    // render correctly, is independent of this flag and stays.
 
     /**
      * State-based remote input model for the player.
@@ -89,5 +96,10 @@ public final class DDTubeFlags {
      * <p>Status: compiled; <b>unverified on device</b>. This is a backdrop change
      * only -- it is not the dedicated Shorts viewer with the right-hand chip rail.
      */
-    public static final boolean SHORTS_BACKDROP_ENABLED = true;
+    public static final boolean SHORTS_BACKDROP_ENABLED = false;
+
+    // Shipped OFF after the 2.4.1 television test reported Shorts hanging. Loading an
+    // extra backdrop image on every Short is not an obvious cause, but it is one of
+    // three DDTube changes on the Shorts path and the only way to tell which of them
+    // matters is to put Shorts back to upstream behaviour first.
 }

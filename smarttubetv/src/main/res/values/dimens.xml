@@ -6,8 +6,16 @@
     <!-- DDTube: measured from the YouTube recording. Cards occupy ~38% of the
          content width at 16:9, giving ~2.4 cards per shelf. Upstream 200x110dp
          produced roughly twice as many, much smaller cards. -->
-    <dimen name="card_width">356dp</dimen>
-    <dimen name="card_height">200dp</dimen>
+    <!-- FIX: cards were rendering far larger than these numbers.
+         GridFragmentHelper rounds the column count DOWN and then inflates every
+         card to fill the row exactly. At 356dp on a 960dp-wide panel the usable
+         width divided by card+spacing came to 2.33 columns, so it laid out 2 and
+         stretched each card to about 415dp - well over a third of the screen.
+         270dp lands just above 3 columns, so the inflation is negligible and the
+         shelf keeps roughly three cards plus the edge of a fourth, which is the
+         density in the reference footage. 16:9, as measured. -->
+    <dimen name="card_width">270dp</dimen>
+    <dimen name="card_height">152dp</dimen>
     <!-- text_badge_image_view.xml, default: 12sp -->
     <dimen name="card_badge_text_size">14sp</dimen>
 

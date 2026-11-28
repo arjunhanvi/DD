@@ -1,63 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-    DDTube: sidebar row.
-
-    Restructured from a single horizontal row into a vertical pair so a divider can
-    be drawn above the row. The reference shows one hairline in the expanded sidebar,
-    separating the navigation block (Search, Home, Shorts, Subscriptions, Library)
-    from the topic block (Music, Podcasts, News, Live, Gaming, Sport).
-
-    The selected-row pill is applied to ddtube_nav_row, not to the root, so the pill
-    never paints over the divider or the gap around it.
--->
 <androidx.leanback.widget.NonOverlappingLinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="vertical">
+    android:layout_height="match_parent"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:paddingStart="@dimen/ddtube_nav_row_padding_h"
+    android:paddingEnd="@dimen/ddtube_nav_row_padding_h"
+    android:paddingTop="@dimen/ddtube_nav_row_padding_v"
+    android:paddingBottom="@dimen/ddtube_nav_row_padding_v">
 
-    <View
-        android:id="@+id/ddtube_nav_divider"
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/ddtube_nav_divider_height"
-        android:layout_marginTop="@dimen/ddtube_nav_divider_margin_v"
-        android:layout_marginBottom="@dimen/ddtube_nav_divider_margin_v"
-        android:background="@color/ddtube_divider"
-        android:visibility="gone" />
+    <ImageView
+        android:id="@+id/header_icon"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:contentDescription="@string/header_icon" />
 
-    <LinearLayout
-        android:id="@+id/ddtube_nav_row"
-        android:layout_width="match_parent"
+    <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.marqueetextviewcompat.HeaderMarqueeTextViewCompat
+        android:id="@+id/header_label"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:paddingStart="@dimen/ddtube_nav_row_padding_h"
-        android:paddingLeft="@dimen/ddtube_nav_row_padding_h"
-        android:paddingEnd="@dimen/ddtube_nav_row_padding_h"
-        android:paddingRight="@dimen/ddtube_nav_row_padding_h"
-        android:paddingTop="@dimen/ddtube_nav_row_padding_v"
-        android:paddingBottom="@dimen/ddtube_nav_row_padding_v">
+        android:layout_marginTop="3dp"
+        android:layout_marginStart="10dp"
 
-        <ImageView
-            android:id="@+id/header_icon"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:contentDescription="@string/header_icon" />
+        android:singleLine="true"
+        android:maxWidth="150sp"
+        android:marqueeRepeatLimit="marquee_forever"
+        android:ellipsize="marquee"
+        android:scrollHorizontally="true"
 
-        <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.marqueetextviewcompat.HeaderMarqueeTextViewCompat
-            android:id="@+id/header_label"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
-            android:layout_marginStart="10dp"
-            android:layout_marginLeft="10dp"
-
-            android:singleLine="true"
-            android:maxWidth="150sp"
-            android:marqueeRepeatLimit="marquee_forever"
-            android:ellipsize="marquee"
-            android:scrollHorizontally="true"
-
-            style="@style/TextAppearance.Leanback.Header"/>
-    </LinearLayout>
+        style="@style/TextAppearance.Leanback.Header"/>
 </androidx.leanback.widget.NonOverlappingLinearLayout>

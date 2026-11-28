@@ -259,11 +259,25 @@ public class SidebarService implements ProfileChangeListener {
     private void initPinnedItems() {
         for (int sectionId : mDefaultSections.values()) {
             // Hidden sections
+            // DDTube: a short sidebar, close to YouTube TV's own - Home, Shorts,
+            // Subscriptions, Library, Music, Settings. Upstream switched on a long
+            // list of topic rows (Live, Kids, Sports, Gaming, News) that make the
+            // rail read as a different product. Every one of them remains available
+            // in Settings; only the default changed.
+            //
+            // Note: these are first-run defaults. An existing install has already
+            // written its own sidebar preferences, so clear the app's data to pick
+            // this up, or switch the sections yourself in Settings.
             enableSection(sectionId, !Helpers.equalsAny(sectionId, new int[] {
                     MediaGroup.TYPE_NOTIFICATIONS,
                     MediaGroup.TYPE_PLAYBACK_QUEUE,
                     MediaGroup.TYPE_TRENDING,
-                    MediaGroup.TYPE_BLOCKED_CHANNELS
+                    MediaGroup.TYPE_BLOCKED_CHANNELS,
+                    MediaGroup.TYPE_LIVE,
+                    MediaGroup.TYPE_KIDS_HOME,
+                    MediaGroup.TYPE_SPORTS,
+                    MediaGroup.TYPE_GAMING,
+                    MediaGroup.TYPE_NEWS
             }));
         }
     }
