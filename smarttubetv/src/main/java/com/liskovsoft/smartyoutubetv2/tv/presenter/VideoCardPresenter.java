@@ -42,6 +42,7 @@ public class VideoCardPresenter extends LongClickPresenter {
     private int mSelectedTextColor = -1;
     private int mCardPreviewType;
     private int mThumbQuality;
+    private boolean mShelfMode;
     private int mWidth;
     private int mHeight;
 
@@ -119,7 +120,11 @@ public class VideoCardPresenter extends LongClickPresenter {
         }
         TextView contentText = view.findViewById(R.id.content_text);
         if (contentText != null) {
-            contentText.setTextColor(textColor);
+            // DDTube: metadata is secondary text. It was being painted the same white
+            // as the title, overriding the grey the theme sets (luminance 255
+            // measured on the emulator, against a grey in the reference).
+            contentText.setTextColor(selected && fillsCard ? mSelectedTextColor
+                    : ContextCompat.getColor(view.getContext(), R.color.ddtube_on_surface_muted));
         }
     }
 
@@ -202,7 +207,25 @@ public class VideoCardPresenter extends LongClickPresenter {
     }
     
     protected Pair<Integer, Integer> getCardDimensPx(Context context) {
+        if (mShelfMode) {
+            // Exact size from the reference; no column fill. See dimens.xml.
+            float scale = MainUIData.instance(context).getVideoGridScale();
+            return new Pair<>(
+                    (int) (context.getResources().getDimensionPixelSize(R.dimen.ddtube_shelf_card_width) * scale),
+                    (int) (context.getResources().getDimensionPixelSize(R.dimen.ddtube_shelf_card_height) * scale));
+        }
+
         return GridFragmentHelper.getCardDimensPx(context, R.dimen.card_width, R.dimen.card_height, MainUIData.instance(context).getVideoGridScale());
+    }
+
+    /**
+     * DDTube: horizontal shelves use the measured shelf card size, with the next card
+     * left peeking at the edge, instead of the column-filling grid size. Call before
+     * the presenter creates its first view holder.
+     */
+    public VideoCardPresenter setShelfMode(boolean shelfMode) {
+        mShelfMode = shelfMode;
+        return this;
     }
 
     protected boolean isCardTextAutoScrollEnabled(Context context) {

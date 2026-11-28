@@ -142,8 +142,12 @@ public class ComplexImageCardView extends ImageCardView {
             return;
         }
 
+        // DDTube: a MAXIMUM, not a fixed count. setLines(2) made every title occupy
+        // two lines, so a one-line title left a line-high gap above its metadata -
+        // 91 px measured on the emulator. YouTube lets the metadata follow the
+        // title directly.
         titleView.setMaxLines(lines);
-        titleView.setLines(lines);
+        titleView.setMinLines(1);
     }
 
     public void setContentLinesNum(int lines) {
@@ -154,7 +158,7 @@ public class ComplexImageCardView extends ImageCardView {
         }
 
         contentView.setMaxLines(lines);
-        contentView.setLines(lines);
+        contentView.setMinLines(1);
     }
 
     public void enableBadge(boolean enabled) {

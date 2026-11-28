@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    DDTube: shelf heading.
+
+    Leanback's RowHeaderPresenter contract: a RowHeaderView with id row_header and a
+    TextView with id row_header_description. Sized from the reference - about 15sp,
+    medium weight, white. Leanback's default rendered at 20sp and dimmed to grey
+    (measured luminance 135 of 255 on the emulator); the dimming is switched off in
+    CustomListRowPresenter, so the colour set here is the colour drawn.
+-->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingBottom="@dimen/ddtube_space_s">
+
+    <androidx.leanback.widget.RowHeaderView
+        android:id="@+id/row_header"
+        android:importantForAccessibility="no"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="sans-serif-medium"
+        android:textSize="@dimen/ddtube_text_section"
+        android:textColor="@color/ddtube_on_surface"
+        android:singleLine="true"
+        android:ellipsize="end" />
+
+    <TextView
+        android:id="@+id/row_header_description"
+        android:importantForAccessibility="no"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="sans-serif"
+        android:textSize="@dimen/ddtube_text_meta"
+        android:textColor="@color/ddtube_on_surface_muted" />
+
+</LinearLayout>

@@ -13,6 +13,7 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.leanback.app.BrowseSupportFragment;
+import androidx.leanback.app.DDTubeRailBrowseSupportFragment;
 import androidx.leanback.app.HeadersSupportFragment;
 import androidx.leanback.widget.ArrayObjectAdapter;
 import androidx.leanback.widget.HeaderItem;
@@ -47,13 +48,18 @@ import java.util.Map;
 /*
  * Main class to show BrowseFragment with header and rows of videos
  */
-public class BrowseFragment extends BrowseSupportFragment implements BrowseView {
+public class BrowseFragment extends DDTubeRailBrowseSupportFragment implements BrowseView {
     private static final String TAG = BrowseFragment.class.getSimpleName();
     /** DDTube navigation rail. See {@link #setupNavRail()}. */
     private static final int NAV_RAIL_ANIM_MS = 200;
     private View mRowsContainer;
     private View mHeadersDock;
-    private float mNavRailShiftPx;
+    private View mHeadersPanel;
+    private View mTitleGroup;
+    private boolean mNavRailReady;
+    private int mNavRailCollapsedPx;
+    private int mNavRailExpandedPx;
+    private android.animation.ValueAnimator mNavRailAnimator;
     private Boolean mNavRailExpanded;
     private ArrayObjectAdapter mSectionRowAdapter;
     private BrowsePresenter mBrowsePresenter;
@@ -425,27 +431,63 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
 
         mRowsContainer = root.findViewById(androidx.leanback.R.id.scale_frame);
         mHeadersDock = root.findViewById(androidx.leanback.R.id.browse_headers_dock);
+        mHeadersPanel = root.findViewById(androidx.leanback.R.id.browse_headers_root);
 
         if (mRowsContainer == null || mHeadersDock == null) {
             return;
         }
 
-        float collapsed = getResources().getDimension(R.dimen.ddtube_nav_rail_collapsed_width);
-        float expanded = getResources().getDimension(R.dimen.ddtube_nav_rail_expanded_width);
-        mNavRailShiftPx = Math.max(0f, expanded - collapsed);
+        // The headers panel belongs to a child fragment whose view is created after
+        // this fragment's onActivityCreated - measured on the emulator, it was null
+        // here on every launch, so the rail was never wired up and only its XML
+        // width ever applied. Retry on the next layout pass until it exists.
+        if (mHeadersPanel == null) {
+            final View rootView = root;
+            rootView.getViewTreeObserver().addOnGlobalLayoutListener(
+                    new android.view.ViewTreeObserver.OnGlobalLayoutListener() {
+                        @Override
+                        public void onGlobalLayout() {
+                            if (rootView.findViewById(androidx.leanback.R.id.browse_headers_root) != null) {
+                                rootView.getViewTreeObserver().removeOnGlobalLayoutListener(this);
+                                setupNavRail();
+                            }
+                        }
+                    });
+            return;
+        }
 
-        // A global focus listener is used rather than per-view listeners because the
-        // header rows are recycled; this survives recycling and section changes.
+        if (mNavRailReady) {
+            return;
+        }
+
+        mNavRailReady = true;
+
+        mTitleGroup = root.findViewById(androidx.leanback.R.id.browse_title_group);
+        installNavRailFocusRouting(root);
+
+        mNavRailCollapsedPx = getResources().getDimensionPixelSize(R.dimen.ddtube_nav_rail_collapsed_width);
+        mNavRailExpandedPx = getResources().getDimensionPixelSize(R.dimen.ddtube_nav_rail_expanded_width);
+
+        // A global focus listener rather than per-view listeners: header rows are
+        // recycled, and this survives recycling and section changes.
         root.getViewTreeObserver().addOnGlobalFocusChangeListener(
-                (oldFocus, newFocus) -> applyNavRailState(isInsideHeaders(newFocus)));
+                (oldFocus, newFocus) -> applyNavRailState(isInsideHeaders(newFocus), true));
 
-        // Start collapsed.
-        applyNavRailState(false);
+        applyNavRailState(false, false);
+    }
+
+    @Override
+    protected boolean isNavRailEnabled() {
+        return DDTubeFlags.NAV_RAIL_ENABLED;
     }
 
     private boolean isInsideHeaders(View view) {
         if (view == null || mHeadersDock == null) {
             return false;
+        }
+
+        if (view == mHeadersDock) {
+            return true;
         }
 
         for (android.view.ViewParent p = view.getParent(); p != null; p = p.getParent()) {
@@ -457,44 +499,189 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         return false;
     }
 
-    private void applyNavRailState(boolean expanded) {
-        if (mRowsContainer == null || mNavRailExpanded != null && mNavRailExpanded == expanded) {
+    /**
+     * The single owner of rail state.
+     *
+     * <p>Collapsed: the headers panel is narrowed to the icon column, and the rows sit
+     * immediately to its right at browseRowsMarginStart. Expanded: the panel widens
+     * to reveal the labels and the rows move right by exactly the same amount, so the
+     * rail never overlays the content - which is what the reference shows, and what
+     * the 2.4.1 build got wrong.
+     *
+     * <p>The panel is resized rather than slid. Leanback's own slide moves the icons
+     * off screen, because they sit at the left of each row. Resizing clips from the
+     * right instead, so the icons stay put and the labels are revealed as it widens.
+     * The header rows keep their full width inside the panel, so widening the panel
+     * changes a clip rectangle rather than re-measuring every row.
+     */
+    private void applyNavRailState(boolean expanded, boolean animate) {
+        if (mRowsContainer == null || mHeadersPanel == null) {
+            return;
+        }
+
+        if (mNavRailExpanded != null && mNavRailExpanded == expanded) {
             return;
         }
 
         mNavRailExpanded = expanded;
-        // Publish to the header presenter so rows bound later agree with the rail.
+
+        // Publish first, so header rows bound during the transition agree with it.
         IconHeaderItemPresenter.setRailExpanded(expanded);
 
-        mRowsContainer.animate()
-                .translationX(expanded ? mNavRailShiftPx : 0f)
-                .setDuration(NAV_RAIL_ANIM_MS)
-                .start();
+        final int fromWidth = mHeadersPanel.getLayoutParams().width > 0
+                ? mHeadersPanel.getLayoutParams().width : mNavRailCollapsedPx;
+        final int toWidth = expanded ? mNavRailExpandedPx : mNavRailCollapsedPx;
+        final float toShift = expanded ? mNavRailExpandedPx - mNavRailCollapsedPx : 0f;
 
-        setNavLabelsVisible(expanded);
-    }
+        if (mNavRailAnimator != null) {
+            mNavRailAnimator.cancel();
+        }
 
-    /**
-     * Cross-fades the sidebar labels. Alpha only, and visibility never goes to GONE, so
-     * no row is ever re-measured while the rail opens or closes.
-     */
-    private void setNavLabelsVisible(boolean visible) {
-        HeadersSupportFragment headers = getHeadersSupportFragment();
-
-        if (headers == null || headers.getVerticalGridView() == null) {
+        if (!animate) {
+            setHeadersPanelWidth(toWidth);
+            mRowsContainer.setTranslationX(toShift);
+            if (mTitleGroup != null) {
+                mTitleGroup.setTranslationX(toShift);
+            }
+            IconHeaderItemPresenter.refreshRail(getHeadersGrid());
             return;
         }
 
-        androidx.leanback.widget.VerticalGridView grid = headers.getVerticalGridView();
+        final float fromShift = mRowsContainer.getTranslationX();
 
-        for (int i = 0; i < grid.getChildCount(); i++) {
-            View label = grid.getChildAt(i).findViewById(R.id.header_label);
+        mNavRailAnimator = android.animation.ValueAnimator.ofFloat(0f, 1f);
+        mNavRailAnimator.setDuration(getResources().getInteger(R.integer.ddtube_motion_normal));
+        mNavRailAnimator.setInterpolator(new android.view.animation.DecelerateInterpolator());
+        mNavRailAnimator.addUpdateListener(a -> {
+            float t = (float) a.getAnimatedValue();
+            setHeadersPanelWidth((int) (fromWidth + (toWidth - fromWidth) * t));
+            float shift = fromShift + (toShift - fromShift) * t;
+            mRowsContainer.setTranslationX(shift);
+            if (mTitleGroup != null) {
+                mTitleGroup.setTranslationX(shift);
+            }
+        });
+        mNavRailAnimator.start();
 
-            if (label != null) {
-                label.setVisibility(View.VISIBLE);
-                label.animate().alpha(visible ? 1f : 0f).setDuration(NAV_RAIL_ANIM_MS).start();
+        // Labels and the selected pill switch at the start of the transition, so the
+        // pill never paints half-clipped across the narrow rail.
+        IconHeaderItemPresenter.refreshRail(getHeadersGrid());
+    }
+
+    /**
+     * Routes D-pad focus around a rail that is always on screen.
+     *
+     * <p>Leanback's own focus search assumes that if the headers are showing, focus is
+     * already in them: LEFT from the first card returns the card itself, and DOWN from
+     * the title bar jumps into the headers. Both were measured on the emulator - LEFT
+     * from the first card simply did nothing. With the rail permanently on screen:
+     *
+     * <ul>
+     *     <li>LEFT from the content goes to the rail;</li>
+     *     <li>DOWN from the title bar goes to the content, not the rail.</li>
+     * </ul>
+     *
+     * <p>Everything else is delegated to leanback's listener untouched.
+     */
+    private void installNavRailFocusRouting(View root) {
+        final androidx.leanback.widget.BrowseFrameLayout frame =
+                root.findViewById(androidx.leanback.R.id.browse_frame);
+
+        if (frame == null) {
+            return;
+        }
+
+        final androidx.leanback.widget.BrowseFrameLayout.OnFocusSearchListener leanback =
+                frame.getOnFocusSearchListener();
+
+        // LEFT at the first card of a row never reaches focus search at all: leanback's
+        // GridLayoutManager returns the focused card itself for PREV_ITEM unless the
+        // row sets PF_FOCUS_OUT_FRONT, which ListRow rows do not. Measured on the
+        // emulator: focus stayed on the first card through repeated LEFT presses.
+        // The frame's dispatch listener sees keys no child consumed, so LEFT is
+        // intercepted there - only when the card really is at position 0 of its row,
+        // so a scrolled row still scrolls back instead of jumping to the rail.
+        frame.setOnDispatchKeyListener((v, keyCode, event) -> {
+            if (keyCode != android.view.KeyEvent.KEYCODE_DPAD_LEFT
+                    || event.getAction() != android.view.KeyEvent.ACTION_DOWN) {
+                return false;
+            }
+
+            View focused = frame.findFocus();
+
+            if (focused == null || isInsideHeaders(focused) || !isAtRowStart(focused)) {
+                return false;
+            }
+
+            androidx.leanback.widget.VerticalGridView grid = getHeadersGrid();
+
+            return grid != null && grid.getChildCount() > 0 && grid.requestFocus();
+        });
+
+        frame.setOnFocusSearchListener((focused, direction) -> {
+            View title = getTitleView();
+            boolean inTitle = title != null && title.hasFocus();
+            boolean inHeaders = isInsideHeaders(focused);
+
+            if (direction == View.FOCUS_LEFT && !inHeaders && !inTitle) {
+                androidx.leanback.widget.VerticalGridView grid = getHeadersGrid();
+                if (grid != null && grid.getChildCount() > 0) {
+                    return grid;
+                }
+            }
+
+            if (direction == View.FOCUS_DOWN && inTitle && mRowsContainer != null) {
+                return mRowsContainer;
+            }
+
+            return leanback != null ? leanback.onFocusSearch(focused, direction) : null;
+        });
+    }
+
+    /**
+     * True when the focused view is the first item of the horizontal row it sits in,
+     * or when it is in the content but no row grid encloses it and nothing focusable
+     * lies to its left (vertical grid sections such as Subscriptions).
+     */
+    private boolean isAtRowStart(View focused) {
+        if (mRowsContainer == null || !isDescendant(focused, mRowsContainer)) {
+            return false;
+        }
+
+        for (android.view.ViewParent p = focused.getParent(); p instanceof View; p = p.getParent()) {
+            if (p instanceof androidx.leanback.widget.HorizontalGridView) {
+                return ((androidx.leanback.widget.HorizontalGridView) p).getSelectedPosition() == 0;
+            }
+            if (p == mRowsContainer) {
+                break;
             }
         }
+
+        return android.view.FocusFinder.getInstance()
+                .findNextFocus((android.view.ViewGroup) mRowsContainer, focused, View.FOCUS_LEFT) == null;
+    }
+
+    private static boolean isDescendant(View view, View ancestor) {
+        for (android.view.ViewParent p = view.getParent(); p != null; p = p.getParent()) {
+            if (p == ancestor) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void setHeadersPanelWidth(int width) {
+        android.view.ViewGroup.LayoutParams lp = mHeadersPanel.getLayoutParams();
+
+        if (lp.width != width) {
+            lp.width = width;
+            mHeadersPanel.setLayoutParams(lp);
+        }
+    }
+
+    private androidx.leanback.widget.VerticalGridView getHeadersGrid() {
+        HeadersSupportFragment headers = getHeadersSupportFragment();
+        return headers != null ? headers.getVerticalGridView() : null;
     }
 
     private void startHeadersTransitionSafe(boolean withHeaders) {

@@ -1,33 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    DDTube: one row of the navigation rail.
+
+    Horizontal, root geometry unchanged from upstream (match_parent width) - the 2.4.1
+    attempt to wrap this in a vertical container is what broke the sidebar. Metrics
+    are from the reference: 24dp icon, 32dp pill, label 12dp from the icon.
+-->
 <androidx.leanback.widget.NonOverlappingLinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
+    android:layout_height="wrap_content"
     android:orientation="horizontal"
     android:gravity="center_vertical"
-    android:paddingStart="@dimen/ddtube_nav_row_padding_h"
-    android:paddingEnd="@dimen/ddtube_nav_row_padding_h"
-    android:paddingTop="@dimen/ddtube_nav_row_padding_v"
-    android:paddingBottom="@dimen/ddtube_nav_row_padding_v">
+    android:paddingStart="@dimen/ddtube_space_m"
+    android:paddingLeft="@dimen/ddtube_space_m"
+    android:paddingEnd="@dimen/ddtube_space_m"
+    android:paddingRight="@dimen/ddtube_space_m"
+    android:paddingTop="@dimen/ddtube_space_xxs"
+    android:paddingBottom="@dimen/ddtube_space_xxs">
 
     <ImageView
         android:id="@+id/header_icon"
-        android:layout_width="@dimen/ddtube_icon_l"
-        android:layout_height="@dimen/ddtube_icon_l"
+        android:layout_width="@dimen/ddtube_icon_m"
+        android:layout_height="@dimen/ddtube_icon_m"
+        android:scaleType="fitCenter"
         android:contentDescription="@string/header_icon" />
 
     <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.marqueetextviewcompat.HeaderMarqueeTextViewCompat
         android:id="@+id/header_label"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="3dp"
-        android:layout_marginStart="10dp"
-
+        android:layout_marginStart="@dimen/ddtube_space_s"
+        android:layout_marginLeft="@dimen/ddtube_space_s"
         android:singleLine="true"
-        android:maxWidth="150sp"
+        android:maxWidth="180dp"
         android:marqueeRepeatLimit="marquee_forever"
         android:ellipsize="marquee"
         android:scrollHorizontally="true"
-
-        style="@style/TextAppearance.Leanback.Header"/>
+        android:fontFamily="sans-serif-medium"
+        android:textSize="@dimen/ddtube_text_nav_label"
+        android:textColor="@color/ddtube_on_surface" />
 </androidx.leanback.widget.NonOverlappingLinearLayout>

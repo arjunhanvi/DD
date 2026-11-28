@@ -18,5 +18,7 @@
                                                                        android:id="@+id/browse_title_group"
                                                                        android:layout_width="match_parent"
                                                                        android:layout_height="wrap_content"
-                                                                       style="?attr/browseTitleViewStyle" />
+                                                                       style="?attr/browseTitleViewStyle"
+                                                                       android:paddingStart="@dimen/ddtube_content_start"
+                                                                       android:paddingLeft="@dimen/ddtube_content_start" />
 

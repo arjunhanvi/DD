@@ -144,7 +144,13 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
 
         mFlags = flags;
 
-        mSearchVisibility = (flags & SEARCH_VIEW_VISIBLE) == SEARCH_VIEW_VISIBLE
+        // DDTube: the top bar is shown or hidden as one piece. Leanback ties the search
+        // flag to the headers' selected position while the headers are showing, and
+        // with the rail now always on screen that left the logo visible but the mic,
+        // search field and avatar gone (measured on the emulator). If any part of the
+        // title is visible, the search controls are too; leanback still hides the
+        // whole title when the content scrolls down.
+        mSearchVisibility = (flags & (SEARCH_VIEW_VISIBLE | BRANDING_VIEW_VISIBLE)) != 0
                 ? View.VISIBLE : View.INVISIBLE;
 
         mBrandingVisibility = (flags & BRANDING_VIEW_VISIBLE) == BRANDING_VIEW_VISIBLE

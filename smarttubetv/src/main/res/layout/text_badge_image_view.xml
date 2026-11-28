@@ -47,12 +47,9 @@
             android:max="100"
             android:progress="45"/>
     </LinearLayout>
-    <!-- DDTube: focus outline, drawn last so it sits above the thumbnail.
-         Toggled from ComplexImageCardView.setSelected(). -->
-    <View
-        android:id="@+id/ddtube_focus_border"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:visibility="gone"
-        android:background="@drawable/ddtube_card_focus_border" />
+    <!-- DDTube: the focus outline is NOT a child view any more; it is
+         ComplexImageView's foreground. A match_parent child of this RelativeLayout
+         resolved to 0x0 on the emulator, because the card measures the layout
+         without an exact height, so the outline never had a size to draw in. A
+         foreground is always sized to its view. See ComplexImageView.init(). -->
 </merge>

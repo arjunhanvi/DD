@@ -134,6 +134,10 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
         holder.view.setAlpha(mUnselectedAlpha + holder.getSelectLevel() *
                 (1.0f - mUnselectedAlpha));
 
+        // Kept on the view so refreshRail() can re-apply the pill when the rail opens
+        // or closes without waiting for leanback to report a select-level change.
+        holder.view.setTag(R.id.header_icon, holder.getSelectLevel());
+
         // DDTube: drive the collapsible navigation rail from the same select level.
         if (DDTubeFlags.NAV_RAIL_ENABLED) {
             applyRailSelectLevel(holder.view, holder.getSelectLevel());
@@ -159,7 +163,42 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
         // which section happens to be selected.
         applyRailLabelState(rootView, sRailExpanded);
 
-        applySelectedPill(rootView, label, selectLevel >= PILL_THRESHOLD);
+        // The near-white pill belongs to the EXPANDED rail. Drawn on the collapsed
+        // icon column it would be clipped into a lopsided stub at the panel's right
+        // edge; the reference shows the selected icon simply at full brightness there.
+        applySelectedPill(rootView, label, sRailExpanded && selectLevel >= PILL_THRESHOLD);
+    }
+
+    /**
+     * DDTube: re-applies label and pill state to every visible sidebar row.
+     *
+     * <p>Called by BrowseFragment when the rail opens or closes. Leanback only reports
+     * select-level changes when focus moves between rows, not when the rail itself
+     * changes state, so without this the rows would keep showing the previous state
+     * until the user moved focus.
+     */
+    public static void refreshRail(androidx.leanback.widget.VerticalGridView grid) {
+        if (grid == null) {
+            return;
+        }
+
+        for (int i = 0; i < grid.getChildCount(); i++) {
+            View child = grid.getChildAt(i);
+            View row = child.findViewById(R.id.header_icon) != null
+                    ? (View) child.findViewById(R.id.header_icon).getParent() : null;
+
+            if (row == null) {
+                continue;
+            }
+
+            applyRailLabelState(row, sRailExpanded);
+
+            Object level = row.getTag(R.id.header_icon);
+            float selectLevel = level instanceof Float ? (Float) level : 0f;
+
+            applySelectedPillStatic(row, row.findViewById(R.id.header_label),
+                    sRailExpanded && selectLevel >= PILL_THRESHOLD);
+        }
     }
 
     /**
@@ -170,6 +209,11 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
      * nothing is re-measured as selection moves between rows.
      */
     private void applySelectedPill(View rootView, TextView label, boolean selected) {
+        applySelectedPillStatic(rootView, label, selected);
+    }
+
+    private static void applySelectedPillStatic(View rootView, View labelView, boolean selected) {
+        TextView label = labelView instanceof TextView ? (TextView) labelView : null;
         Context context = rootView.getContext();
 
         rootView.setBackgroundResource(selected ? R.drawable.ddtube_nav_selected_pill : 0);

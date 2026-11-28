@@ -71,7 +71,7 @@
          and does NOT reflow when the rail expands: the expanded labels are drawn
          over the rows instead, which is how the official TV app behaves and what
          keeps expansion free of any measure/layout pass. -->
-    <dimen name="ddtube_nav_rail_collapsed_width">80dp</dimen>
+    <dimen name="ddtube_nav_rail_collapsed_width">72dp</dimen>
     <!-- Expanded panel width. Reference: content starts ~8% collapsed and
          ~27% expanded; on a 960dp-wide TV that is ~77dp and ~259dp. -->
     <dimen name="ddtube_nav_rail_expanded_width">260dp</dimen>
@@ -79,10 +79,10 @@
     <!-- DDTube type scale. Tuned for a 1080p TV panel at normal viewing distance,
          matching the hierarchy measured from the reference screenshots. -->
     <dimen name="ddtube_text_title">34sp</dimen>
-    <dimen name="ddtube_text_section">22sp</dimen>
-    <dimen name="ddtube_text_card_title">20sp</dimen>
-    <dimen name="ddtube_text_nav_label">20sp</dimen>
-    <dimen name="ddtube_text_meta">16sp</dimen>
+    <dimen name="ddtube_text_section">15sp</dimen>
+    <dimen name="ddtube_text_card_title">19sp</dimen>
+    <dimen name="ddtube_text_nav_label">18sp</dimen>
+    <dimen name="ddtube_text_meta">13sp</dimen>
     <dimen name="ddtube_text_button">16sp</dimen>
 
     <!-- Make search bar more compact so more buttons could be added after it. -->
@@ -213,4 +213,34 @@
     <dimen name="ddtube_chapter_title_max_width">360dp</dimen>
     <dimen name="ddtube_nav_divider_height">1dp</dimen>
     <dimen name="ddtube_nav_divider_margin_v">10dp</dimen>
+
+    <!-- DDTube navigation rail, measured from the YouTube TV reference at 1920x1080
+         (2 px per dp). Icon centre 88 px from the panel edge, row pitch 78 px, content
+         edge 171 px collapsed and ~542 px expanded.
+
+           grid inset 16 + row inset 16 + half of a 24dp icon = 44dp = 88 px  (icon centre)
+           pill 4 + 24 + 4 = 32dp, plus 8dp spacing          = 40dp = 80 px  (row pitch)
+           rail 72 + row inset 14                             = 86dp = 172 px (content, collapsed)
+           rail 260 + row inset 14                            = 274dp = 548 px (content, expanded) -->
+    <dimen name="ddtube_nav_rail_grid_inset">16dp</dimen>
+    <dimen name="ddtube_nav_row_spacing">8dp</dimen>
+    <dimen name="ddtube_content_inset">14dp</dimen>
+    <dimen name="ddtube_content_start">86dp</dimen>
+
+    <!-- Leanback zooms the selected header row by 1.2x. The reference does not. -->
+    <item name="lb_browse_header_select_scale" format="float" type="dimen">1.0</item>
+
+    <!-- DDTube shelf cards, measured from the YouTube TV reference frame at 1920 px
+         (2 px per dp): card 717 px = 358 dp wide, 16:9, 39 px between cards. A shelf
+         therefore shows two full cards and the leading edge of a third, which is the
+         cue that the row scrolls.
+
+         Shelves deliberately do NOT go through GridFragmentHelper's column fill. That
+         rounds the column count down and stretches each card to fill the width
+         exactly: correct for vertical grids, wrong for horizontal shelves - at 358 dp
+         it would round 2.32 columns down to 2 and stretch every card to ~415 dp, the
+         size rejected on the television in 2.4.1. -->
+    <dimen name="ddtube_shelf_card_width">358dp</dimen>
+    <dimen name="ddtube_shelf_card_height">201dp</dimen>
+    <dimen name="ddtube_shelf_card_gap">20dp</dimen>
 </resources>

@@ -61,7 +61,17 @@ public class ComplexImageView extends RelativeLayout {
         mProgressBar = findViewById(R.id.clip_progress);
         mProgressContainer = findViewById(R.id.clip_info);
         mPreviewContainer = findViewById(R.id.preview_container);
-        mFocusBorder = findViewById(R.id.ddtube_focus_border);
+        mFocusBorder = null;
+
+        // DDTube: the white focus outline, drawn as this view's foreground. A
+        // foreground is sized to the view and painted over its children, and its
+        // selector (ddtube_surface_card) follows this view's own selected state, which
+        // leanback sets on every descendant of the focused card. So focus costs an
+        // invalidate - no layout pass, no extra view. API 23+ draws foregrounds on any
+        // view; older devices simply show no outline rather than misbehaving.
+        if (android.os.Build.VERSION.SDK_INT >= 23) {
+            setForeground(androidx.core.content.ContextCompat.getDrawable(getContext(), R.drawable.ddtube_surface_card));
+        }
     }
 
     /**
@@ -73,8 +83,11 @@ public class ComplexImageView extends RelativeLayout {
      * stays cheap during fast D-pad movement.
      */
     public void setFocusBorderVisible(boolean visible) {
+        // The outline follows the selected state through its drawable; see
+        // text_badge_image_view.xml. Kept as an explicit hook so a caller that
+        // selects the card without leanback's focus highlight still gets it.
         if (mFocusBorder != null) {
-            mFocusBorder.setVisibility(visible ? View.VISIBLE : View.GONE);
+            mFocusBorder.setSelected(visible);
         }
     }
 

@@ -5,7 +5,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.View.OnLayoutChangeListener;
 import android.view.ViewGroup;
-import androidx.leanback.app.BrowseSupportFragment;
+import androidx.leanback.app.DDTubeRailBrowseSupportFragment;
 import androidx.leanback.app.HeadersSupportFragment;
 import androidx.leanback.app.HeadersSupportFragment.OnHeaderClickedListener;
 import androidx.leanback.widget.ItemBridgeAdapter;
@@ -14,7 +14,7 @@ import androidx.leanback.widget.RowHeaderPresenter;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 
-public class CustomBrowseSupportFragment extends BrowseSupportFragment {
+public class CustomBrowseSupportFragment extends DDTubeRailBrowseSupportFragment {
     private static final String TAG = CustomBrowseSupportFragment.class.getSimpleName();
     private OnHeaderClickedListener mCustomOnHeaderClickedListener;
     private ItemBridgeAdapter.Wrapper mCustomWrapper;

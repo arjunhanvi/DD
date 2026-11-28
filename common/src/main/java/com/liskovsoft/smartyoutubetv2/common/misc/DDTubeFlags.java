@@ -34,14 +34,20 @@ public final class DDTubeFlags {
      * unverified on device</b>. Set to {@code false} and rebuild to fall straight back
      * to upstream sidebar behaviour.
      */
-    public static final boolean NAV_RAIL_ENABLED = false;
+    public static final boolean NAV_RAIL_ENABLED = true;
 
-    // Shipped OFF after the 2.4.1 television test reported the sidebar missing or
-    // misplaced. The rail drove the headers dock and the rows container from a focus
-    // listener and a bind-time flag, and with browseRowsMarginStart pinned to the
-    // collapsed width the two disagreed about where the content started. Leanback's
-    // own sidebar behaviour is known to work; the selected-row pill, which does
-    // render correctly, is independent of this flag and stays.
+    // Re-enabled 28 Nov 2026 after the cause of the 2.4.1 failure was found on the
+    // Android TV emulator rather than guessed at. Two separate defects:
+    //
+    //  1. Leanback hides the sidebar from its own focus listener by calling the
+    //     package-private startHeadersTransitionInternal(false). The earlier guard
+    //     sat on the public startHeadersTransition, which a focus-driven hide never
+    //     reaches - so the panel slid left anyway, taking the icons off screen.
+    //     DDTubeRailBrowseSupportFragment now overrides the package-private method.
+    //
+    //  2. The panel stayed at its full 270dp width with the labels faded out, while
+    //     content began at the 80dp collapsed indent, so an invisible panel sat on
+    //     top of the leftmost cards. BrowseFragment now resizes the panel itself.
 
     /**
      * State-based remote input model for the player.

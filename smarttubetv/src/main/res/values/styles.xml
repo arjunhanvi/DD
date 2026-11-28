@@ -16,7 +16,8 @@
 
     <!-- Increase spacing between items in RowView -->
     <style name="RowViewStyle" parent="Widget.Leanback.Row.HorizontalGridView">
-        <item name="android:horizontalSpacing">@dimen/grid_item_horizontal_spacing</item>
+        <!-- DDTube: 39 px between shelf cards in the reference; 15dp gave 30 px. -->
+        <item name="android:horizontalSpacing">@dimen/ddtube_shelf_card_gap</item>
     </style>
 
     <!-- Decrease header spacing in BrowseView -->
@@ -279,11 +280,22 @@
         <item name="cardProgressStyle">@style/ProgressBarHorizontal.DDTube</item>
         <item name="appLogo">@mipmap/app_logo</item>
 
-        <!-- FIX: browseRowsMarginStart was pinned to the 80dp collapsed rail width
-             while the headers dock is lb_browse_headers_width = 270dp, so the rows
-             began underneath the sidebar and the leftmost card was clipped by it.
-             Removed, which restores leanback's own margin and keeps the content
-             clear of the sidebar at every rail state. -->
+        <!-- Rows start immediately right of the COLLAPSED rail. This was the
+             setting 2.4.1 shipped with, and it clipped the leftmost card only because
+             the headers panel was left at its full 270dp width on top of it. The
+             panel is now resized to the collapsed width, so the two agree. -->
+        <item name="browseRowsMarginStart">@dimen/ddtube_nav_rail_collapsed_width</item>
+        <!-- Leanback's 56dp inner row padding put the first card 112 px right of the
+             rail, so content began at 15% of the screen instead of the reference's
+             8.9%. 14dp lands the card edge at 172 px, against 171 px measured. -->
+        <item name="browsePaddingStart">@dimen/ddtube_content_inset</item>
+
+        <!-- Shelf headings and card text. Leanback's defaults rendered as large thin
+             grey headings and regular-weight titles; the reference uses compact,
+             medium-weight white headings and titles with grey metadata. -->
+        <item name="rowHeaderStyle">@style/Widget.DDTube.Row.Header</item>
+        <item name="imageCardViewTitleStyle">@style/Widget.DDTube.ImageCardView.Title</item>
+        <item name="imageCardViewContentStyle">@style/Widget.DDTube.ImageCardView.Content</item>
     </style>
 
     <style name="App.Theme.DDTube.Player" parent="App.Theme.Leanback.Player">
@@ -438,5 +450,32 @@
         <item name="android:shadowDx">0</item>
         <item name="android:shadowDy">1</item>
         <item name="android:shadowRadius">4</item>
+    </style>
+
+    <!-- ================= DDTube shelf and card typography ================= -->
+
+    <style name="Widget.DDTube.Row.Header" parent="Widget.Leanback.Row.Header">
+        <item name="android:textAppearance">@style/TextAppearance.DDTube.RowHeader</item>
+    </style>
+
+    <style name="TextAppearance.DDTube.RowHeader" parent="TextAppearance.Leanback.Row.Header">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">@dimen/ddtube_text_section</item>
+        <item name="android:textColor">@color/ddtube_on_surface</item>
+    </style>
+
+    <style name="Widget.DDTube.ImageCardView.Title" parent="Widget.Leanback.ImageCardView.TitleStyle">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">@dimen/ddtube_text_card_title</item>
+        <item name="android:textColor">@color/ddtube_on_surface</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:layout_marginBottom">@dimen/ddtube_space_xxs</item>
+    </style>
+
+    <style name="Widget.DDTube.ImageCardView.Content" parent="Widget.Leanback.ImageCardView.ContentStyle">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textSize">@dimen/ddtube_text_meta</item>
+        <item name="android:textColor">@color/ddtube_on_surface_muted</item>
     </style>
 </resources>

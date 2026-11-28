@@ -97,12 +97,23 @@ public class DDTubeSearchFieldView extends SearchOrbView {
     }
 
     /**
-     * Keeps the field at its natural size. Leanback nudges the orb's Z on focus, which
-     * on a pill produces a visible shadow step rather than the flat fill YouTube uses.
+     * Keeps the field flat and its content visible.
      */
     @Override
     public void setSearchOrbZ(float fraction) {
-        super.setSearchOrbZ(0f);
+        // FIX (found on the emulator): leanback raises the orb background's Z, and an
+        // elevated view draws above its non-elevated siblings regardless of XML
+        // order. The pill background was therefore painting OVER the "Search" label
+        // and the glyph, and the field rendered as an empty grey bar. Keeping the
+        // background at Z = 0 restores XML order: pill first, content on top.
+        //
+        // Deliberately does not call super, which would set Z = unfocusedZ > 0.
+        // Called from the superclass constructor, after inflation, so the view exists.
+        View background = findViewById(R.id.search_orb);
+
+        if (background != null) {
+            androidx.core.view.ViewCompat.setZ(background, 0f);
+        }
     }
 
     @Override
