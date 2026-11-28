@@ -129,7 +129,7 @@ public class ControlButtonPresenterSelector extends PresenterSelector {
             // names the focused control underneath it. The size is applied on every
             // bind, not only for play/pause: ControlBarPresenter reuses view holders
             // by position, so a recycled view would otherwise keep the wrong size.
-            applyControlSize(vh, action instanceof PlaybackControlsRow.PlayPauseAction);
+            applyControlSize(vh, action instanceof PlaybackControlsRow.PlayPauseAction, getImagePadding(action));
             applyFocusDecoration(vh, action);
 
             CharSequence contentDescription = TextUtils.isEmpty(action.getLabel2())
@@ -140,7 +140,14 @@ public class ControlButtonPresenterSelector extends PresenterSelector {
                         AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED);
 
                 // MOD: enable control tooltips
-                if (tooltipsEnabled) {
+                // DDTube: not for controls that carry their own label under the
+                // circle - the label already names the focused control, and the
+                // tooltip helper installs its own focus listener over the one that
+                // inverts the glyph. Play/pause re-attached it on every state change
+                // (its description flips Play/Pause), so on the emulator the focused
+                // play button drew a white glyph on a white circle under a duplicate
+                // "Pause" tooltip.
+                if (tooltipsEnabled && vh.mLabel == null) {
                     TooltipCompatHandler.setTooltipText(vh.mFocusableView, action.getLabel1());
                 }
             }
@@ -165,7 +172,19 @@ public class ControlButtonPresenterSelector extends PresenterSelector {
          * larger disc than its neighbours. Everything else gets its group's size: the
          * centre transport group is larger than the right-hand action group.
          */
-        private void applyControlSize(ActionViewHolder vh, boolean isPlayPause) {
+        /**
+         * DDTube: the inset an action asks for when its icon is an image rather than a
+         * glyph - the loaded channel avatar (ChannelAction sets a 3 px padding once
+         * Glide has delivered it). Returns -1 for ordinary glyphs.
+         */
+        private static int getImagePadding(Action action) {
+            if (action instanceof PaddingAction && ((PaddingAction) action).getPadding() > 0) {
+                return ((PaddingAction) action).getPadding();
+            }
+            return -1;
+        }
+
+        private void applyControlSize(ActionViewHolder vh, boolean isPlayPause, int imagePadding) {
             Context context = vh.view.getContext();
 
             int sizeRes;
@@ -192,11 +211,21 @@ public class ControlButtonPresenterSelector extends PresenterSelector {
                 params.height = size;
                 vh.mFocusableView.setLayoutParams(params);
             }
+            // The glyph is laid over the circle at the circle's size; see
+            // lb_control_button_secondary.xml for why it cannot be match_parent.
+            LayoutParams iconParams = vh.mIcon.getLayoutParams();
+            if (iconParams != null && (iconParams.width != size || iconParams.height != size)) {
+                iconParams.width = size;
+                iconParams.height = size;
+                vh.mIcon.setLayoutParams(iconParams);
+            }
 
-            // A PaddingAction may have set a larger inset of its own just above; only
-            // widen the glyph's breathing room, never tighten what that action asked for.
-            if (vh.mIcon.getPaddingLeft() < inset) {
-                vh.mIcon.setPadding(inset, inset, inset, inset);
+            // A glyph gets the group's inset. An image (the channel avatar) gets the
+            // small padding its action asked for, so it fills the circle the way the
+            // reference shows the avatar, instead of shrinking to glyph size.
+            int padding = imagePadding >= 0 ? imagePadding : inset;
+            if (vh.mIcon.getPaddingLeft() != padding) {
+                vh.mIcon.setPadding(padding, padding, padding, padding);
             }
         }
 
@@ -219,17 +248,20 @@ public class ControlButtonPresenterSelector extends PresenterSelector {
                 vh.mLabel.setText(label);
             }
 
-            applyFocusState(vh, vh.mFocusableView.hasFocus());
+            // An image icon (the channel avatar) is never tinted: a colour filter
+            // would turn the photo into a dark silhouette on the white focus circle.
+            final boolean tintOnFocus = getImagePadding(action) < 0;
+            applyFocusState(vh, vh.mFocusableView.hasFocus(), tintOnFocus);
 
             vh.mFocusableView.setOnFocusChangeListener(new View.OnFocusChangeListener() {
                 @Override
                 public void onFocusChange(View v, boolean hasFocus) {
-                    applyFocusState(vh, hasFocus);
+                    applyFocusState(vh, hasFocus, tintOnFocus);
                 }
             });
         }
 
-        private static void applyFocusState(ActionViewHolder vh, boolean hasFocus) {
+        private static void applyFocusState(ActionViewHolder vh, boolean hasFocus, boolean tintOnFocus) {
             Context context = vh.view.getContext();
 
             // Tint only while focused, and clear it otherwise rather than forcing
@@ -238,7 +270,7 @@ public class ControlButtonPresenterSelector extends PresenterSelector {
             // PlaybackControlsRow.getIconHighlightColor(). Overwriting that with a
             // flat white would make an active like indistinguishable from an
             // inactive one.
-            if (hasFocus) {
+            if (hasFocus && tintOnFocus) {
                 vh.mIcon.setColorFilter(ContextCompat.getColor(
                         context, com.liskovsoft.smartyoutubetv2.tv.R.color.ddtube_background));
             } else {

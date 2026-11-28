@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- DDTube: the player's Settings control (see PlayerSettingsAction). -->
+    <item name="action_ddtube_player_settings" type="id"/>
+</resources>

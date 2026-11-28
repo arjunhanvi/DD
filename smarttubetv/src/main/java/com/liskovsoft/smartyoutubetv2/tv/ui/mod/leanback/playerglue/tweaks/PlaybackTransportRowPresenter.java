@@ -629,12 +629,19 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
             resetSeekIncrement();
         }
 
+        private void setLeftControlsVisibility(int visibility) {
+            if (mLeftControlsVh != null) {
+                mLeftControlsVh.view.setVisibility(visibility);
+            }
+        }
+
         // MOD: seek ui tweaks
         void setControlsMode(int mode) {
             switch (mode) {
                 case CONTROLS_MODE_FULL:
                     mControlsVh.view.setVisibility(View.VISIBLE);
                     mSecondaryControlsVh.view.setVisibility(View.VISIBLE);
+                    setLeftControlsVisibility(View.VISIBLE);
                     mDescriptionViewHolder.view.setVisibility(View.VISIBLE);
                     mAdditionalInfo.setVisibility(View.VISIBLE);
                     //mTimeInfo.setVisibility(View.VISIBLE);
@@ -647,6 +654,9 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
                     mControlsVh.view.setVisibility(View.GONE);
                     // MOD: use GONE to move previews closer to seek bar
                     mSecondaryControlsVh.view.setVisibility(View.GONE);
+                    // DDTube: the left group hides with the other two while seeking;
+                    // on the emulator it was the only group left on screen.
+                    setLeftControlsVisibility(View.GONE);
                     mDescriptionViewHolder.view.setVisibility(View.GONE);
                     mAdditionalInfo.setVisibility(View.GONE);
                     //mTimeInfo.setVisibility(View.GONE);

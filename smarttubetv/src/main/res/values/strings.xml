@@ -123,4 +123,7 @@
          come from the account's search history when signed in, or from the history
          kept on the device otherwise (MediaServiceCore SearchTagStorage). -->
     <string name="ddtube_recent_searches">Recent searches</string>
+
+    <!-- DDTube: the player's Settings control and its menu title. -->
+    <string name="ddtube_player_settings">Settings</string>
 </resources>

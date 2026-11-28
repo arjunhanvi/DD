@@ -92,6 +92,19 @@ public class PlaybackTransportRowView extends LinearLayout {
     public View focusSearch(View focused, int direction) {
         // when focusSearch vertically, return the next immediate focusable child
         if (focused != null) {
+            // DDTube: UP from the control row goes to the timeline, as in the
+            // reference. On the emulator UP from the row reached the 1dp top_edge
+            // instead, whose focus handler hides the whole overlay - the controls
+            // vanished on UP while the seek bar silently took focus behind them. Only
+            // UP from the timeline itself now reaches top_edge (upstream's "UP again
+            // hides the controls").
+            if (direction == View.FOCUS_UP) {
+                View seekBar = findViewById(androidx.leanback.R.id.playback_progress);
+                if (seekBar != null && focused != seekBar && seekBar.isShown() && seekBar.isFocusable()) {
+                    return seekBar;
+                }
+            }
+
             if (direction == View.FOCUS_UP) {
                 int index = indexOfChild(getFocusedChild());
                 for (index = index - 1; index >= 0; index--) {

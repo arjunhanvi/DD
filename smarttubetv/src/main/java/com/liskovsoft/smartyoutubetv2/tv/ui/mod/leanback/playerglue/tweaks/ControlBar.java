@@ -128,6 +128,13 @@ class ControlBar extends LinearLayout {
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+
+        if (getChildCount() > 0 && getChildAt(0).findViewById(
+                com.liskovsoft.smartyoutubetv2.tv.R.id.button) != null) {
+            measureDDTubeSpacing();
+            return;
+        }
+
         if (mChildMarginFromCenter <= 0) {
             return;
         }
@@ -145,6 +152,67 @@ class ControlBar extends LinearLayout {
             totalExtraMargin += extraMargin;
         }
         setMeasuredDimension(getMeasuredWidth() + totalExtraMargin, getMeasuredHeight());
+    }
+
+    /**
+     * DDTube: spaces the controls by their circles, a fixed gap apart.
+     *
+     * <p>Leanback spaces controls by a fixed distance between centres. A DDTube control
+     * is as wide as its label (shown under the circle on focus), so labels such as
+     * "Unsubscribed" made the computed margins negative: on the emulator the circles
+     * of one group overlapped each other and the centre group ran into the right-hand
+     * group. Here only the circle (@id/button) counts. The labels overhang their
+     * circles and may overlap neighbouring - invisible - labels, never a circle.
+     *
+     * <p>The bar's measured width is trimmed to the outer circles, so a group aligned
+     * to an edge of the row puts its first or last circle on that edge; the overhang of
+     * the outer labels is drawn outside the bar (clipChildren is off on the bar and
+     * its dock).
+     */
+    private void measureDDTubeSpacing() {
+        int gap = getResources().getDimensionPixelSize(com.liskovsoft.smartyoutubetv2.tv.R.dimen.ddtube_control_gap);
+        int totalExtraMargin = 0;
+
+        for (int i = 0; i < getChildCount(); i++) {
+            View child = getChildAt(i);
+            LayoutParams lp = (LayoutParams) child.getLayoutParams();
+            int marginStart;
+
+            if (i == 0) {
+                marginStart = -overhang(child);
+            } else {
+                View previous = getChildAt(i - 1);
+                // Distance between the circles' centres: half of each circle plus the gap.
+                int centreDistance = circleWidth(previous) / 2 + gap + circleWidth(child) / 2;
+                marginStart = centreDistance - (previous.getMeasuredWidth() + child.getMeasuredWidth()) / 2;
+            }
+
+            // The last control's label overhang is taken back with a negative end
+            // margin rather than by trimming the measured width afterwards. Trimming
+            // looked right on the first pass, but when the dock re-measured the bar at
+            // exactly that width the last control had too little room and its label
+            // was ellipsized ("Settin..." on the emulator).
+            int marginEnd = i == getChildCount() - 1 ? -overhang(child) : 0;
+
+            totalExtraMargin += (marginStart - lp.getMarginStart()) + (marginEnd - lp.getMarginEnd());
+            if (lp.getMarginStart() != marginStart || lp.getMarginEnd() != marginEnd) {
+                lp.setMarginStart(marginStart);
+                lp.setMarginEnd(marginEnd);
+                child.setLayoutParams(lp);
+            }
+        }
+
+        setMeasuredDimension(Math.max(0, getMeasuredWidth() + totalExtraMargin), getMeasuredHeight());
+    }
+
+    private static int circleWidth(View control) {
+        View circle = control.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.button);
+        return circle != null && circle.getMeasuredWidth() > 0 ? circle.getMeasuredWidth() : control.getMeasuredWidth();
+    }
+
+    /** How far the control's label sticks out beyond its circle on each side. */
+    private static int overhang(View control) {
+        return Math.max(0, (control.getMeasuredWidth() - circleWidth(control)) / 2);
     }
 
     private void setFocusIndex(int index) {

@@ -199,10 +199,10 @@
          it is the only control YouTube TV singles out. -->
     <dimen name="ddtube_control_button_size">56dp</dimen>
     <dimen name="ddtube_control_button_size_play">72dp</dimen>
-    <dimen name="ddtube_control_button_size_small">44dp</dimen>
+    <dimen name="ddtube_control_button_size_small">40dp</dimen>
     <dimen name="ddtube_control_icon_inset">15dp</dimen>
     <dimen name="ddtube_control_icon_inset_play">20dp</dimen>
-    <dimen name="ddtube_control_icon_inset_small">12dp</dimen>
+    <dimen name="ddtube_control_icon_inset_small">10dp</dimen>
     <dimen name="ddtube_control_label_gap">@dimen/ddtube_space_xxs</dimen>
     <dimen name="ddtube_control_label_max_width">120dp</dimen>
     <dimen name="ddtube_text_control_label">14sp</dimen>
@@ -256,4 +256,9 @@
     <dimen name="ddtube_chip_padding_h">20dp</dimen>
     <dimen name="ddtube_chip_padding_v">10dp</dimen>
     <dimen name="ddtube_chip_icon">20dp</dimen>
+
+    <!-- DDTube: space between the circles of neighbouring player controls. Sized so
+         that, at 1920 px, a left group of 3, a centred group of prev / play / next and
+         a right group of 6 fit on one row without touching. -->
+    <dimen name="ddtube_control_gap">12dp</dimen>
 </resources>

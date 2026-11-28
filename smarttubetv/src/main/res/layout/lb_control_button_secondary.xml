@@ -1,52 +1,60 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    DDTube: overrides leanback's secondary player control button.
+    DDTube: a player control - a circle, its glyph, and a label shown under the circle
+    while the control has focus.
 
-    Same construction as lb_control_button_primary, one size down. These are the
-    actions in the right-hand group of the control row - like, dislike, save,
-    captions, settings - which YouTube TV draws smaller than the centre transport
-    controls.
+    Built as circle-in-a-FrameLayout, not as RelativeLayout siblings. In a
+    RelativeLayout the circle was centred with layout_centerHorizontal and the glyph
+    aligned to the circle's edges; RelativeLayout re-centres a centred child after
+    measuring a wrap_content parent but does not move views aligned to it, so on the
+    emulator every glyph was drawn at x = 0 while its circle sat 41 px to the right.
+    In a FrameLayout the glyph simply sits over the circle. It is given the circle's
+    size explicitly, never match_parent: a match_parent child of a wrap_content
+    FrameLayout is measured at the bitmap's own size, and the 192-301 px PNG icons
+    (channel, info, comments, save, settings) rendered far larger than their circles.
+
+    The ids button, icon and label are leanback's contract: ActionViewHolder looks all
+    three up, and @id/button is the focusable view that receives clicks. The circle
+    size is set per control in ControlButtonPresenter.applyControlSize (play is larger).
+    Used for every control group; the primary layout is identical.
 -->
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:gravity="center_horizontal"
     android:clipChildren="false"
     android:clipToPadding="false">
 
-    <ImageView
-        android:id="@+id/button"
-        style="?attr/playbackControlsButtonStyle"
-        android:layout_width="@dimen/ddtube_control_button_size_small"
-        android:layout_height="@dimen/ddtube_control_button_size_small"
-        android:layout_centerHorizontal="true"
-        android:background="@drawable/ddtube_control_button_bg"
-        android:scaleType="center" />
-
-    <ImageView
-        android:id="@+id/icon"
+    <FrameLayout
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_alignTop="@id/button"
-        android:layout_alignBottom="@id/button"
-        android:layout_alignStart="@id/button"
-        android:layout_alignLeft="@id/button"
-        android:layout_alignEnd="@id/button"
-        android:layout_alignRight="@id/button"
-        android:padding="@dimen/ddtube_control_icon_inset_small"
-        android:scaleType="fitCenter"
-        android:duplicateParentState="true" />
+        android:layout_height="wrap_content">
+
+        <ImageView
+            android:id="@+id/button"
+            style="?attr/playbackControlsButtonStyle"
+            android:layout_width="@dimen/ddtube_control_button_size_small"
+            android:layout_height="@dimen/ddtube_control_button_size_small"
+            android:background="@drawable/ddtube_control_button_bg"
+            android:scaleType="center" />
+
+        <ImageView
+            android:id="@+id/icon"
+            android:layout_width="@dimen/ddtube_control_button_size_small"
+            android:layout_height="@dimen/ddtube_control_button_size_small"
+            android:padding="@dimen/ddtube_control_icon_inset_small"
+            android:scaleType="fitCenter"
+            android:importantForAccessibility="no" />
+    </FrameLayout>
 
     <TextView
         android:id="@+id/label"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_below="@id/button"
-        android:layout_centerHorizontal="true"
         android:layout_marginTop="@dimen/ddtube_control_label_gap"
         android:maxWidth="@dimen/ddtube_control_label_max_width"
         android:maxLines="1"
         android:ellipsize="end"
         android:visibility="invisible"
         style="@style/TextAppearance.DDTube.ControlLabel" />
-
-</RelativeLayout>
+</LinearLayout>

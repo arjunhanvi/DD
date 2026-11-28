@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.playback.other;
 
 import android.content.Context;
+import android.text.TextUtils;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.view.KeyEvent;
@@ -21,6 +22,8 @@ import com.bumptech.glide.Glide;
 import com.bumptech.glide.request.target.SimpleTarget;
 import com.bumptech.glide.request.transition.Transition;
 import com.liskovsoft.sharedutils.mylogger.Log;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
@@ -48,6 +51,7 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.PipAction;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.PlaybackQueueAction;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.PlaylistAddAction;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.PlaybackModeAction;
+import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.PlayerSettingsAction;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.SearchAction;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.SubscribeAction;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.TwoStateAction;
@@ -58,7 +62,9 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.VideoStatsAction;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.VideoZoomAction;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
@@ -87,6 +93,8 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
     private final PlaybackControlsRow.FastForwardAction mFastForwardAction;
     private final PlaybackControlsRow.RewindAction mRewindAction;
     private final Map<Integer, Action> mActions = new HashMap<>();
+    private final PlayerSettingsAction mSettingsAction;
+    private ArrayObjectAdapter mLeftActionsAdapter;
     private final OnActionClickedListener mActionListener;
     private final PlayerTweaksData mPlayerTweaksData;
     private final GeneralData mGeneralData;
@@ -107,6 +115,7 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
         mSkipNextAction = new PlaybackControlsRow.SkipNextAction(context);
         mFastForwardAction = new PlaybackControlsRow.FastForwardAction(context);
         mRewindAction = new PlaybackControlsRow.RewindAction(context);
+        mSettingsAction = new PlayerSettingsAction(context);
 
         ThumbsUpAction thumbsUpAction = new ThumbsUpAction(context);
         ThumbsDownAction thumbsDownAction = new ThumbsDownAction(context);
@@ -139,8 +148,34 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
         putAction(new SoundOffAction(context));
     }
 
+    /**
+     * DDTube: the centre group is the transport only - previous, a large play/pause,
+     * next - as in the reference. Every other action that used to sit here keeps its
+     * Action and its handling and is reached from the Settings menu instead (see
+     * {@link #getSettingsMenuActions()}); upstream crowded up to 16 circles into this
+     * group, which on the emulator ran into the right-hand group.
+     */
     @Override
     protected void onCreatePrimaryActions(ArrayObjectAdapter adapter) {
+        if (!DDTubeFlags.PLAYER_LEFT_CONTROLS_ENABLED) {
+            createUpstreamPrimaryActions(adapter);
+            return;
+        }
+
+        if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_PREVIOUS)) {
+            adapter.add(mSkipPreviousAction);
+        }
+        if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_PLAY_PAUSE)) {
+            // Creates the play/pause action; ControlBar focuses the middle control first.
+            super.onCreatePrimaryActions(adapter);
+        }
+        if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_NEXT)) {
+            adapter.add(mSkipNextAction);
+        }
+    }
+
+    /** Upstream's centre group, used only with the DDTube player layout switched off. */
+    private void createUpstreamPrimaryActions(ArrayObjectAdapter adapter) {
         // Order matters, super.onCreatePrimaryActions() will create the play / pause action.
         // Will display as follows:
         // play/pause, previous, rewind, fast forward, next
@@ -198,10 +233,99 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
         }
     }
 
+    /**
+     * DDTube: the right-hand group from the reference - like, dislike, comments, save,
+     * captions - ending in Settings, which holds video quality and the remaining
+     * enabled actions. The channel avatar moves to the left-hand group.
+     */
     @Override
     protected void onCreateSecondaryActions(ArrayObjectAdapter adapter) {
         // Does nothing
         super.onCreateSecondaryActions(adapter);
+
+        if (!DDTubeFlags.PLAYER_LEFT_CONTROLS_ENABLED) {
+            createUpstreamSecondaryActions(adapter);
+            return;
+        }
+
+        addIfEnabled(adapter, PlayerTweaksData.PLAYER_BUTTON_LIKE, R.id.action_thumbs_up);
+        addIfEnabled(adapter, PlayerTweaksData.PLAYER_BUTTON_DISLIKE, R.id.action_thumbs_down);
+        addIfEnabled(adapter, PlayerTweaksData.PLAYER_BUTTON_CHAT, R.id.action_chat);
+        addIfEnabled(adapter, PlayerTweaksData.PLAYER_BUTTON_ADD_TO_PLAYLIST, R.id.action_playlist_add);
+        addIfEnabled(adapter, PlayerTweaksData.PLAYER_BUTTON_SUBTITLES, R.id.lb_control_closed_captioning);
+
+        if (!getSettingsMenuActions().isEmpty()) {
+            adapter.add(mSettingsAction);
+        }
+    }
+
+    private void addIfEnabled(ArrayObjectAdapter adapter, int button, int actionId) {
+        Action action = mActions.get(actionId);
+        if (action != null && mPlayerTweaksData.isPlayerButtonEnabled(button)) {
+            adapter.add(action);
+        }
+    }
+
+    /**
+     * DDTube: the actions reached from the Settings control, in menu order. Only those
+     * the user has enabled under the player-buttons preference are listed, exactly as
+     * only enabled ones used to get a button.
+     */
+    private List<Action> getSettingsMenuActions() {
+        int[][] entries = {
+                {PlayerTweaksData.PLAYER_BUTTON_HIGH_QUALITY, R.id.lb_control_high_quality},
+                {PlayerTweaksData.PLAYER_BUTTON_VIDEO_SPEED, R.id.action_video_speed},
+                {PlayerTweaksData.PLAYER_BUTTON_REPEAT_MODE, R.id.action_repeat},
+                {PlayerTweaksData.PLAYER_BUTTON_PLAYBACK_QUEUE, R.id.action_playback_queue},
+                {PlayerTweaksData.PLAYER_BUTTON_CONTENT_BLOCK, R.id.action_content_block},
+                {PlayerTweaksData.PLAYER_BUTTON_PIP, R.id.action_pip},
+                {PlayerTweaksData.PLAYER_BUTTON_SCREEN_DIMMING, R.id.action_screen_dimming},
+                {PlayerTweaksData.PLAYER_BUTTON_SEARCH, R.id.action_search},
+                {PlayerTweaksData.PLAYER_BUTTON_SHARE, R.id.action_share},
+                {PlayerTweaksData.PLAYER_BUTTON_SEEK_INTERVAL, R.id.action_seek_interval},
+                {PlayerTweaksData.PLAYER_BUTTON_VIDEO_ZOOM, R.id.action_video_zoom},
+                {PlayerTweaksData.PLAYER_BUTTON_VIDEO_ROTATE, R.id.action_rotate},
+                {PlayerTweaksData.PLAYER_BUTTON_VIDEO_FLIP, R.id.action_flip},
+                {PlayerTweaksData.PLAYER_BUTTON_SOUND_OFF, R.id.action_sound_off},
+                {PlayerTweaksData.PLAYER_BUTTON_AFR, R.id.action_afr},
+                {PlayerTweaksData.PLAYER_BUTTON_VIDEO_STATS, R.id.action_video_stats},
+        };
+
+        List<Action> result = new ArrayList<>();
+        for (int[] entry : entries) {
+            Action action = mActions.get(entry[1]);
+            if (action != null && mPlayerTweaksData.isPlayerButtonEnabled(entry[0])) {
+                result.add(action);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * DDTube: lists the Settings actions; choosing one runs its Action exactly as a
+     * click on its old button did (same dispatch, same presenter callback, same state
+     * toggling). The menu closes first, so an action that opens its own dialog - video
+     * quality, speed - replaces this one.
+     */
+    private void showSettingsMenu() {
+        final AppDialogPresenter dialog = AppDialogPresenter.instance(getContext());
+
+        for (final Action action : getSettingsMenuActions()) {
+            CharSequence label = TextUtils.isEmpty(action.getLabel1()) ? action.getLabel2() : action.getLabel1();
+            if (TextUtils.isEmpty(label)) {
+                continue;
+            }
+            dialog.appendSingleButton(UiOptionItem.from(label, option -> {
+                dialog.closeDialog();
+                dispatchAction(action);
+            }));
+        }
+
+        dialog.showDialog(getContext().getString(R.string.ddtube_player_settings));
+    }
+
+    /** Upstream's right-hand group, used only with the DDTube player layout switched off. */
+    private void createUpstreamSecondaryActions(ArrayObjectAdapter adapter) {
 
         // MAX: 7 items. But with custom modification it supports more.
         // Origin: {@link androidx.leanback.widget.ControlBarPresenter#MAX_CONTROLS}
@@ -265,7 +389,8 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
     }
 
     /**
-     * DDTube: the left-hand group from the reference - Subscribe, then Description.
+     * DDTube: the left-hand group from the reference - channel avatar, Description,
+     * Subscribe.
      *
      * <p>These are the same Action instances the right-hand group used to hold, taken
      * from the same {@code mActions} map, so their click handling, long-press
@@ -277,19 +402,21 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
         ArrayObjectAdapter adapter = new ArrayObjectAdapter(
                 new ControlButtonPresenterSelector(PlayerData.instance(getContext()).isTooltipsEnabled()));
 
-        if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_SUBSCRIBE)) {
-            adapter.add(mActions.get(R.id.action_subscribe));
-        }
+        addIfEnabled(adapter, PlayerTweaksData.PLAYER_BUTTON_OPEN_CHANNEL, R.id.action_channel);
+        addIfEnabled(adapter, PlayerTweaksData.PLAYER_BUTTON_VIDEO_INFO, R.id.action_info);
+        addIfEnabled(adapter, PlayerTweaksData.PLAYER_BUTTON_SUBSCRIBE, R.id.action_subscribe);
 
-        if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_VIDEO_INFO)) {
-            adapter.add(mActions.get(R.id.action_info));
-        }
-
-        return adapter.size() > 0 ? adapter : null;
+        mLeftActionsAdapter = adapter.size() > 0 ? adapter : null;
+        return mLeftActionsAdapter;
     }
 
     @Override
     public void onActionClicked(Action action) {
+        if (action == mSettingsAction) {
+            showSettingsMenu();
+            return;
+        }
+
         if (!dispatchAction(action)) {
             // Super class handles play/pause and delegates to abstract methods next()/previous().
             super.onActionClicked(action);
@@ -493,6 +620,11 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
             notifyActionChanged(
                     action,
                     (ArrayObjectAdapter) getControlsRow().getSecondaryActionsAdapter());
+
+            // DDTube: and the left-hand group, which is not part of PlaybackControlsRow.
+            // Without this, Subscribe kept showing its old state after a click, and the
+            // channel avatar was not redrawn once it had loaded.
+            notifyActionChanged(action, mLeftActionsAdapter);
         }
     }
 
