@@ -30,9 +30,9 @@
         <!-- DDTube: the microphone. YouTube TV puts a separate round mic button
              immediately left of the search field, and it goes straight into voice
              search rather than opening the keyboard first. Kept as a plain
-             SearchOrbView so it keeps leanback's focus handling; only its colours
-             and icon are DDTube's. -->
-        <androidx.leanback.widget.SearchOrbView
+             SearchOrbView subclass so it keeps leanback's focus handling; it uses the
+             DDTube flat focus inversion shared with the search screen. -->
+        <androidx.leanback.widget.DDTubeCircleOrbView
             android:id="@+id/ddtube_mic_orb"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

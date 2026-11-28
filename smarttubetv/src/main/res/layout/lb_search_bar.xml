@@ -15,29 +15,76 @@
      limitations under the License.
 -->
 <!-- MOD: Enable single click touch mode (focusableInTouchMode=false) -->
+<!--
+    DDTube layout of the search bar, matching the Home title bar:
+    [mic] [ search glyph + text field, stretching ] [settings] [submit]
+
+    - The mic starts at the content edge (ddtube_content_start), where the Home mic is.
+    - The field is no longer a fixed 600dp; it fills the space between the mic and
+      the right-hand controls.
+    - A search glyph sits inside the field, as on Home.
+    - All three round controls use the DDTube flat focus inversion (white circle,
+      dark glyph) instead of leanback's zoom and colour pulse.
+-->
 <merge xmlns:android="http://schemas.android.com/apk/res/android"
        xmlns:app="http://schemas.android.com/apk/res-auto">
-    <androidx.leanback.widget.SpeechOrbView
+    <androidx.leanback.widget.DDTubeSpeechOrbView
             android:id="@+id/lb_search_bar_speech_orb"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_centerVertical="true"
+            android:layout_alignParentStart="true"
+            android:layout_alignParentLeft="true"
             android:layout_marginStart="@dimen/lb_search_bar_speech_orb_margin_start"
+            android:layout_marginLeft="@dimen/lb_search_bar_speech_orb_margin_start"
             android:focusable="true"
             android:focusableInTouchMode="false"
             >
         <!-- Should be commented out? Fix voice search activation after fragment restore? -->
         <requestFocus/>
-    </androidx.leanback.widget.SpeechOrbView>
+    </androidx.leanback.widget.DDTubeSpeechOrbView>
+
+    <!-- Start search button -->
+    <androidx.leanback.widget.DDTubeCircleOrbView
+        android:id="@+id/lb_search_bar_search_orb"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_centerVertical="true"
+        android:layout_marginEnd="@dimen/ddtube_search_bar_end_margin"
+        android:layout_marginRight="@dimen/ddtube_search_bar_end_margin"
+        android:layout_alignParentEnd="true"
+        android:layout_alignParentRight="true"
+        android:focusable="true"
+        android:focusableInTouchMode="false" />
+
+    <!-- NOTE: You need to create different icon sizes to overcome icon oversize bug -->
+    <androidx.leanback.widget.DDTubeCircleOrbView
+        android:id="@+id/search_settings_orb"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_centerVertical="true"
+        android:layout_marginEnd="@dimen/search_bar_right_items_margin"
+        android:layout_marginRight="@dimen/search_bar_right_items_margin"
+        android:layout_toStartOf="@+id/lb_search_bar_search_orb"
+        android:layout_toLeftOf="@+id/lb_search_bar_search_orb"
+        android:focusable="true"
+        android:focusableInTouchMode="false"
+        app:searchOrbIcon="@drawable/search_bar_settings_orb" />
 
     <!-- MOD: rounded search bg (old value: lb_in_app_search_bg) -->
     <RelativeLayout
             android:id="@+id/lb_search_bar_items"
-            android:layout_width="@dimen/lb_search_bar_items_width"
+            android:layout_width="match_parent"
             android:layout_height="@dimen/lb_search_bar_items_height"
             android:layout_toEndOf="@+id/lb_search_bar_speech_orb"
+            android:layout_toRightOf="@+id/lb_search_bar_speech_orb"
+            android:layout_toStartOf="@+id/search_settings_orb"
+            android:layout_toLeftOf="@+id/search_settings_orb"
             android:layout_centerVertical="true"
             android:layout_marginStart="@dimen/lb_search_bar_items_margin_start"
+            android:layout_marginLeft="@dimen/lb_search_bar_items_margin_start"
+            android:layout_marginEnd="@dimen/search_bar_right_items_margin"
+            android:layout_marginRight="@dimen/search_bar_right_items_margin"
             android:layout_marginTop="@dimen/lb_search_bar_inner_margin_top"
             android:layout_marginBottom="@dimen/lb_search_bar_inner_margin_bottom"
             android:background="@drawable/rounded_search_bg"
@@ -54,15 +101,32 @@
                 android:visibility="gone"
                 style="?attr/browseTitleIconStyle"/>
 
+        <ImageView
+                android:id="@+id/ddtube_search_glyph"
+                android:layout_width="@dimen/ddtube_search_field_icon"
+                android:layout_height="@dimen/ddtube_search_field_icon"
+                android:layout_centerVertical="true"
+                android:layout_toEndOf="@+id/lb_search_bar_badge"
+                android:layout_toRightOf="@+id/lb_search_bar_badge"
+                android:layout_marginStart="@dimen/ddtube_search_field_padding_h"
+                android:layout_marginLeft="@dimen/ddtube_search_field_padding_h"
+                android:scaleType="fitCenter"
+                android:src="@drawable/lb_ic_in_app_search"
+                android:importantForAccessibility="no" />
+
         <androidx.leanback.widget.SearchEditText
                     android:id="@+id/lb_search_text_editor"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center_vertical|start"
                     android:layout_marginStart="@dimen/lb_search_bar_edit_text_margin_start"
+                    android:layout_marginLeft="@dimen/lb_search_bar_edit_text_margin_start"
+                    android:layout_marginEnd="@dimen/ddtube_search_field_padding_h"
+                    android:layout_marginRight="@dimen/ddtube_search_field_padding_h"
                     android:layout_centerVertical="true"
                     android:cursorVisible="true"
-                    android:layout_toEndOf="@+id/lb_search_bar_badge"
+                    android:layout_toEndOf="@+id/ddtube_search_glyph"
+                    android:layout_toRightOf="@+id/ddtube_search_glyph"
                     android:editable="true"
                     android:background="@null"
                     android:fontFamily="sans-serif"
@@ -72,39 +136,10 @@
                     android:inputType="text|textAutoComplete"
                     android:singleLine="true"
                     android:textAlignment="viewStart"
-                    android:textColor="@color/lb_search_bar_text"
-                    android:textColorHint="@color/lb_search_bar_hint"
+                    android:textColor="@color/ddtube_on_surface"
+                    android:textColorHint="@color/ddtube_on_surface_muted"
                     android:textCursorDrawable="@drawable/search_bar_cursor"
                     android:hint="@string/lb_search_bar_hint"
                     android:textSize="@dimen/lb_search_bar_text_size"/>
     </RelativeLayout>
-
-    <!-- NOTE: You need to create different icon sizes to overcome icon oversize bug -->
-    <androidx.leanback.widget.SearchOrbView
-        android:id="@+id/search_settings_orb"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_centerVertical="true"
-        android:layout_marginEnd="@dimen/search_bar_right_items_margin"
-        android:layout_toStartOf="@+id/lb_search_bar_search_orb"
-        android:focusable="true"
-        android:focusableInTouchMode="false"
-        app:searchOrbIcon="@drawable/search_bar_settings_orb"
-        app:searchOrbColor="@color/orb_color"
-        app:searchOrbBrightColor="@color/orb_bright_color"
-        app:searchOrbIconColor="@color/orb_icon_color" />
-
-    <!-- Start search button -->
-    <androidx.leanback.widget.SearchOrbView
-        android:id="@+id/lb_search_bar_search_orb"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_centerVertical="true"
-        android:layout_marginEnd="@dimen/search_bar_right_items_margin"
-        android:layout_alignParentEnd="true"
-        android:focusable="true"
-        android:focusableInTouchMode="false"
-        app:searchOrbColor="@color/orb_color"
-        app:searchOrbBrightColor="@color/orb_bright_color"
-        app:searchOrbIconColor="@color/orb_icon_color" />
 </merge>

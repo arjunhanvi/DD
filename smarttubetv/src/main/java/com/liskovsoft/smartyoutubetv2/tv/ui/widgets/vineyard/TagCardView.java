@@ -30,7 +30,9 @@ public class TagCardView extends BaseCardView {
         setFocusable(false);
         setFocusableInTouchMode(false);
         setCardType(CARD_TYPE_MAIN_ONLY);
-        setBackgroundResource(R.color.primary_light);
+        // DDTube: no card background; the pill is drawn by the chip layout. See
+        // view_tag_card.xml for why it cannot live on this view.
+        setBackground(null);
 
         LayoutInflater inflater = LayoutInflater.from(getContext());
         View view = inflater.inflate(R.layout.view_tag_card, this);

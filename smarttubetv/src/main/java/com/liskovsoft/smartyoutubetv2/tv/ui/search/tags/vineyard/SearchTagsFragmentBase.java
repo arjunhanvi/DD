@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -207,7 +208,13 @@ public abstract class SearchTagsFragmentBase extends SearchSupportFragment
         String query = adapter.getAdapterOptions().get(PaginationAdapter.KEY_TAG);
         mSearchTagsProvider.search(query, results -> {
             adapter.addAllItems(results);
-            attachAdapter(0, adapter);
+            // DDTube: with an empty query the chips are the search history, so
+            // they get a heading; while typing they are suggestions and stand alone.
+            if (TextUtils.isEmpty(query) && results != null && !results.isEmpty() && getContext() != null) {
+                attachAdapter(0, new HeaderItem(getContext().getString(R.string.ddtube_recent_searches)), adapter);
+            } else {
+                attachAdapter(0, adapter);
+            }
             // Same suggestions in the keyboard
             //displayCompletions(toCompletions(results));
         });

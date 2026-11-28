@@ -52,7 +52,7 @@
     <!--<dimen name="lb_search_bar_items_margin_start">20dp</dimen>-->
 
     <!-- Margin for items from the right side of search field. -->
-    <dimen name="search_bar_right_items_margin">20dp</dimen>
+    <dimen name="search_bar_right_items_margin">@dimen/ddtube_space_s</dimen>
 
     <!-- Margin for items from the right side of search field. -->
     <dimen name="search_bar_global_time_margin">120dp</dimen>
@@ -86,7 +86,6 @@
     <dimen name="ddtube_text_button">16sp</dimen>
 
     <!-- Make search bar more compact so more buttons could be added after it. -->
-    <dimen name="lb_search_bar_items_width">600dp</dimen>
 
     <!-- Increase player time text size -->
     <dimen name="lb_playback_controls_time_text_size">16sp</dimen>
@@ -243,4 +242,18 @@
     <dimen name="ddtube_shelf_card_width">358dp</dimen>
     <dimen name="ddtube_shelf_card_height">201dp</dimen>
     <dimen name="ddtube_shelf_card_gap">20dp</dimen>
+
+    <!-- DDTube search screen bar. The mic starts at the content edge, where the Home
+         mic is (172 px at 1920); the field follows after the same gap as on Home and
+         stretches to the right-hand controls. Field 48dp tall against 52dp circles. -->
+    <dimen name="lb_search_bar_speech_orb_margin_start">@dimen/ddtube_content_start</dimen>
+    <dimen name="lb_search_bar_items_margin_start">@dimen/ddtube_mic_gap</dimen>
+    <dimen name="lb_search_bar_items_height">48dp</dimen>
+    <dimen name="lb_search_bar_edit_text_margin_start">@dimen/ddtube_search_field_gap</dimen>
+    <dimen name="ddtube_search_bar_end_margin">48dp</dimen>
+
+    <!-- DDTube search suggestion and recent-search chips. -->
+    <dimen name="ddtube_chip_padding_h">20dp</dimen>
+    <dimen name="ddtube_chip_padding_v">10dp</dimen>
+    <dimen name="ddtube_chip_icon">20dp</dimen>
 </resources>

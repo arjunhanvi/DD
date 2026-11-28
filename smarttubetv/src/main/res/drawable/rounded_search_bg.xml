@@ -1,11 +1,11 @@
-<shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="#EEEEEE"/>
-
-    <corners android:radius="30dp"/>
-
-    <padding
-        android:left="6dp"
-        android:top="6dp"
-        android:right="6dp"
-        android:bottom="6dp"/>
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    DDTube: the search screen's field. A plain pill; DDTubeSearchBar sets its colour
+    from the editor's focus (dark idle, near-white while typing). It must stay a
+    <shape> so it inflates as a GradientDrawable that can be recoloured.
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+       android:shape="rectangle">
+    <solid android:color="@color/ddtube_search_field" />
+    <corners android:radius="@dimen/ddtube_radius_pill" />
 </shape>

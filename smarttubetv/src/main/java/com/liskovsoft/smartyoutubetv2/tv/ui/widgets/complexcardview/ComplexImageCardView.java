@@ -41,10 +41,6 @@ public class ComplexImageCardView extends ImageCardView {
         mHandler = new Handler(Looper.getMainLooper());
     }
 
-    private void enableTitleAnimation(boolean enable) {
-        enableTextAnimation(findViewById(R.id.title_text), enable);
-    }
-
     private void enableContentAnimation(boolean enable) {
         enableTextAnimation(findViewById(R.id.content_text), enable);
     }
@@ -98,7 +94,11 @@ public class ComplexImageCardView extends ImageCardView {
         mComplexImageView.setFocusBorderVisible(selected);
 
         if (mIsCardTextAutoScrollEnabled) {
-            enableTitleAnimation(selected);
+            // DDTube: the title is never marqueed. Marquee forces the two-line title
+            // onto one scrolling line: on the emulator the focused card showed the
+            // middle of its title, clipped at the left ("t With Sheet Music by..."),
+            // above an empty second line. The title stays two lines, ellipsized, as
+            // in the reference. The one-line metadata still scrolls when truncated.
             enableContentAnimation(selected);
         }
 
