@@ -1,199 +1,146 @@
 """
 DDTube brand asset generator.
 
-Produces an original DDTube identity: a red squircle mark carrying a double
-play-triangle motif (the "DD" double + video play), plus a Roboto Bold wordmark.
-Deliberately NOT a copy of Google's logo: no single-triangle-in-rounded-rectangle,
-no Google wordmark, no proprietary assets.
+Identity: one yellow star on pitch black. Nothing else - no gradient, no ring, no
+second shape. The wordmark "DDTube" is set in League Gothic, the SIL Open Font
+Licence revival of Alternate Gothic No. 1 (tools/brand/fonts, licence alongside).
+The interface itself uses Roboto; League Gothic is used only to render this
+artwork, so no font file ships in the APK.
 
-Palette (as specified for DDTube):
-    accent / red    #FF0000
-    charcoal bg     #0F0F0F
-    surface         #212121
-    text primary    #FFFFFF
-    text secondary  #AAAAAA
+Original artwork. Not YouTube's logo, wordmark or colours.
 
-Everything is drawn at 4x and downsampled for clean antialiased edges.
+Run from the repository root:  python tools/make_brand.py
 """
 import math
 import os
-import sys
+
 from PIL import Image, ImageDraw, ImageFont
 
-SS = 4  # supersample factor
+SS = 4  # supersampling factor; everything is drawn large and downsampled
 
-RED = (255, 0, 0, 255)
-RED_DIM = (178, 0, 0, 255)
-CHARCOAL = (15, 15, 15, 255)
+BLACK = (0, 0, 0, 255)
 WHITE = (255, 255, 255, 255)
-GREY = (170, 170, 170, 255)
+# "Normal" yellow, deliberately not lemon: warm enough not to read green on a TV.
+YELLOW = (255, 204, 0, 255)          # #FFCC00
+YELLOW_DIM = (178, 143, 0, 255)
+GREY = (150, 150, 150, 255)
 
-OUT = sys.argv[1]
-FONT_PATH = sys.argv[2]
+FONT = os.path.join('tools', 'brand', 'fonts', 'LeagueGothic-Regular.ttf')
+MAIN = os.path.join('smarttubetv', 'src', 'main', 'res', 'mipmap-nodpi')
+FLAVOR = os.path.join('smarttubetv', 'src', 'ststable', 'res', 'mipmap-nodpi')
+FLAVOR_V30 = os.path.join('smarttubetv', 'src', 'ststable', 'res', 'mipmap-nodpi-v30')
 
 
-def font(px):
-    return ImageFont.truetype(FONT_PATH, px * SS)
-
-
-def draw_mark(size, fill=RED, glyph=WHITE, bg=None, inset_ratio=0.06):
-    """The DDTube mark: squircle + double play triangles."""
-    s = size * SS
-    img = Image.new("RGBA", (s, s), bg if bg else (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-
-    inset = int(s * inset_ratio)
-    radius = int((s - 2 * inset) * 0.26)
-    d.rounded_rectangle([inset, inset, s - inset, s - inset], radius=radius, fill=fill)
-
-    # Double play motif. Two right-pointing triangles, the trailing one smaller,
-    # reading as "double play" / motion rather than a single YouTube triangle.
-    # DDTube mark: a white five-pointed star in place of the conventional play
-    # triangle. Distinct from Google's mark while keeping the familiar red
-    # rounded-video silhouette.
-    cx, cy = s / 2, s / 2
-    outer_r = (s - 2 * inset) * 0.30
-    inner_r = outer_r * 0.400  # classic 5-point star ratio, reads cleanly at distance
-
-    points = []
+def star_points(cx, cy, outer, inner_ratio=0.382, rotation=-90.0):
+    """A regular five-point star. inner_ratio 0.382 is the classic proportion."""
+    pts = []
+    inner = outer * inner_ratio
     for i in range(10):
-        r = outer_r if i % 2 == 0 else inner_r
-        # start at -90deg so a point faces straight up
-        theta = math.radians(-90 + i * 36)
-        points.append((cx + r * math.cos(theta), cy + r * math.sin(theta)))
-
-    # Optical centring: a 5-point star's visual centre sits slightly below its
-    # geometric centre, so nudge it up a touch.
-    points = [(px, py - outer_r * 0.04) for px, py in points]
-
-    d.polygon(points, fill=glyph)
-
-    return img.resize((size, size), Image.LANCZOS)
+        r = outer if i % 2 == 0 else inner
+        a = math.radians(rotation + i * 36)
+        pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+    return pts
 
 
-def wordmark(width, height, bg, dd_colour, tube_colour, mark_fill=RED,
-             mark_glyph=WHITE, show_mark=True):
-    """Horizontal lockup: mark + 'DDTube' wordmark, auto-fitted and centred.
+def draw_star(img, cx, cy, outer, fill):
+    # A star's visual centre sits below its geometric centre (two points down,
+    # one up); nudge it so it looks centred in a square or circle.
+    cy += outer * 0.05
+    ImageDraw.Draw(img).polygon(star_points(cx * SS, cy * SS, outer * SS), fill=fill)
 
-    The lockup is measured first and shrunk until it fits the canvas with a
-    margin, so the wordmark can never clip at any output size.
-    """
-    w, h = width * SS, height * SS
-    img = Image.new("RGBA", (w, h), bg)
+
+def canvas(w, h, bg):
+    return Image.new('RGBA', (w * SS, h * SS), bg)
+
+
+def finish(img, w, h):
+    return img.resize((w, h), Image.LANCZOS)
+
+
+def mark(size, star_ratio=0.34, fill=YELLOW, bg=BLACK):
+    """Full-bleed square: the launcher's own mask cuts the shape."""
+    img = canvas(size, size, bg)
+    draw_star(img, size / 2, size / 2, size * star_ratio, fill)
+    return finish(img, size, size)
+
+
+def wordmark_font(px):
+    return ImageFont.truetype(FONT, px * SS)
+
+
+def lockup(w, h, bg, star_fill=YELLOW, text_fill=WHITE, text='DDTube'):
+    """Star followed by the wordmark, vertically centred, sized to the height."""
+    img = canvas(w, h, bg)
     d = ImageDraw.Draw(img)
-
-    pad = int(w * 0.05)
-    available = w - 2 * pad
-
-    mark_px = int(height * 0.52)
-    gap = int(w * 0.030)
-
-    # Shrink the type until mark + gap + wordmark fits the available width.
-    size_px = int(height * 0.40)
-    while size_px > 6:
-        f = font(size_px)
-        dd_w = d.textlength("DD", font=f)
-        tube_w = d.textlength("Tube", font=f)
-        total = (mark_px * SS + gap if show_mark else 0) + dd_w + tube_w
-        if total <= available:
+    # Size to the height, then shrink until the whole lockup fits 82 % of the width.
+    unit = h
+    while True:
+        cap = int(unit * 0.62)
+        f = wordmark_font(cap)
+        tb = d.textbbox((0, 0), text, font=f)
+        tw, th = tb[2] - tb[0], tb[3] - tb[1]
+        star_r = unit * 0.30
+        gap = unit * 0.16
+        total = star_r * 2 + gap + tw / SS
+        if total <= w * 0.82 or unit < 8:
             break
-        size_px -= 1
-
-    f = font(size_px)
-    dd_w = d.textlength("DD", font=f)
-    tube_w = d.textlength("Tube", font=f)
-    total = (mark_px * SS + gap if show_mark else 0) + dd_w + tube_w
-
-    # Centre the whole lockup horizontally.
-    x = (w - total) / 2
-
-    if show_mark:
-        mark = draw_mark(mark_px, fill=mark_fill, glyph=mark_glyph)
-        mark_ss = mark.resize((mark_px * SS, mark_px * SS), Image.LANCZOS)
-        my = (h - mark_px * SS) // 2
-        img.alpha_composite(mark_ss, (int(x), int(my)))
-        x += mark_px * SS + gap
-
-    # Optical centring: use the cap-height box so the type sits on one baseline.
-    box = d.textbbox((0, 0), "DDTube", font=f)
-    ty = (h - (box[3] - box[1])) // 2 - box[1]
-
-    d.text((x, ty), "DD", font=f, fill=dd_colour)
-    d.text((x + dd_w, ty), "Tube", font=f, fill=tube_colour)
-
-    return img.resize((width, height), Image.LANCZOS)
+        unit *= 0.95
+    x0 = (w - total) / 2
+    draw_star(img, x0 + star_r, h / 2, star_r, star_fill)
+    tx = (x0 + star_r * 2 + gap) * SS - tb[0]
+    ty = (h * SS - th) / 2 - tb[1]
+    d.text((tx, ty), text, font=f, fill=text_fill)
+    return finish(img, w, h)
 
 
-def save(img, name):
-    path = os.path.join(OUT, name)
-    img.save(path, "PNG", optimize=True)
-    print(f"  {name:28s} {img.size[0]}x{img.size[1]} {img.mode}")
+def save(img, folder, name):
+    os.makedirs(folder, exist_ok=True)
+    path = os.path.join(folder, name)
+    img.save(path, 'PNG', optimize=True)
+    print('  %-48s %dx%d' % (path, img.size[0], img.size[1]))
 
 
-os.makedirs(OUT, exist_ok=True)
-print("DDTube brand assets ->", OUT)
+def adaptive_foreground():
+    # 432x432 canvas; launchers crop to roughly the inner 72% and may parallax,
+    # so the star stays well inside the inner 66% safe zone.
+    img = canvas(432, 432, (0, 0, 0, 0))
+    draw_star(img, 216, 216, 432 * 0.22, YELLOW)
+    return finish(img, 432, 432)
 
-# --- launcher icon: full-bleed red squircle mark, transparent corners -------
-save(draw_mark(320, inset_ratio=0.04), "app_icon.png")
 
-# --- alternate icon: charcoal tile carrying the red mark -------------------
-alt = Image.new("RGBA", (320 * SS, 320 * SS), (0, 0, 0, 0))
-ad = ImageDraw.Draw(alt)
-ad.rounded_rectangle(
-    [12 * SS, 12 * SS, 308 * SS, 308 * SS], radius=80 * SS, fill=CHARCOAL
-)
-inner = draw_mark(208, inset_ratio=0.0)
-alt.alpha_composite(inner.resize((208 * SS, 208 * SS), Image.LANCZOS), (56 * SS, 56 * SS))
-save(alt.resize((320, 320), Image.LANCZOS), "app_icon_alt.png")
+print('DDTube brand assets')
 
-# --- TV banner (Leanback launcher tile), opaque charcoal ------------------
-save(wordmark(320, 180, CHARCOAL, RED, WHITE), "app_banner.png")
+# main/ - also the fallback for every flavour
+save(mark(320), MAIN, 'app_icon.png')
+save(mark(320), MAIN, 'app_icon_alt.png')
+save(lockup(320, 180, BLACK), MAIN, 'app_banner.png')
+save(lockup(480, 120, (0, 0, 0, 0)), MAIN, 'app_logo.png')
+save(lockup(480, 120, (0, 0, 0, 0), YELLOW_DIM), MAIN, 'app_logo_semi_red.png')
+save(lockup(480, 120, (0, 0, 0, 0), GREY, GREY), MAIN, 'app_logo_semi_grey.png')
+save(Image.new('RGBA', (480, 120), (0, 0, 0, 0)), MAIN, 'app_logo_none.png')
+save(adaptive_foreground(), MAIN, 'ic_launcher_foreground.png')
+save(Image.new('RGBA', (432, 432), BLACK), MAIN, 'ic_launcher_background.png')
+save(lockup(960, 240, (0, 0, 0, 0)), MAIN, 'ddtube_splash_logo.png')
 
-# --- in-app logos, transparent background ---------------------------------
-save(wordmark(320, 180, (0, 0, 0, 0), RED, WHITE), "app_logo.png")
-save(wordmark(320, 180, (0, 0, 0, 0), RED_DIM, WHITE,
-              mark_fill=RED_DIM), "app_logo_semi_red.png")
-save(wordmark(320, 180, (0, 0, 0, 0), GREY, WHITE,
-              mark_fill=GREY, mark_glyph=CHARCOAL), "app_logo_semi_grey.png")
-save(Image.new("RGBA", (320, 180), (0, 0, 0, 0)), "app_logo_none.png")
+# ststable flavour - overrides main/, so it must carry the same identity
+save(mark(320), FLAVOR, 'app_icon.png')
+save(adaptive_foreground(), FLAVOR, 'app_icon_foreground.png')
+save(Image.new('RGBA', (432, 432), BLACK), FLAVOR, 'app_icon_background.png')
+save(lockup(640, 360, BLACK).convert('RGB'), FLAVOR, 'app_banner.png')
+save(lockup(480, 120, (0, 0, 0, 0)), FLAVOR, 'app_logo.png')
+save(lockup(480, 120, (0, 0, 0, 0), YELLOW_DIM), FLAVOR, 'app_logo_semi_red.png')
+save(lockup(480, 120, (0, 0, 0, 0), GREY, GREY), FLAVOR, 'app_logo_semi_grey.png')
+save(mark(320), FLAVOR_V30, 'app_icon.png')
 
-# --- adaptive icon layers (API 26+, Google TV launcher) -------------------
-# Foreground must sit inside the inner 66% safe zone of a 432x432 canvas.
-fg = Image.new("RGBA", (432 * SS, 432 * SS), (0, 0, 0, 0))
-mark = draw_mark(248, inset_ratio=0.0)
-fg.alpha_composite(mark.resize((248 * SS, 248 * SS), Image.LANCZOS), (92 * SS, 92 * SS))
-save(fg.resize((432, 432), Image.LANCZOS), "ic_launcher_foreground.png")
-
-bg = Image.new("RGBA", (432, 432), CHARCOAL)
-save(bg, "ic_launcher_background.png")
-
-# --- splash artwork -------------------------------------------------------
-save(wordmark(960, 300, (0, 0, 0, 0), RED, WHITE), "ddtube_splash_logo.png")
-
-# --------------------------------------------------------------------------
-# Flavor source set. These OVERRIDE main/, so they must be regenerated too or
-# the upstream SmartTube artwork keeps winning at build time.
-# Dimensions are matched to the assets being replaced.
-# --------------------------------------------------------------------------
-if len(sys.argv) > 3:
-    FLAVOR = sys.argv[3]
-    OUT = FLAVOR
-    os.makedirs(OUT, exist_ok=True)
-    print("flavor assets ->", OUT)
-
-    # Square logos sit in the browse title bar at ~50dp; the bare mark stays
-    # legible there, while the wordmark is carried by the banner and title text.
-    save(draw_mark(320, inset_ratio=0.04), "app_icon.png")
-    save(wordmark(640, 360, CHARCOAL, RED, WHITE).convert("RGB"), "app_banner.png")
-    save(draw_mark(180, inset_ratio=0.04), "app_logo.png")
-    save(draw_mark(180, fill=RED_DIM, inset_ratio=0.04), "app_logo_semi_red.png")
-    save(draw_mark(180, fill=GREY, glyph=CHARCOAL, inset_ratio=0.04),
-         "app_logo_semi_grey.png")
-
-    v30 = os.path.join(os.path.dirname(FLAVOR), "mipmap-nodpi-v30")
-    if os.path.isdir(v30):
-        OUT = v30
-        print("flavor v30 assets ->", OUT)
-        save(draw_mark(320, inset_ratio=0.04), "app_icon.png")
-
-print("done")
+# Review sheet (not shipped)
+sheet = Image.new('RGBA', (1400, 520), (40, 40, 40, 255))
+sheet.paste(mark(320), (40, 40))
+circle = Image.new('L', (320, 320), 0)
+ImageDraw.Draw(circle).ellipse([0, 0, 319, 319], fill=255)
+masked = Image.new('RGBA', (320, 320), (0, 0, 0, 0))
+masked.paste(mark(320), (0, 0), circle)
+sheet.alpha_composite(masked, (400, 40))
+sheet.paste(lockup(640, 360, BLACK), (740, 40))
+sheet.alpha_composite(lockup(480, 120, (0, 0, 0, 0)), (40, 400))
+sheet.save(os.path.join('tools', 'brand', 'review-sheet.png'))
+print('  tools/brand/review-sheet.png (review only)')

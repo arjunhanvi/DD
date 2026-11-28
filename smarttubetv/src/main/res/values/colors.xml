@@ -75,14 +75,17 @@
     <!-- The DDTube names below are retained as the public resource API and now
          alias the tokens in ddtube_state_colors.xml, so there is one source of
          truth for every colour the interface uses. -->
-    <color name="ddtube_background">#0F0F0F</color>       <!-- app / shelf background -->
-    <color name="ddtube_surface">#212121</color>          <!-- raised surfaces, dialogs -->
+    <color name="ddtube_background">#000000</color>       <!-- app / shelf background -->
+    <color name="ddtube_surface">#141414</color>          <!-- raised surfaces, dialogs -->
     <color name="ddtube_card">#1C1C1C</color>             <!-- video card body -->
     <color name="ddtube_card_selected">@color/ddtube_surface_focused</color>    <!-- focused card body -->
     <color name="ddtube_text_primary">@color/ddtube_on_surface</color>
     <color name="ddtube_text_secondary">@color/ddtube_on_surface_muted</color>
-    <color name="ddtube_accent">#FF0000</color>           <!-- brand red -->
-    <color name="ddtube_accent_dim">#CC0000</color>       <!-- pressed / secondary progress -->
+    <!-- DDTube yellow: the star's colour. Used sparingly - timeline progress, watch
+         progress on cards, active toggles - never as a large fill. -->
+    <color name="ddtube_brand_yellow">#FFCC00</color>
+    <color name="ddtube_accent">@color/ddtube_brand_yellow</color>
+    <color name="ddtube_accent_dim">#B28F00</color>       <!-- pressed / secondary progress -->
     <color name="ddtube_progress_track">#5C5C5C</color>   <!-- unplayed timeline -->
     <color name="ddtube_focus_outline">@color/ddtube_outline_focus</color>
     <!-- DDTube: search field. Unfocused is the dark pill YouTube TV draws in the
