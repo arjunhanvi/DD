@@ -30,7 +30,7 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
     /** Below this select level the rail label is taken out of the draw pass entirely. */
     private static final float LABEL_VISIBILITY_THRESHOLD = 0.01f;
     /** Select level at which a row is treated as the current section. */
-    private static final float PILL_THRESHOLD = 0.99f;
+    private static final float PILL_THRESHOLD = 0.5f;
     private float mUnselectedAlpha;
     private final int mResId;
     private final String mIconUrl;
@@ -88,6 +88,38 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
         if (label != null) {
             label.setText(headerItem.getName());
         }
+
+        // DDTube: a row can be bound before any focus event has fired, so the rail
+        // state has to be applied here too. Without this the labels stay at their
+        // inflated alpha of 1 and the rail never looks collapsed.
+        if (DDTubeFlags.NAV_RAIL_ENABLED) {
+            applyRailLabelState(rootView, sRailExpanded);
+        }
+    }
+
+    /**
+     * DDTube: shared expanded/collapsed state for the navigation rail.
+     *
+     * <p>Static because every section builds its own presenter instance, yet the rail
+     * is one piece of UI whose state they must all agree on.
+     */
+    private static volatile boolean sRailExpanded;
+
+    public static void setRailExpanded(boolean expanded) {
+        sRailExpanded = expanded;
+    }
+
+    public static boolean isRailExpanded() {
+        return sRailExpanded;
+    }
+
+    private static void applyRailLabelState(View rootView, boolean expanded) {
+        View label = rootView.findViewById(R.id.header_label);
+
+        if (label != null) {
+            label.setAlpha(expanded ? 1f : 0f);
+            label.setVisibility(expanded ? View.VISIBLE : View.INVISIBLE);
+        }
     }
 
     @Override
@@ -122,10 +154,10 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
     private void applyRailSelectLevel(View rootView, float selectLevel) {
         TextView label = rootView.findViewById(R.id.header_label);
 
-        if (label != null) {
-            label.setAlpha(selectLevel);
-            label.setVisibility(selectLevel > LABEL_VISIBILITY_THRESHOLD ? View.VISIBLE : View.INVISIBLE);
-        }
+        // Labels follow the rail's expanded state, not the per-row select level:
+        // the rail is collapsed whenever focus is in the content, regardless of
+        // which section happens to be selected.
+        applyRailLabelState(rootView, sRailExpanded);
 
         applySelectedPill(rootView, label, selectLevel >= PILL_THRESHOLD);
     }

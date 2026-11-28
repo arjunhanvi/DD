@@ -462,6 +462,8 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         }
 
         mNavRailExpanded = expanded;
+        // Publish to the header presenter so rows bound later agree with the rail.
+        IconHeaderItemPresenter.setRailExpanded(expanded);
 
         mRowsContainer.animate()
                 .translationX(expanded ? mNavRailShiftPx : 0f)

@@ -3,8 +3,11 @@
     <!-- Default, same as xhdpi -->
     <!-- 320dpi, Amazon Fire TV Stick -->
 
-    <dimen name="card_width">200dp</dimen>
-    <dimen name="card_height">110dp</dimen>
+    <!-- DDTube: measured from the YouTube recording. Cards occupy ~38% of the
+         content width at 16:9, giving ~2.4 cards per shelf. Upstream 200x110dp
+         produced roughly twice as many, much smaller cards. -->
+    <dimen name="card_width">356dp</dimen>
+    <dimen name="card_height">200dp</dimen>
     <!-- text_badge_image_view.xml, default: 12sp -->
     <dimen name="card_badge_text_size">14sp</dimen>
 
