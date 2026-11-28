@@ -59,7 +59,7 @@ public abstract class MultipleRowsFragment extends RowsSupportFragment implement
         
         mMainPresenter = getMainPresenter();
         mCardPresenter = new VideoCardPresenter().setShelfMode(true);
-        mShortsPresenter = new ShortsCardPresenter();
+        mShortsPresenter = new ShortsCardPresenter().setShelfMode(true);
         mBackgroundManager = ((LeanbackActivity) getActivity()).getBackgroundManager();
 
         setupAdapter();

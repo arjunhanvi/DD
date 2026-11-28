@@ -764,4 +764,10 @@
         <item quantity="one">%s second</item>
         <item quantity="other">%s seconds</item>
     </plurals>
+
+    <!-- DDTube navigation rail -->
+    <string name="ddtube_header_library">Library</string>
+    <string name="ddtube_header_live">Live</string>
+    <string name="ddtube_rail_search">Search</string>
+    <string name="ddtube_rail_sign_in">Sign in</string>
 </resources>

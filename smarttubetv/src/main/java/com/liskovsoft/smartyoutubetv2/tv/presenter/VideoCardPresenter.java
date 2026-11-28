@@ -223,6 +223,10 @@ public class VideoCardPresenter extends LongClickPresenter {
      * left peeking at the edge, instead of the column-filling grid size. Call before
      * the presenter creates its first view holder.
      */
+    protected boolean isShelfMode() {
+        return mShelfMode;
+    }
+
     public VideoCardPresenter setShelfMode(boolean shelfMode) {
         mShelfMode = shelfMode;
         return this;

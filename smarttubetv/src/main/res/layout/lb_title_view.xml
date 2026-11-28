@@ -17,6 +17,10 @@
      See the License for the specific language governing permissions and
      limitations under the License.
 -->
+<!-- DDTube: mic and search field default to GONE. With RAIL_IDENTITY_ENABLED they
+     live in the navigation rail; NavigateTitleView shows these only when that flag
+     is off. Defaulting to visible let them appear on screens where the title
+     updates had not run yet (seen on the signed-out empty Home). -->
 <merge xmlns:android="http://schemas.android.com/apk/res/android"
        xmlns:app="http://schemas.android.com/apk/res-auto">
 
@@ -34,6 +38,7 @@
              DDTube flat focus inversion shared with the search screen. -->
         <androidx.leanback.widget.DDTubeCircleOrbView
             android:id="@+id/ddtube_mic_orb"
+            android:visibility="gone"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:transitionGroup="true"
@@ -57,7 +62,7 @@
             android:layout_gravity="center_vertical|start"
             android:nextFocusLeft="@id/ddtube_mic_orb"
             android:nextFocusRight="@id/account_orb"
-            android:visibility="visible" />
+            android:visibility="gone" />
 
         <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.search.LongClickSearchOrbView
             android:id="@+id/account_orb"

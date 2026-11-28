@@ -1,17 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    MOD (DDTube): app-module override of the Leanback headers fragment.
+     Copyright (C) 2014 The Android Open Source Project
 
-    The root is resized by BrowseFragment between the collapsed and expanded rail
-    widths. It is a FrameLayout, not leanback's RelativeLayout, on purpose: a
-    RelativeLayout clamps a child to its own width, which squashed the header list to
-    the collapsed width and clipped the icons away (measured on the emulator: rows
-    64 px wide with the icon at 32-96 px inside them). A FrameLayout measures the list
-    at its own fixed width and simply clips it, so the icons never move and the labels
-    are revealed as the panel widens - with no row re-measured during the transition.
+     Licensed under the Apache License, Version 2.0 (the "License");
+     you may not use this file except in compliance with the License.
+     You may obtain a copy of the License at
 
-    The list is inset by ddtube_nav_rail_grid_inset rather than leanback's
-    browsePaddingStart, which was 56dp and pushed every icon 112 px from the edge.
+          http://www.apache.org/licenses/LICENSE-2.0
+
+     Unless required by applicable law or agreed to in writing, software
+     distributed under the License is distributed on an "AS IS" BASIS,
+     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+     See the License for the specific language governing permissions and
+     limitations under the License.
+-->
+<!--
+    DDTube navigation rail.
+
+    The panel (browse_headers_root) is the collapsed width and clips its column;
+    BrowseFragment animates the panel width to expand it. The column inside is
+    always laid out at the expanded width, so nothing re-measures while the rail
+    opens: the labels are simply revealed.
+
+    Column, top to bottom: account identity (avatar, then name), the Search pill,
+    then the section list (browse_headers). Every icon sits on the same centre line
+    (44dp from the left edge), so the collapsed rail is one clean column. The
+    section separator and the gap above Settings are drawn by
+    IconHeaderItemPresenter.
 -->
 <FrameLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
@@ -24,16 +39,115 @@
     android:clipChildren="true"
     android:clipToPadding="true">
 
-    <androidx.leanback.widget.VerticalGridView
-        android:id="@+id/browse_headers"
+    <LinearLayout
+        android:id="@+id/ddtube_rail_column"
         android:layout_width="@dimen/ddtube_nav_rail_expanded_width"
         android:layout_height="match_parent"
-        style="?attr/headersVerticalGridStyle"
-        android:paddingStart="@dimen/ddtube_nav_rail_grid_inset"
-        android:paddingLeft="@dimen/ddtube_nav_rail_grid_inset"
-        android:paddingEnd="@dimen/ddtube_space_xs"
-        android:paddingRight="@dimen/ddtube_space_xs"
-        android:verticalSpacing="@dimen/ddtube_nav_row_spacing" />
+        android:orientation="vertical"
+        android:paddingTop="@dimen/ddtube_rail_top_padding">
+
+        <LinearLayout
+            android:id="@+id/ddtube_rail_account"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/ddtube_rail_account_height"
+            android:layout_marginStart="@dimen/ddtube_nav_rail_grid_inset"
+            android:layout_marginLeft="@dimen/ddtube_nav_rail_grid_inset"
+            android:layout_marginEnd="@dimen/ddtube_space_xs"
+            android:layout_marginRight="@dimen/ddtube_space_xs"
+            android:paddingStart="@dimen/ddtube_rail_avatar_inset"
+            android:paddingLeft="@dimen/ddtube_rail_avatar_inset"
+            android:paddingEnd="@dimen/ddtube_space_m"
+            android:paddingRight="@dimen/ddtube_space_m"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:focusable="true"
+            android:clickable="true"
+            android:background="@drawable/ddtube_rail_item_bg">
+
+            <ImageView
+                android:id="@+id/ddtube_rail_avatar"
+                android:layout_width="@dimen/ddtube_rail_avatar"
+                android:layout_height="@dimen/ddtube_rail_avatar"
+                android:scaleType="centerCrop"
+                android:src="@drawable/ddtube_nav_avatar"
+                android:duplicateParentState="true"
+                android:importantForAccessibility="no" />
+
+            <TextView
+                android:id="@+id/ddtube_rail_account_name"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/ddtube_space_s"
+                android:layout_marginLeft="@dimen/ddtube_space_s"
+                android:singleLine="true"
+                android:ellipsize="end"
+                android:maxWidth="170dp"
+                android:includeFontPadding="false"
+                android:duplicateParentState="true"
+                android:fontFamily="sans-serif-medium"
+                android:textSize="@dimen/ddtube_text_nav_label"
+                android:textColor="@color/ddtube_content_on_surface"
+                android:text="@string/ddtube_rail_sign_in" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/ddtube_rail_search"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/ddtube_rail_search_height"
+            android:layout_marginTop="@dimen/ddtube_space_xs"
+            android:layout_marginBottom="@dimen/ddtube_space_s"
+            android:layout_marginStart="@dimen/ddtube_nav_rail_grid_inset"
+            android:layout_marginLeft="@dimen/ddtube_nav_rail_grid_inset"
+            android:layout_marginEnd="@dimen/ddtube_space_xs"
+            android:layout_marginRight="@dimen/ddtube_space_xs"
+            android:paddingStart="@dimen/ddtube_space_m"
+            android:paddingLeft="@dimen/ddtube_space_m"
+            android:paddingEnd="@dimen/ddtube_space_m"
+            android:paddingRight="@dimen/ddtube_space_m"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:focusable="true"
+            android:clickable="true"
+            android:background="@drawable/ddtube_rail_search_bg">
+
+            <ImageView
+                android:id="@+id/ddtube_rail_search_icon"
+                android:layout_width="@dimen/ddtube_icon_m"
+                android:layout_height="@dimen/ddtube_icon_m"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ddtube_nav_search"
+                android:tint="@color/ddtube_content_on_surface"
+                android:duplicateParentState="true"
+                android:importantForAccessibility="no" />
+
+            <TextView
+                android:id="@+id/ddtube_rail_search_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/ddtube_nav_label_gap"
+                android:layout_marginLeft="@dimen/ddtube_nav_label_gap"
+                android:singleLine="true"
+                android:includeFontPadding="false"
+                android:duplicateParentState="true"
+                android:fontFamily="sans-serif-medium"
+                android:textSize="@dimen/ddtube_text_nav_label"
+                android:textColor="@color/ddtube_content_on_surface"
+                android:text="@string/ddtube_rail_search" />
+        </LinearLayout>
+
+        <androidx.leanback.widget.VerticalGridView
+            android:id="@+id/browse_headers"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            style="?attr/headersVerticalGridStyle"
+            android:paddingTop="0dp"
+            android:paddingStart="@dimen/ddtube_nav_rail_grid_inset"
+            android:paddingLeft="@dimen/ddtube_nav_rail_grid_inset"
+            android:paddingEnd="@dimen/ddtube_space_xs"
+            android:paddingRight="@dimen/ddtube_space_xs"
+            android:verticalSpacing="@dimen/ddtube_nav_row_spacing" />
+    </LinearLayout>
 
     <View
         android:id="@+id/fade_out_edge"
@@ -42,5 +156,4 @@
         android:layout_gravity="end"
         android:visibility="gone"
         android:background="@drawable/lb_headers_right_fading" />
-
 </FrameLayout>

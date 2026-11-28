@@ -159,11 +159,14 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         // DDTube: the search field follows the title bar, not the "search in the
         // sidebar" preference. YouTube TV shows both -- a Search row in the rail and
         // a field in the top bar -- and the field is the affordance people reach for.
-        mSearchFieldView.setVisibility(mSearchVisibility);
-        mMicView.setVisibility(mSearchVisibility);
+        // DDTube: with the account and Search in the navigation rail, the top bar
+        // carries only the DDTube lockup (title_badge).
+        boolean railIdentity = com.liskovsoft.smartyoutubetv2.common.misc.DDTubeFlags.RAIL_IDENTITY_ENABLED;
+        mSearchFieldView.setVisibility(railIdentity ? View.GONE : mSearchVisibility);
+        mMicView.setVisibility(railIdentity ? View.GONE : mSearchVisibility);
 
         if (mIsAccountViewEnabled) {
-            mAccountView.setVisibility(mSearchVisibility);
+            mAccountView.setVisibility(railIdentity ? View.GONE : mSearchVisibility);
         }
 
         if (mIsLanguageViewEnabled) {
@@ -248,9 +251,13 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         mIsLanguageViewEnabled = mainUIData.isTopButtonEnabled(MainUIData.TOP_BUTTON_CHANGE_LANGUAGE);
         mIsGlobalClockEnabled = GeneralData.instance(getContext()).isGlobalClockEnabled();
 
-        mSearchFieldView.setVisibility(View.VISIBLE);
-        mMicView.setVisibility(View.VISIBLE);
-        mAccountView.setVisibility(mIsAccountViewEnabled ? View.VISIBLE : View.GONE);
+        // DDTube: account and Search live in the navigation rail; see
+        // updateComponentsVisibility(). This runs on every preference change, so it
+        // must not put them back in the top bar.
+        boolean railIdentity = com.liskovsoft.smartyoutubetv2.common.misc.DDTubeFlags.RAIL_IDENTITY_ENABLED;
+        mSearchFieldView.setVisibility(railIdentity ? View.GONE : View.VISIBLE);
+        mMicView.setVisibility(railIdentity ? View.GONE : View.VISIBLE);
+        mAccountView.setVisibility(!railIdentity && mIsAccountViewEnabled ? View.VISIBLE : View.GONE);
         mLanguageView.setVisibility(mIsLanguageViewEnabled ? View.VISIBLE : View.GONE);
         mGlobalClock.setVisibility(mIsGlobalClockEnabled ? View.VISIBLE : View.GONE);
         mGlobalDate.setVisibility(mIsGlobalClockEnabled ? View.VISIBLE : View.GONE);

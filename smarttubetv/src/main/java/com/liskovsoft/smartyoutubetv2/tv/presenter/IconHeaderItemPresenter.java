@@ -50,7 +50,14 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
         mDefaultIcon = new ColorDrawable(ContextCompat.getColor(viewGroup.getContext(), R.color.lb_grey));
 
         View view = inflater.inflate(R.layout.icon_header_item, null);
-        view.setAlpha(mUnselectedAlpha); // Initialize icons to be at half-opacity.
+        // DDTube: every entry spans the rail, so the selected pill has one width like
+        // the account and Search pills. Inflated without a parent, the row had no
+        // layout params and wrapped its content: on the emulator the Home pill ended
+        // after its label while Music (with its separator) spanned the rail.
+        view.setLayoutParams(new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        // DDTube: no half-opacity for inactive entries. Inactive icons and labels are
+        // bright white on black; only the selected pill changes colour.
 
         return new ViewHolder(view);
     }
@@ -67,6 +74,8 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
 
         View rootView = viewHolder.view;
         rootView.setFocusable(true);
+
+        spanRail(rootView);
 
         ImageView iconView = rootView.findViewById(R.id.header_icon);
         if (iconView != null) {
@@ -87,6 +96,18 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
         TextView label = rootView.findViewById(R.id.header_label);
         if (label != null) {
             label.setText(headerItem.getName());
+        }
+
+        // DDTube: separator above Music (end of Home / Shorts / Subscriptions /
+        // Library), larger gap above Settings.
+        long id = headerItem.getId();
+        View divider = rootView.findViewById(R.id.ddtube_nav_divider);
+        if (divider != null) {
+            divider.setVisibility(id == com.liskovsoft.mediaserviceinterfaces.data.MediaGroup.TYPE_MUSIC ? View.VISIBLE : View.GONE);
+        }
+        View gap = rootView.findViewById(R.id.ddtube_nav_gap);
+        if (gap != null) {
+            gap.setVisibility(id == com.liskovsoft.mediaserviceinterfaces.data.MediaGroup.TYPE_SETTINGS ? View.VISIBLE : View.GONE);
         }
 
         // DDTube: a row can be bound before any focus event has fired, so the rail
@@ -131,12 +152,13 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
     // mUnselectAlpha, and also assumes the xml inflation will return a RowHeaderView.
     @Override
     protected void onSelectLevelChanged(RowHeaderPresenter.ViewHolder holder) {
-        holder.view.setAlpha(mUnselectedAlpha + holder.getSelectLevel() *
-                (1.0f - mUnselectedAlpha));
+        // DDTube: full opacity always (see onCreateViewHolder).
+        holder.view.setAlpha(1f);
+        spanRail(holder.view);
 
-        // Kept on the view so refreshRail() can re-apply the pill when the rail opens
+        // Kept on the row so refreshRail() can re-apply the pill when the rail opens
         // or closes without waiting for leanback to report a select-level change.
-        holder.view.setTag(R.id.header_icon, holder.getSelectLevel());
+        rowOf(holder.view).setTag(R.id.header_icon, holder.getSelectLevel());
 
         // DDTube: drive the collapsible navigation rail from the same select level.
         if (DDTubeFlags.NAV_RAIL_ENABLED) {
@@ -166,7 +188,7 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
         // The near-white pill belongs to the EXPANDED rail. Drawn on the collapsed
         // icon column it would be clipped into a lopsided stub at the panel's right
         // edge; the reference shows the selected icon simply at full brightness there.
-        applySelectedPill(rootView, label, sRailExpanded && selectLevel >= PILL_THRESHOLD);
+        applySelectedPill(rowOf(rootView), label, sRailExpanded && selectLevel >= PILL_THRESHOLD);
     }
 
     /**
@@ -208,6 +230,29 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
      * <p>Only a background drawable, a colour filter and a text colour change, so
      * nothing is re-measured as selection moves between rows.
      */
+    /**
+     * DDTube: leanback wraps each entry in a FrameLayout created without layout params,
+     * so it wrapped its content and the selected pill stopped after the label. Widen
+     * the wrapper once the grid has given it its own (GridLayoutManager) params; never
+     * replace them - a foreign LayoutParams type crashes the grid's layout pass.
+     */
+    private static void spanRail(View root) {
+        if (root.getParent() instanceof View) {
+            View wrapper = (View) root.getParent();
+            ViewGroup.LayoutParams lp = wrapper.getLayoutParams();
+            if (lp != null && lp.width != ViewGroup.LayoutParams.MATCH_PARENT) {
+                lp.width = ViewGroup.LayoutParams.MATCH_PARENT;
+                wrapper.setLayoutParams(lp);
+            }
+        }
+    }
+
+    /** The horizontal row inside an entry; the pill belongs on it, not on the root. */
+    private static View rowOf(View root) {
+        View row = root.findViewById(R.id.ddtube_nav_row);
+        return row != null ? row : root;
+    }
+
     private void applySelectedPill(View rootView, TextView label, boolean selected) {
         applySelectedPillStatic(rootView, label, selected);
     }

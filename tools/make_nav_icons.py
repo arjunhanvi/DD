@@ -1,0 +1,191 @@
+"""
+DDTube navigation icons - one family, drawn here so every glyph shares the same
+grid, stroke weight, corner rounding and optical size.
+
+Grid: 24 units (the usual TV/Material icon grid). Stroke: 2 units. Round caps and
+joins. White on transparent; the rail tints them dark on the selected pill.
+Original drawings, not copied from any icon set or from YouTube.
+
+Run from the repository root:  python tools/make_nav_icons.py
+"""
+import math
+import os
+
+from PIL import Image, ImageDraw
+
+OUT = os.path.join('common', 'src', 'main', 'res', 'drawable-nodpi')
+SIZE = 192          # px; rail draws them at 24-28dp
+SS = 4              # supersampling
+U = SIZE * SS / 24  # px per grid unit at supersampled size
+STROKE = 2.0        # grid units
+WHITE = (255, 255, 255, 255)
+
+
+def P(x, y):
+    return (x * U, y * U)
+
+
+class Icon:
+    def __init__(self):
+        self.img = Image.new('RGBA', (SIZE * SS, SIZE * SS), (0, 0, 0, 0))
+        self.d = ImageDraw.Draw(self.img)
+        self.w = STROKE * U
+
+    def dot(self, x, y, r):
+        cx, cy = P(x, y)
+        self.d.ellipse([cx - r * U, cy - r * U, cx + r * U, cy + r * U], fill=WHITE)
+
+    def line(self, pts, closed=False):
+        pts = [P(*p) for p in pts]
+        if closed:
+            pts = pts + [pts[0]]
+        for a, b in zip(pts, pts[1:]):
+            self.d.line([a, b], fill=WHITE, width=int(self.w))
+        for x, y in pts:  # round caps and joins
+            r = self.w / 2
+            self.d.ellipse([x - r, y - r, x + r, y + r], fill=WHITE)
+
+    def rrect(self, x0, y0, x1, y1, r):
+        self.d.rounded_rectangle([*P(x0, y0), *P(x1, y1)], radius=r * U,
+                                 outline=WHITE, width=int(self.w))
+
+    def circle(self, x, y, r):
+        cx, cy = P(x, y)
+        self.d.ellipse([cx - r * U, cy - r * U, cx + r * U, cy + r * U],
+                       outline=WHITE, width=int(self.w))
+
+    def arc(self, x, y, r, a0, a1):
+        cx, cy = P(x, y)
+        self.d.arc([cx - r * U, cy - r * U, cx + r * U, cy + r * U], a0, a1,
+                   fill=WHITE, width=int(self.w))
+        for a in (a0, a1):  # round the ends
+            ex = x + (r - STROKE / 2) * math.cos(math.radians(a)) + 0 * STROKE
+            ey = y + (r - STROKE / 2) * math.sin(math.radians(a))
+            self.dot(ex, ey, STROKE / 2)
+
+    def fill(self, pts):
+        self.d.polygon([P(*p) for p in pts], fill=WHITE)
+
+    def save(self, name):
+        out = self.img.resize((SIZE, SIZE), Image.LANCZOS)
+        path = os.path.join(OUT, name)
+        out.save(path, 'PNG', optimize=True)
+        print('  ' + path)
+
+
+def play(cx, cy, h):
+    """Filled play triangle, optically centred on (cx, cy)."""
+    w = h * 0.9
+    x0 = cx - w * 0.4
+    return [(x0, cy - h / 2), (x0, cy + h / 2), (x0 + w, cy)]
+
+
+def home():
+    i = Icon()
+    i.line([(3.5, 11), (12, 3.8), (20.5, 11)])
+    i.line([(5.5, 9.5), (5.5, 20.5), (18.5, 20.5), (18.5, 9.5)])
+    i.line([(10, 20.5), (10, 14.5), (14, 14.5), (14, 20.5)])
+    i.save('ddtube_nav_home.png')
+
+
+def search():
+    i = Icon()
+    i.circle(10.5, 10.5, 6.5)
+    i.line([(15.4, 15.4), (20.5, 20.5)])
+    i.save('ddtube_nav_search.png')
+
+
+def shorts():
+    i = Icon()
+    i.rrect(6, 2.5, 18, 21.5, 3.5)
+    i.fill(play(12.2, 12, 5.6))
+    i.save('ddtube_nav_shorts.png')
+
+
+def subscriptions():
+    i = Icon()
+    i.rrect(3, 8.5, 21, 21, 2.5)
+    i.line([(5.5, 5.5), (18.5, 5.5)])
+    i.line([(8, 2.5), (16, 2.5)])
+    i.fill(play(12.2, 14.75, 5.2))
+    i.save('ddtube_nav_subscriptions.png')
+
+
+def library():
+    i = Icon()
+    i.rrect(7, 3, 21, 17, 2.5)
+    i.line([(3, 7.5), (3, 21), (16.5, 21)])
+    i.fill(play(14.2, 10, 5.2))
+    i.save('ddtube_nav_library.png')
+
+
+def music():
+    i = Icon()
+    i.line([(9.5, 17), (9.5, 5.2)])
+    i.line([(19, 15), (19, 3.2)])
+    i.fill([(8.5, 4.4), (20, 2.2), (20, 5.4), (8.5, 7.6)])  # beam
+    for x, y in ((6.7, 17.2), (16.2, 15.2)):  # note heads
+        cx, cy = P(x, y)
+        i.d.ellipse([cx - 3.1 * U, cy - 2.4 * U, cx + 3.1 * U, cy + 2.4 * U], fill=WHITE)
+    i.save('ddtube_nav_music.png')
+
+
+def live():
+    i = Icon()
+    i.dot(12, 12, 2.2)
+    i.arc(12, 12, 6, 140, 220)
+    i.arc(12, 12, 6, -40, 40)
+    i.arc(12, 12, 10.5, 140, 220)
+    i.arc(12, 12, 10.5, -40, 40)
+    i.save('ddtube_nav_live.png')
+
+
+def settings():
+    i = Icon()
+    teeth = 8
+    pts = []
+    for k in range(teeth):
+        base = k * 360 / teeth
+        for da, r in ((-13, 7.0), (-8, 9.6), (8, 9.6), (13, 7.0)):
+            a = math.radians(base + da)
+            pts.append((12 + r * math.cos(a), 12 + r * math.sin(a)))
+    i.line(pts, closed=True)
+    i.circle(12, 12, 3.2)
+    i.save('ddtube_nav_settings.png')
+
+
+def avatar():
+    i = Icon()
+    i.circle(12, 12, 10)
+    i.dot(12, 9.6, 3.4)
+    # Shoulders, clipped to the inside of the ring so they never cross it.
+    body = Image.new('L', i.img.size, 0)
+    bd = ImageDraw.Draw(body)
+    cx, cy = P(12, 20.6)
+    bd.pieslice([cx - 6.4 * U, cy - 6.4 * U, cx + 6.4 * U, cy + 6.4 * U], 180, 360, fill=255)
+    clip = Image.new('L', i.img.size, 0)
+    ox, oy = P(12, 12)
+    r = (10 - STROKE / 2) * U
+    ImageDraw.Draw(clip).ellipse([ox - r, oy - r, ox + r, oy + r], fill=255)
+    from PIL import ImageChops
+    i.img.paste(WHITE, (0, 0), ImageChops.multiply(body, clip))
+    i.save('ddtube_nav_avatar.png')
+
+
+print('DDTube navigation icons')
+for f in (home, search, shorts, subscriptions, library, music, live, settings, avatar):
+    f()
+
+# Review sheet (not shipped): every icon on black and on the white selected pill.
+names = ['home', 'search', 'shorts', 'subscriptions', 'library', 'music', 'live', 'settings', 'avatar']
+sheet = Image.new('RGBA', (len(names) * 120 + 20, 260), (0, 0, 0, 255))
+for n, name in enumerate(names):
+    ic = Image.open(os.path.join(OUT, 'ddtube_nav_%s.png' % name)).resize((72, 72), Image.LANCZOS)
+    sheet.alpha_composite(ic, (20 + n * 120, 20))
+    pill = Image.new('RGBA', (100, 100), (255, 255, 255, 255))
+    dark = Image.new('RGBA', ic.size, (0, 0, 0, 255))
+    dark.putalpha(ic.getchannel('A'))
+    pill.alpha_composite(dark, (14, 14))
+    sheet.alpha_composite(pill, (10 + n * 120, 140))
+sheet.save(os.path.join('tools', 'brand', 'nav-icons-review.png'))
+print('  tools/brand/nav-icons-review.png (review only)')

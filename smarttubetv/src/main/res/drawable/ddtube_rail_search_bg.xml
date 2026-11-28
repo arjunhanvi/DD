@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DDTube: the rail Search pill while the rail is expanded: dark idle, white
+     focused. BrowseFragment removes it while the rail is collapsed, leaving only
+     the search icon in the icon column. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/ddtube_surface_focused" />
+            <corners android:radius="@dimen/ddtube_radius_pill" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/ddtube_surface_idle" />
+            <corners android:radius="@dimen/ddtube_radius_pill" />
+        </shape>
+    </item>
+</selector>

@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.app.presenters.service;
 
+import java.util.ArrayList;
+import com.liskovsoft.smartyoutubetv2.common.misc.DDTubeFlags;
 import android.annotation.SuppressLint;
 import android.content.Context;
 
@@ -235,19 +237,26 @@ public class SidebarService implements ProfileChangeListener {
         return item.sectionId == -1 ? item.getId() : item.sectionId;
     }
 
+    /**
+     * DDTube: the rail order. Home, Shorts, Subscriptions, Library | Music, Live |
+     * Settings. The map's order is the default position of each section; the rest
+     * stay available under Settings but start switched off. Podcasts is not listed:
+     * the data layer has no podcasts source, and an empty destination would be fake.
+     */
     private void initSections() {
-        mDefaultSections.put(R.string.header_notifications, MediaGroup.TYPE_NOTIFICATIONS);
         mDefaultSections.put(R.string.header_home, MediaGroup.TYPE_HOME);
         mDefaultSections.put(R.string.header_shorts, MediaGroup.TYPE_SHORTS);
+        mDefaultSections.put(R.string.header_subscriptions, MediaGroup.TYPE_SUBSCRIPTIONS);
+        mDefaultSections.put(R.string.ddtube_header_library, DDTubeFlags.SECTION_LIBRARY);
+        mDefaultSections.put(R.string.header_music, MediaGroup.TYPE_MUSIC);
+        mDefaultSections.put(R.string.ddtube_header_live, MediaGroup.TYPE_LIVE);
+        mDefaultSections.put(R.string.header_notifications, MediaGroup.TYPE_NOTIFICATIONS);
         mDefaultSections.put(R.string.header_trending, MediaGroup.TYPE_TRENDING);
         mDefaultSections.put(R.string.header_kids_home, MediaGroup.TYPE_KIDS_HOME);
         mDefaultSections.put(R.string.header_sports, MediaGroup.TYPE_SPORTS);
-        mDefaultSections.put(R.string.badge_live, MediaGroup.TYPE_LIVE);
         mDefaultSections.put(R.string.header_gaming, MediaGroup.TYPE_GAMING);
         mDefaultSections.put(R.string.header_news, MediaGroup.TYPE_NEWS);
-        mDefaultSections.put(R.string.header_music, MediaGroup.TYPE_MUSIC);
         mDefaultSections.put(R.string.header_channels, MediaGroup.TYPE_CHANNEL_UPLOADS);
-        mDefaultSections.put(R.string.header_subscriptions, MediaGroup.TYPE_SUBSCRIPTIONS);
         mDefaultSections.put(R.string.header_history, MediaGroup.TYPE_HISTORY);
         mDefaultSections.put(R.string.header_blocked_channels, MediaGroup.TYPE_BLOCKED_CHANNELS);
         mDefaultSections.put(R.string.header_playlists, MediaGroup.TYPE_USER_PLAYLISTS);
@@ -256,30 +265,50 @@ public class SidebarService implements ProfileChangeListener {
         mDefaultSections.put(R.string.header_settings, MediaGroup.TYPE_SETTINGS);
     }
 
+    /** Sections switched on in the DDTube default rail, in rail order. */
+    private static final int[] DDTUBE_RAIL = {
+            MediaGroup.TYPE_HOME,
+            MediaGroup.TYPE_SHORTS,
+            MediaGroup.TYPE_SUBSCRIPTIONS,
+            DDTubeFlags.SECTION_LIBRARY,
+            MediaGroup.TYPE_MUSIC,
+            MediaGroup.TYPE_LIVE,
+            MediaGroup.TYPE_SETTINGS
+    };
+
     private void initPinnedItems() {
         for (int sectionId : mDefaultSections.values()) {
-            // Hidden sections
-            // DDTube: a short sidebar, close to YouTube TV's own - Home, Shorts,
-            // Subscriptions, Library, Music, Settings. Upstream switched on a long
-            // list of topic rows (Live, Kids, Sports, Gaming, News) that make the
-            // rail read as a different product. Every one of them remains available
-            // in Settings; only the default changed.
-            //
-            // Note: these are first-run defaults. An existing install has already
-            // written its own sidebar preferences, so clear the app's data to pick
-            // this up, or switch the sections yourself in Settings.
-            enableSection(sectionId, !Helpers.equalsAny(sectionId, new int[] {
-                    MediaGroup.TYPE_NOTIFICATIONS,
-                    MediaGroup.TYPE_PLAYBACK_QUEUE,
-                    MediaGroup.TYPE_TRENDING,
-                    MediaGroup.TYPE_BLOCKED_CHANNELS,
-                    MediaGroup.TYPE_LIVE,
-                    MediaGroup.TYPE_KIDS_HOME,
-                    MediaGroup.TYPE_SPORTS,
-                    MediaGroup.TYPE_GAMING,
-                    MediaGroup.TYPE_NEWS
-            }));
+            enableSection(sectionId, Helpers.equalsAny(sectionId, DDTUBE_RAIL));
         }
+    }
+
+    /**
+     * DDTube: one-time switch of an existing install to the DDTube rail. The rail is
+     * stored per install, so installs upgraded from earlier builds kept the old
+     * SmartTube order. Pinned channels and playlists the user added are kept, after
+     * the sections. Runs once; later changes the user makes in Settings stick.
+     */
+    private void migrateToDDTubeRail() {
+        android.content.SharedPreferences migrations =
+                mContext.getSharedPreferences("ddtube_migrations", Context.MODE_PRIVATE);
+        if (migrations.getBoolean("rail_v1", false)) {
+            return;
+        }
+
+        List<Video> pinned = new ArrayList<>();
+        for (Video item : mPinnedItems) {
+            if (item != null && item.sectionId == -1) {
+                pinned.add(item);
+            }
+        }
+
+        mPinnedItems = new ArrayList<>();
+        initPinnedItems();
+        mPinnedItems.addAll(pinned);
+        mBootSectionId = MediaGroup.TYPE_HOME;
+        persistState();
+
+        migrations.edit().putBoolean("rail_v1", true).apply();
     }
 
     private void cleanupPinnedItems() {
@@ -315,6 +344,8 @@ public class SidebarService implements ProfileChangeListener {
         if (mPinnedItems.isEmpty()) {
             initPinnedItems();
         }
+
+        migrateToDDTubeRail();
 
         // Backward compatibility
         enableSection(MediaGroup.TYPE_SETTINGS, true);

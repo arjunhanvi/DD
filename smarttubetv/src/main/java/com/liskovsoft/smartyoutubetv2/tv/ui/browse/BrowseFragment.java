@@ -150,7 +150,15 @@ public class BrowseFragment extends DDTubeRailBrowseSupportFragment implements B
                     } else {
                         // update section when clicked or pressed
                         mBrowsePresenter.onSectionFocused((int) headerId);
-                        startHeadersTransitionSafe(false);
+                        if (DDTubeFlags.NAV_RAIL_ENABLED) {
+                            // DDTube: selecting a destination moves focus into it, and
+                            // the rail collapses as focus leaves it. The headers
+                            // transition below is a no-op while the rail is on screen,
+                            // so on the emulator OK left focus in the rail.
+                            focusOnContent();
+                        } else {
+                            startHeadersTransitionSafe(false);
+                        }
                     }
                 }
         );
@@ -464,6 +472,8 @@ public class BrowseFragment extends DDTubeRailBrowseSupportFragment implements B
 
         mTitleGroup = root.findViewById(androidx.leanback.R.id.browse_title_group);
         installNavRailFocusRouting(root);
+        setupRailIdentity(root);
+        alignRailToTop();
 
         mNavRailCollapsedPx = getResources().getDimensionPixelSize(R.dimen.ddtube_nav_rail_collapsed_width);
         mNavRailExpandedPx = getResources().getDimensionPixelSize(R.dimen.ddtube_nav_rail_expanded_width);
@@ -514,6 +524,123 @@ public class BrowseFragment extends DDTubeRailBrowseSupportFragment implements B
      * The header rows keep their full width inside the panel, so widening the panel
      * changes a clip rectangle rather than re-measuring every row.
      */
+    // ------------------------------------------------------------------ rail identity
+
+    private View mRailAccount;
+    private View mRailSearch;
+    private android.widget.ImageView mRailAvatar;
+    private android.widget.TextView mRailAccountName;
+    private android.widget.TextView mRailSearchLabel;
+    private boolean mRailAvatarIsPhoto;
+
+    private final com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.AccountChangeListener mRailAccountListener =
+            account -> new Handler(Looper.getMainLooper()).post(this::bindRailAccount);
+
+    /**
+     * DDTube: the account identity and the Search pill at the top of the rail.
+     *
+     * <p>Account: avatar on the left, name beside it; signed out it reads "Sign in".
+     * Selecting it runs the same account action the old top-bar button did - switch
+     * account or open the account dialog, which offers sign-in. Search opens the
+     * DDTube search screen. Both are inside the headers dock, so focusing them
+     * expands the rail like any section entry.
+     */
+    private void setupRailIdentity(View root) {
+        mRailAccount = root.findViewById(R.id.ddtube_rail_account);
+        mRailSearch = root.findViewById(R.id.ddtube_rail_search);
+
+        if (mRailAccount == null || mRailSearch == null) {
+            return;
+        }
+
+        if (!DDTubeFlags.RAIL_IDENTITY_ENABLED) {
+            mRailAccount.setVisibility(View.GONE);
+            mRailSearch.setVisibility(View.GONE);
+            return;
+        }
+
+        mRailAvatar = root.findViewById(R.id.ddtube_rail_avatar);
+        mRailAccountName = root.findViewById(R.id.ddtube_rail_account_name);
+        mRailSearchLabel = root.findViewById(R.id.ddtube_rail_search_label);
+
+        mRailAccount.setOnClickListener(v ->
+                com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AccountSelectionPresenter
+                        .instance(getContext()).nextAccountOrDialog());
+        mRailSearch.setOnClickListener(v -> SearchPresenter.instance(getContext()).startSearch(null));
+
+        // Search -> DOWN lands on the selected section, not on whatever FocusFinder
+        // considers nearest in the list.
+        mRailSearch.setNextFocusDownId(androidx.leanback.R.id.browse_headers);
+
+        com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.instance().addAccountListener(mRailAccountListener);
+        bindRailAccount();
+    }
+
+    private void bindRailAccount() {
+        if (mRailAvatar == null || getContext() == null) {
+            return;
+        }
+
+        com.liskovsoft.mediaserviceinterfaces.oauth.Account account =
+                com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.instance().getSelectedAccount();
+
+        String name = account != null ? (account.getName() != null ? account.getName() : account.getEmail()) : null;
+        mRailAccountName.setText(name != null ? name : getString(R.string.ddtube_rail_sign_in));
+
+        String avatarUrl = account != null ? account.getAvatarImageUrl() : null;
+        if (avatarUrl != null) {
+            mRailAvatarIsPhoto = true;
+            mRailAvatar.setImageTintList(null);
+            com.bumptech.glide.Glide.with(this)
+                    .load(avatarUrl)
+                    .apply(com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil.glideOptions())
+                    .circleCrop()
+                    .into(mRailAvatar);
+        } else {
+            mRailAvatarIsPhoto = false;
+            mRailAvatar.setImageResource(R.drawable.ddtube_nav_avatar);
+            // The generic avatar inverts with the row; a photo is never tinted.
+            mRailAvatar.setImageTintList(ContextCompat.getColorStateList(getContext(), R.color.ddtube_content_on_surface));
+        }
+    }
+
+    /**
+     * DDTube: the section list starts directly under Search and stays there.
+     * Leanback centres the selected header in the list, which on the emulator pushed
+     * Home to y = 520 px and Settings off the bottom of the screen.
+     */
+    private void alignRailToTop() {
+        androidx.leanback.widget.VerticalGridView grid = getHeadersGrid();
+        if (grid == null) {
+            return;
+        }
+        // Both edges: the whole list fits on screen, so it never scrolls. With the
+        // low edge only, selecting Shorts scrolled Home off the top.
+        grid.setWindowAlignment(androidx.leanback.widget.BaseGridView.WINDOW_ALIGN_BOTH_EDGE);
+        grid.setWindowAlignmentOffsetPercent(50);
+        grid.setWindowAlignmentOffset(0);
+        grid.setItemAlignmentOffsetPercent(0);
+        grid.setItemAlignmentOffset(0);
+    }
+
+    /** Collapsed: icon column only. Expanded: names and the Search pill appear. */
+    private void applyRailIdentityState(boolean expanded) {
+        if (mRailAccount == null || !DDTubeFlags.RAIL_IDENTITY_ENABLED) {
+            return;
+        }
+
+        int labels = expanded ? View.VISIBLE : View.INVISIBLE;
+        if (mRailAccountName != null) {
+            mRailAccountName.setVisibility(labels);
+        }
+        if (mRailSearchLabel != null) {
+            mRailSearchLabel.setVisibility(labels);
+        }
+        // The pill would be clipped into a stub by the narrow panel; collapsed, Search
+        // is a plain icon in the column.
+        mRailSearch.setBackgroundResource(expanded ? R.drawable.ddtube_rail_search_bg : 0);
+    }
+
     private void applyNavRailState(boolean expanded, boolean animate) {
         if (mRowsContainer == null || mHeadersPanel == null) {
             return;
@@ -544,6 +671,7 @@ public class BrowseFragment extends DDTubeRailBrowseSupportFragment implements B
                 mTitleGroup.setTranslationX(toShift);
             }
             IconHeaderItemPresenter.refreshRail(getHeadersGrid());
+            applyRailIdentityState(expanded);
             return;
         }
 
@@ -566,6 +694,7 @@ public class BrowseFragment extends DDTubeRailBrowseSupportFragment implements B
         // Labels and the selected pill switch at the start of the transition, so the
         // pill never paints half-clipped across the narrow rail.
         IconHeaderItemPresenter.refreshRail(getHeadersGrid());
+        applyRailIdentityState(expanded);
     }
 
     /**
@@ -602,6 +731,20 @@ public class BrowseFragment extends DDTubeRailBrowseSupportFragment implements B
         // intercepted there - only when the card really is at position 0 of its row,
         // so a scrolled row still scrolls back instead of jumping to the rail.
         frame.setOnDispatchKeyListener((v, keyCode, event) -> {
+            // DDTube: UP from the first section leaves the list for the Search pill
+            // above it. Leanback's list keeps focus on its first entry otherwise
+            // (checked on the emulator: UP on Home did nothing).
+            if (keyCode == android.view.KeyEvent.KEYCODE_DPAD_UP
+                    && event.getAction() == android.view.KeyEvent.ACTION_DOWN
+                    && mRailSearch != null && mRailSearch.getVisibility() == View.VISIBLE) {
+                androidx.leanback.widget.VerticalGridView headers = getHeadersGrid();
+                View focusedNow = frame.findFocus();
+                if (headers != null && focusedNow != null && headers.hasFocus()
+                        && headers.getSelectedPosition() == 0) {
+                    return mRailSearch.requestFocus();
+                }
+            }
+
             if (keyCode != android.view.KeyEvent.KEYCODE_DPAD_LEFT
                     || event.getAction() != android.view.KeyEvent.ACTION_DOWN) {
                 return false;
@@ -622,6 +765,28 @@ public class BrowseFragment extends DDTubeRailBrowseSupportFragment implements B
             View title = getTitleView();
             boolean inTitle = title != null && title.hasFocus();
             boolean inHeaders = isInsideHeaders(focused);
+
+            // DDTube: the account row and Search pill sit above the section list.
+            // Leanback sends every UP to the top bar, which has nothing focusable now
+            // that these controls live in the rail, so route the rail itself.
+            if (mRailAccount != null && (focused == mRailAccount || focused == mRailSearch)) {
+                if (direction == View.FOCUS_UP) {
+                    return focused == mRailSearch ? mRailAccount : mRailAccount;
+                }
+                if (direction == View.FOCUS_DOWN) {
+                    if (focused == mRailAccount) {
+                        return mRailSearch;
+                    }
+                    androidx.leanback.widget.VerticalGridView grid = getHeadersGrid();
+                    return grid != null && grid.getChildCount() > 0 ? grid : focused;
+                }
+                if (direction == View.FOCUS_RIGHT && mRowsContainer != null) {
+                    return mRowsContainer;
+                }
+                if (direction == View.FOCUS_LEFT) {
+                    return focused;
+                }
+            }
 
             if (direction == View.FOCUS_LEFT && !inHeaders && !inTitle) {
                 androidx.leanback.widget.VerticalGridView grid = getHeadersGrid();
@@ -765,6 +930,7 @@ public class BrowseFragment extends DDTubeRailBrowseSupportFragment implements B
     @Override
     public void onDestroy() {
         super.onDestroy();
+        com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.instance().removeAccountListener(mRailAccountListener);
         mBrowsePresenter.onViewDestroyed();
     }
 

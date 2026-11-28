@@ -108,4 +108,17 @@ public final class DDTubeFlags {
     // extra backdrop image on every Short is not an obvious cause, but it is one of
     // three DDTube changes on the Shorts path and the only way to tell which of them
     // matters is to put Shorts back to upstream behaviour first.
+
+    /**
+     * DDTube: account identity and the Search pill live at the top of the navigation
+     * rail, so the top bar carries only the DDTube lockup. Off puts the mic, search
+     * field and account button back in the top bar.
+     */
+    public static final boolean RAIL_IDENTITY_ENABLED = true;
+
+    /**
+     * DDTube: section id of Library (History plus the account's playlist rows). Below
+     * SidebarService's reserved range and clear of every MediaGroup.TYPE_* value.
+     */
+    public static final int SECTION_LIBRARY = 90;
 }
