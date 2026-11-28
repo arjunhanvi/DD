@@ -18,6 +18,7 @@ import androidx.leanback.widget.ArrayObjectAdapter;
 import androidx.leanback.widget.HeaderItem;
 import androidx.leanback.widget.ListRowPresenter;
 import androidx.leanback.widget.PageRow;
+import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import androidx.leanback.widget.Presenter;
 import androidx.leanback.widget.PresenterSelector;
 import androidx.leanback.widget.TitleHelper;
@@ -297,6 +298,7 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
 
         mSections.put(section.getId(), section);
         createHeader(index, section);
+        updateNavDivider();
     }
 
     @Override
@@ -307,6 +309,7 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
 
         mSections.remove(section.getId());
         removeHeader(section);
+        updateNavDivider();
     }
 
     @Override
@@ -534,6 +537,49 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         if (currentFragment != null) {
             replaceMainFragment(currentFragment);
         }
+    }
+
+    /**
+     * DDTube: sections that belong to the sidebar's lower, topic block.
+     *
+     * <p>The reference draws one hairline between the navigation block and these.
+     * Keyed on section id rather than position because the sidebar order is the
+     * user's to rearrange, and a fixed index would put the line in the wrong place
+     * for anyone who has rearranged it.
+     */
+    private static final int[] TOPIC_SECTION_IDS = {
+            MediaGroup.TYPE_MUSIC,
+            MediaGroup.TYPE_NEWS,
+            MediaGroup.TYPE_GAMING,
+            MediaGroup.TYPE_SPORTS,
+            MediaGroup.TYPE_LIVE,
+            MediaGroup.TYPE_TRENDING,
+            MediaGroup.TYPE_KIDS_HOME
+    };
+
+    /**
+     * Finds the first topic section in the order the sidebar is actually showing and
+     * gives the divider to it. No topic section visible means no divider at all.
+     */
+    private void updateNavDivider() {
+        long dividerId = -1;
+
+        for (Object item : mSectionRowAdapter.unmodifiableList()) {
+            long id = ((PageRow) item).getHeaderItem().getId();
+
+            for (int topicId : TOPIC_SECTION_IDS) {
+                if (id == topicId) {
+                    dividerId = id;
+                    break;
+                }
+            }
+
+            if (dividerId != -1) {
+                break;
+            }
+        }
+
+        IconHeaderItemPresenter.setDividerSectionId(dividerId);
     }
 
     private void createHeader(int index, BrowseSection header) {

@@ -59,4 +59,35 @@ public final class DDTubeFlags {
      * rebuild to try it on hardware.
      */
     public static final boolean INPUT_STATE_MACHINE_ENABLED = false;
+
+    /**
+     * Left-hand control group on the player: channel avatar, Description, Subscribe.
+     *
+     * <p>Leanback's transport row carries two action groups and draws them centre and
+     * right. YouTube TV has a third at the left end, so the row presenter grows a
+     * third dock bound from an adapter it is handed directly -- {@code
+     * PlaybackControlsRow} has no third adapter to offer. The Subscribe and
+     * Description actions move out of the right-hand group into it, so no action is
+     * duplicated and none is lost.
+     *
+     * <p>Status: compiled; <b>unverified on device</b>. This is the change most
+     * likely to disturb D-pad traversal, because focus now has to move between three
+     * sibling docks instead of two. Set to {@code false} and rebuild to drop straight
+     * back to the two-group row with Subscribe and Description back on the right.
+     */
+    public static final boolean PLAYER_LEFT_CONTROLS_ENABLED = true;
+
+    /**
+     * Shorts get their own backdrop instead of the flat player background.
+     *
+     * <p>A vertical video letterboxed on a black screen is the clearest visual tell
+     * that this is not the YouTube Shorts player. YouTube fills the surround with a
+     * colour drawn from the video itself; DDTube uses the video's own backdrop image,
+     * which the engine already supplies and which needs no palette extraction pass on
+     * the playback path.
+     *
+     * <p>Status: compiled; <b>unverified on device</b>. This is a backdrop change
+     * only -- it is not the dedicated Shorts viewer with the right-hand chip rail.
+     */
+    public static final boolean SHORTS_BACKDROP_ENABLED = true;
 }

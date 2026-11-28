@@ -199,4 +199,10 @@
     <dimen name="ddtube_control_label_gap">6dp</dimen>
     <dimen name="ddtube_control_label_max_width">120dp</dimen>
     <dimen name="ddtube_text_control_label">14sp</dimen>
+    <!-- DDTube: microphone button, chapter title and the sidebar divider. -->
+    <dimen name="ddtube_mic_gap">12dp</dimen>
+    <dimen name="ddtube_chapter_title_gap">10dp</dimen>
+    <dimen name="ddtube_chapter_title_max_width">360dp</dimen>
+    <dimen name="ddtube_nav_divider_height">1dp</dimen>
+    <dimen name="ddtube_nav_divider_margin_v">10dp</dimen>
 </resources>

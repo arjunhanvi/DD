@@ -153,6 +153,28 @@
                 android:layout_centerVertical="true"
                 style="?attr/playbackControlsTimeStyle" />
 
+            <!-- DDTube: chapter name, right of the elapsed time.
+
+                 The reference reads "0:04 . Doctor marriage jokes" at the left end
+                 of the timeline. Upstream had the chapter title only inside the
+                 seek-preview strip, visible while scrubbing. Fed from the same
+                 SuggestionsController signal, so it is the same chapter the seek
+                 preview and the chapter list already agree on. -->
+            <TextView
+                android:id="@+id/ddtube_chapter_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_toEndOf="@+id/current_time"
+                android:layout_toRightOf="@+id/current_time"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="@dimen/ddtube_chapter_title_gap"
+                android:layout_marginLeft="@dimen/ddtube_chapter_title_gap"
+                android:maxWidth="@dimen/ddtube_chapter_title_max_width"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:visibility="gone"
+                style="@style/TextAppearance.DDTube.ChapterTitle" />
+
             <TextView
                 android:id="@+id/total_time"
                 android:layout_width="wrap_content"
@@ -165,7 +187,7 @@
                 android:id="@+id/playback_progress"
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/lb_playback_transport_progressbar_height"
-                android:layout_toEndOf="@+id/current_time"
+                android:layout_toEndOf="@+id/ddtube_chapter_title"
                 android:layout_toStartOf="@+id/total_time"
                 android:layout_centerVertical="true"
                 android:layout_marginStart="@dimen/ddtube_timeline_label_gap"
@@ -185,6 +207,21 @@
             android:layout_marginTop="@dimen/ddtube_control_row_margin_top"
             tools:ignore="RtlHardcoded" >
 
+            <!-- DDTube: left control group - channel avatar, Description, Subscribe.
+
+                 Leanback's transport row carries two action groups, primary and
+                 secondary, and draws them centre and right. The reference has a
+                 third group at the left end, so this dock is bound from an adapter
+                 the presenter is given directly rather than from PlaybackControlsRow,
+                 which has no third adapter to offer. -->
+            <FrameLayout
+                android:id="@+id/ddtube_left_controls_dock"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentStart="true"
+                android:layout_alignParentLeft="true"
+                android:layout_centerVertical="true" />
+
             <FrameLayout
                 android:id="@+id/controls_dock"
                 android:layout_width="wrap_content"
@@ -203,7 +240,10 @@
             <RelativeLayout android:id="@+id/time_info"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_alignParentStart="true"
+                            android:layout_toEndOf="@+id/ddtube_left_controls_dock"
+                            android:layout_toRightOf="@+id/ddtube_left_controls_dock"
+                            android:layout_marginStart="@dimen/ddtube_chapter_title_gap"
+                            android:layout_marginLeft="@dimen/ddtube_chapter_title_gap"
                             android:layout_centerVertical="true"
                             android:layoutDirection="ltr"
                             android:focusable="false" >

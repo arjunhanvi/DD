@@ -49,6 +49,7 @@ import com.google.android.exoplayer2.util.Util;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
+import com.liskovsoft.smartyoutubetv2.common.misc.DDTubeFlags;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerUI;
@@ -111,6 +112,8 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     private View mTitleGroup;
     private TextView mTitleView;
     private TextView mSubtitleView;
+    /** DDTube: chapter name shown beside the elapsed time on the timeline. */
+    private TextView mChapterTitleView;
 
     private static final String TAG = PlaybackFragment.class.getSimpleName();
     private static final String SELECTED_VIDEO_ID = "SelectedVideoId";
@@ -190,6 +193,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             mTitleGroup = root.findViewById(R.id.ddtube_player_title_group);
             mTitleView = root.findViewById(R.id.ddtube_player_title);
             mSubtitleView = root.findViewById(R.id.ddtube_player_subtitle);
+            mChapterTitleView = root.findViewById(R.id.ddtube_chapter_title);
         }
 
         return root;
@@ -868,12 +872,33 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             mPlayerGlue.setVideo(video);
 
             updateTitleOverlay(title, subtitle);
+            applyShortsBackdrop(video);
         }
     }
 
     @Override
     public void showBackground(String url) {
         mBackgroundManager.showBackground(url);
+    }
+
+    /**
+     * DDTube: gives Shorts a backdrop instead of black bars.
+     *
+     * <p>A 9:16 video letterboxed on a flat black screen is the clearest visual tell
+     * that this is not YouTube's Shorts player; YouTube fills the surround with a
+     * colour taken from the video. The engine already carries a backdrop image per
+     * video, so this uses that rather than running a palette extraction on the
+     * playback path. Falls through to the normal player background for anything that
+     * is not a Short, and for a Short with no backdrop image.
+     */
+    private void applyShortsBackdrop(Video video) {
+        if (!DDTubeFlags.SHORTS_BACKDROP_ENABLED) {
+            return;
+        }
+
+        if (video != null && video.isShorts && video.bgImageUrl != null) {
+            showBackground(video.bgImageUrl);
+        }
     }
 
     @Override
@@ -1369,6 +1394,14 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
     @Override
     public void setSeekPreviewTitle(String title) {
+        // DDTube: the same chapter name also sits beside the elapsed time, which is
+        // where the reference shows it. SuggestionsController pushes it here on every
+        // chapter boundary and while scrubbing, so the two readouts cannot disagree.
+        if (mChapterTitleView != null) {
+            mChapterTitleView.setText(title);
+            mChapterTitleView.setVisibility(TextUtils.isEmpty(title) ? View.GONE : View.VISIBLE);
+        }
+
         if (mPlayerGlue != null) {
             mPlayerGlue.setSeekPreviewTitle(title); // seeking ui
             // NOTE: setBody re-renders ui on change

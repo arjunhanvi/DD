@@ -88,6 +88,8 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         final ViewGroup mDescriptionDock;
         final ViewGroup mControlsDock;
         final ViewGroup mSecondaryControlsDock;
+        /** DDTube: third action group, drawn at the left end of the control row. */
+        final ViewGroup mLeftControlsDock;
         final TextView mTotalTime;
         final TextView mCurrentTime;
         final TextView mEndingTime;
@@ -109,8 +111,10 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         final StringBuilder mTempBuilder = new StringBuilder();
         ControlBarPresenter.ViewHolder mControlsVh;
         ControlBarPresenter.ViewHolder mSecondaryControlsVh;
+        ControlBarPresenter.ViewHolder mLeftControlsVh;
         BoundData mControlsBoundData = new BoundData();
         BoundData mSecondaryBoundData = new BoundData();
+        BoundData mLeftBoundData = new BoundData();
         Presenter.ViewHolder mSelectedViewHolder;
         Object mSelectedItem;
         PlaybackControlsRow.PlayPauseAction mPlayPauseAction;
@@ -554,6 +558,8 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
             mControlsDock = (ViewGroup) rootView.findViewById(R.id.controls_dock);
             mSecondaryControlsDock =
                     (ViewGroup) rootView.findViewById(R.id.secondary_controls_dock);
+            mLeftControlsDock = (ViewGroup) rootView.findViewById(
+                    com.liskovsoft.smartyoutubetv2.tv.R.id.ddtube_left_controls_dock);
             mDescriptionViewHolder = descriptionPresenter == null ? null :
                     descriptionPresenter.onCreateViewHolder(mDescriptionDock);
             if (mDescriptionViewHolder != null) {
@@ -914,6 +920,10 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         }
     };
 
+    /** DDTube: presenter and adapter for the left-hand action group. */
+    private ControlBarPresenter mLeftControlsPresenter;
+    private ObjectAdapter mLeftActionsAdapter;
+
     public PlaybackTransportRowPresenter() {
         setHeaderPresenter(null);
         setSelectEffectEnabled(false);
@@ -931,6 +941,43 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         mSecondaryControlsPresenter.setOnControlClickedListener(mOnControlClickedListener);
         mPlaybackControlsPresenter.setOnControlLongClickedListener(mOnControlLongClickedListener);
         mSecondaryControlsPresenter.setOnControlLongClickedListener(mOnControlLongClickedListener);
+
+        // DDTube: third group, same wiring as the other two so clicks, long clicks
+        // and selection events reach the glue by exactly the same path.
+        mLeftControlsPresenter = new ControlBarPresenter(com.liskovsoft.smartyoutubetv2.tv.R.layout.lb_control_bar);
+        mLeftControlsPresenter.setDefaultFocusToMiddle(false);
+        mLeftControlsPresenter.setFocusRecovery(true);
+        mLeftControlsPresenter.setOnControlSelectedListener(mOnControlSelectedListener);
+        mLeftControlsPresenter.setOnControlClickedListener(mOnControlClickedListener);
+        mLeftControlsPresenter.setOnControlLongClickedListener(mOnControlLongClickedListener);
+    }
+
+    /**
+     * DDTube: supplies the left-hand action group.
+     *
+     * <p>Must be called before the row view holder is created, which in practice means
+     * from the glue's {@code onCreateRowPresenter()}. Passing null leaves the row with
+     * leanback's original two groups.
+     */
+    public void setLeftActionsAdapter(ObjectAdapter adapter) {
+        mLeftActionsAdapter = adapter;
+    }
+
+    /**
+     * Resolves the presenter an adapter's items should be drawn with, the same way
+     * {@code ViewHolder.getPresenter} does for the primary and secondary groups.
+     */
+    private static Presenter getPresenterFor(ObjectAdapter adapter) {
+        if (adapter == null) {
+            return null;
+        }
+
+        if (adapter.getPresenterSelector() instanceof ControlButtonPresenterSelector) {
+            return ((ControlButtonPresenterSelector) adapter.getPresenterSelector())
+                    .getSecondaryPresenter();
+        }
+
+        return adapter.getPresenter(adapter.size() > 0 ? adapter.get(0) : null);
     }
 
     /**
@@ -1057,6 +1104,15 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         vh.mSecondaryControlsVh = (ControlBarPresenter.ViewHolder) mSecondaryControlsPresenter
                 .onCreateViewHolder(vh.mSecondaryControlsDock);
         vh.mSecondaryControlsDock.addView(vh.mSecondaryControlsVh.view);
+
+        // DDTube: the left group only exists when something was handed to it, so a
+        // build with the flag off, or a player state with no left actions, lays out
+        // exactly as it did before.
+        if (vh.mLeftControlsDock != null && mLeftActionsAdapter != null) {
+            vh.mLeftControlsVh = (ControlBarPresenter.ViewHolder) mLeftControlsPresenter
+                    .onCreateViewHolder(vh.mLeftControlsDock);
+            vh.mLeftControlsDock.addView(vh.mLeftControlsVh.view);
+        }
         ((PlaybackTransportRowView) vh.view.findViewById(R.id.transport_row))
                 .setOnUnhandledKeyListener(new PlaybackTransportRowView.OnUnhandledKeyListener() {
                 @Override
@@ -1105,6 +1161,13 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         mSecondaryControlsPresenter.onBindViewHolder(vh.mSecondaryControlsVh,
                 vh.mSecondaryBoundData);
 
+        if (vh.mLeftControlsVh != null && mLeftActionsAdapter != null) {
+            vh.mLeftBoundData.adapter = mLeftActionsAdapter;
+            vh.mLeftBoundData.presenter = getPresenterFor(mLeftActionsAdapter);
+            vh.mLeftBoundData.mRowViewHolder = vh;
+            mLeftControlsPresenter.onBindViewHolder(vh.mLeftControlsVh, vh.mLeftBoundData);
+        }
+
         vh.setTotalTime(row.getDuration());
         vh.setCurrentPosition(row.getCurrentPosition());
         vh.setBufferedPosition(row.getBufferedPosition());
@@ -1121,6 +1184,9 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         }
         mPlaybackControlsPresenter.onUnbindViewHolder(vh.mControlsVh);
         mSecondaryControlsPresenter.onUnbindViewHolder(vh.mSecondaryControlsVh);
+        if (vh.mLeftControlsVh != null) {
+            mLeftControlsPresenter.onUnbindViewHolder(vh.mLeftControlsVh);
+        }
         if (row != null) {
             row.setOnPlaybackProgressChangedListener(null);
         }

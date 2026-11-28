@@ -22,10 +22,13 @@ import com.bumptech.glide.request.target.SimpleTarget;
 import com.bumptech.glide.request.transition.Transition;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
+import com.liskovsoft.smartyoutubetv2.common.misc.DDTubeFlags;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.MaxControlsVideoPlayerGlue;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowPresenter;
+import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tooltips.ControlButtonPresenterSelector;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.widget.OnActionLongClickedListener;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.AFRAction;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.ActionHelpers;
@@ -222,11 +225,16 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
         if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_ADD_TO_PLAYLIST)) {
             adapter.add(mActions.get(R.id.action_playlist_add));
         }
-        if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_SUBSCRIBE)) {
-            adapter.add(mActions.get(R.id.action_subscribe));
-        }
-        if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_VIDEO_INFO)) {
-            adapter.add(mActions.get(R.id.action_info));
+        // DDTube: Subscribe and Description move to the left-hand group, where the
+        // reference puts them. Skipped here so they are not drawn twice; with the
+        // flag off they stay in this group exactly as upstream had them.
+        if (!DDTubeFlags.PLAYER_LEFT_CONTROLS_ENABLED) {
+            if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_SUBSCRIBE)) {
+                adapter.add(mActions.get(R.id.action_subscribe));
+            }
+            if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_VIDEO_INFO)) {
+                adapter.add(mActions.get(R.id.action_info));
+            }
         }
         if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_PLAYBACK_QUEUE)) {
             adapter.add(mActions.get(R.id.action_playback_queue));
@@ -245,7 +253,39 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
 
         ((PlaybackTransportRowPresenter) rowPresenter).setOnActionLongClickedListener(this);
 
+        // DDTube: hand the row its left-hand action group. Has to happen here,
+        // before any row view holder is created, because the dock's child view is
+        // built once in initRow().
+        if (DDTubeFlags.PLAYER_LEFT_CONTROLS_ENABLED) {
+            ((PlaybackTransportRowPresenter) rowPresenter)
+                    .setLeftActionsAdapter(createLeftActionsAdapter());
+        }
+
         return rowPresenter;
+    }
+
+    /**
+     * DDTube: the left-hand group from the reference - Subscribe, then Description.
+     *
+     * <p>These are the same Action instances the right-hand group used to hold, taken
+     * from the same {@code mActions} map, so their click handling, long-press
+     * handling, toggle state and icons are untouched; only where they are drawn
+     * changes. Returns null when the user has switched both buttons off, which leaves
+     * the dock empty and the row laid out as before.
+     */
+    private ArrayObjectAdapter createLeftActionsAdapter() {
+        ArrayObjectAdapter adapter = new ArrayObjectAdapter(
+                new ControlButtonPresenterSelector(PlayerData.instance(getContext()).isTooltipsEnabled()));
+
+        if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_SUBSCRIBE)) {
+            adapter.add(mActions.get(R.id.action_subscribe));
+        }
+
+        if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_VIDEO_INFO)) {
+            adapter.add(mActions.get(R.id.action_info));
+        }
+
+        return adapter.size() > 0 ? adapter : null;
     }
 
     @Override

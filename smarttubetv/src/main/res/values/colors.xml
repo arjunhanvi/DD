@@ -91,4 +91,7 @@
          the video; focused inverts to near-white with a dark glyph. -->
     <color name="ddtube_control_idle">#33FFFFFF</color>
     <color name="ddtube_control_focused">#F1F1F1</color>
+    <!-- DDTube: hairline between the navigation block and the topic block in the
+         expanded sidebar, as in the reference. -->
+    <color name="ddtube_divider">#303030</color>
 </resources>

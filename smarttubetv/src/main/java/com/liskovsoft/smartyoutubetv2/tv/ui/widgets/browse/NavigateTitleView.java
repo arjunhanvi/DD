@@ -23,6 +23,7 @@ import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.sharedutils.locale.LocaleUtility;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.SearchPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AccountSelectionPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.AccountSettingsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.LanguageSettingsPresenter;
@@ -62,6 +63,7 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
     private DateTimeView mGlobalClock;
     private DateTimeView mGlobalDate;
     private DDTubeSearchFieldView mSearchFieldView;
+    private SearchOrbView mMicView;
     private boolean mInitDone;
     private int mFlags = FULL_VIEW_VISIBLE;
     private int mIconWidth;
@@ -152,6 +154,7 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         // sidebar" preference. YouTube TV shows both -- a Search row in the rail and
         // a field in the top bar -- and the field is the affordance people reach for.
         mSearchFieldView.setVisibility(mSearchVisibility);
+        mMicView.setVisibility(mSearchVisibility);
 
         if (mIsAccountViewEnabled) {
             mAccountView.setVisibility(mSearchVisibility);
@@ -195,6 +198,14 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
 
         mSearchFieldView = findViewById(R.id.title_orb);
 
+        // DDTube: the mic goes straight into voice search. SearchPresenter.startVoice()
+        // is the same entry point the search screen's own mic uses, so speech
+        // recognition, permissions and the "instant voice search" preference all
+        // behave exactly as they already did.
+        mMicView = findViewById(R.id.ddtube_mic_orb);
+        mMicView.setOnOrbClickedListener(v -> SearchPresenter.instance(getContext()).startVoice());
+        TooltipCompatHandler.setTooltipText(mMicView, getContext().getString(R.string.title_search));
+
         mAccountView = findViewById(R.id.account_orb);
         mAccountView.setOnOrbClickedListener(v -> AccountSelectionPresenter.instance(getContext()).nextAccountOrDialog());
         mAccountView.setOnOrbLongClickedListener(v -> {
@@ -232,6 +243,7 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         mIsGlobalClockEnabled = GeneralData.instance(getContext()).isGlobalClockEnabled();
 
         mSearchFieldView.setVisibility(View.VISIBLE);
+        mMicView.setVisibility(View.VISIBLE);
         mAccountView.setVisibility(mIsAccountViewEnabled ? View.VISIBLE : View.GONE);
         mLanguageView.setVisibility(mIsLanguageViewEnabled ? View.VISIBLE : View.GONE);
         mGlobalClock.setVisibility(mIsGlobalClockEnabled ? View.VISIBLE : View.GONE);
