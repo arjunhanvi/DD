@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    DDTube: the YouTube-TV-style search field.
+
+    Inflated by DDTubeSearchFieldView in place of leanback's lb_search_orb, which is
+    a red circle. The two ids below are leanback's contract, not ours: SearchOrbView
+    looks up @id/search_orb (the view whose background it tints) and @id/icon (the
+    glyph it tints and swaps). They are referenced with @id, not @+id, so they bind
+    to the ids leanback already declares rather than minting new ones.
+-->
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <View
+        android:id="@id/search_orb"
+        android:layout_width="@dimen/ddtube_search_field_width"
+        android:layout_height="@dimen/ddtube_search_field_height"
+        android:background="@drawable/ddtube_search_field_bg" />
+
+    <LinearLayout
+        android:layout_width="@dimen/ddtube_search_field_width"
+        android:layout_height="@dimen/ddtube_search_field_height"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:duplicateParentState="true"
+        android:paddingStart="@dimen/ddtube_search_field_padding_h"
+        android:paddingLeft="@dimen/ddtube_search_field_padding_h"
+        android:paddingEnd="@dimen/ddtube_search_field_padding_h"
+        android:paddingRight="@dimen/ddtube_search_field_padding_h">
+
+        <ImageView
+            android:id="@id/icon"
+            android:layout_width="@dimen/ddtube_search_field_icon"
+            android:layout_height="@dimen/ddtube_search_field_icon"
+            android:scaleType="fitCenter"
+            android:src="@drawable/lb_ic_in_app_search"
+            android:contentDescription="@string/title_search" />
+
+        <TextView
+            android:id="@+id/ddtube_search_hint"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="@dimen/ddtube_search_field_gap"
+            android:layout_marginLeft="@dimen/ddtube_search_field_gap"
+            android:singleLine="true"
+            android:ellipsize="end"
+            android:fontFamily="@font/manrope"
+            android:textSize="@dimen/ddtube_text_button"
+            android:textColor="@color/ddtube_text_secondary"
+            android:text="@string/title_search" />
+
+    </LinearLayout>
+
+</merge>

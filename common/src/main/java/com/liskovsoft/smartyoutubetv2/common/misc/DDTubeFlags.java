@@ -50,7 +50,13 @@ public final class DDTubeFlags {
      * tweaks and user shortcuts therefore keep priority and cannot be overridden, which
      * is what makes enabling this safe without device testing.
      *
-     * <p>Status: logic verified by JVM unit tests; <b>unverified on device</b>.
+     * <p>Status: logic verified by 24 JVM unit tests; <b>never run on a device</b>.
+     * Shipped OFF. The brief for this release is explicit that an experimental input
+     * coordinator must not be enabled until it has passed integration testing, and
+     * unit tests over a pure state machine are not that: they prove the table of
+     * state x key -> action is what was intended, not that the states it is handed
+     * at runtime match what the player is really doing. Set to {@code true} and
+     * rebuild to try it on hardware.
      */
-    public static final boolean INPUT_STATE_MACHINE_ENABLED = true;
+    public static final boolean INPUT_STATE_MACHINE_ENABLED = false;
 }

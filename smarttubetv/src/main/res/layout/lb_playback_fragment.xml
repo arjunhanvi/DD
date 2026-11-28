@@ -113,6 +113,48 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"/>
 
+    <!-- DDTube: video title and metadata at the TOP of the screen.
+
+         YouTube TV puts them there; leanback's transport row puts them just above
+         the timeline, overlaying the picture low down. This block sits above the
+         player's dimming background but below the controls dock, so the controls
+         keep their own stacking, and PlaybackFragment shows and hides it with the
+         rest of the overlay. The transport row's own controls_card is hidden so the
+         title is not drawn twice. -->
+    <LinearLayout
+        android:id="@+id/ddtube_player_title_group"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:orientation="vertical"
+        android:background="@drawable/ddtube_player_top_scrim"
+        android:paddingStart="?attr/browsePaddingStart"
+        android:paddingLeft="?attr/browsePaddingStart"
+        android:paddingEnd="?attr/browsePaddingEnd"
+        android:paddingRight="?attr/browsePaddingEnd"
+        android:paddingTop="@dimen/ddtube_player_title_padding_top"
+        android:paddingBottom="@dimen/ddtube_player_title_padding_bottom"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/ddtube_player_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:maxLines="2"
+            android:ellipsize="end"
+            style="@style/TextAppearance.DDTube.PlayerTitle" />
+
+        <TextView
+            android:id="@+id/ddtube_player_subtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ddtube_player_title_gap"
+            android:maxLines="1"
+            android:ellipsize="end"
+            style="@style/TextAppearance.DDTube.PlayerMeta" />
+
+    </LinearLayout>
+
     <androidx.leanback.widget.NonOverlappingFrameLayout
             android:id="@+id/playback_controls_dock"
             android:transitionGroup="true"

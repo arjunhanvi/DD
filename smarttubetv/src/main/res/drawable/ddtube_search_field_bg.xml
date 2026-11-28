@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    DDTube: the search field background.
+
+    A stadium-shaped pill, tinted at runtime by SearchOrbView's colour machinery:
+    DDTubeSearchFieldView hands it the dim colour when unfocused and the bright
+    colour when focused, which is why the solid colour here is plain white. Do not
+    give it a colour of its own; the tint multiplies.
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+       android:shape="rectangle">
+    <solid android:color="#FFFFFFFF" />
+    <corners android:radius="@dimen/ddtube_search_field_radius" />
+</shape>

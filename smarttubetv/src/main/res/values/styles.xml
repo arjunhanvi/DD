@@ -285,16 +285,47 @@
         <item name="android:colorAccent" tools:targetApi="21">@color/ddtube_accent</item>
     </style>
 
+    <!-- Settings and every dialog built on the preference fragments. Without the
+         window and text colours below these screens fall back to leanback's own
+         palette, which is a lighter grey than the rest of DDTube and is the single
+         most obvious place the interface stops looking like one product. -->
     <style name="App.Theme.DDTube.Preferences" parent="App.Theme.Leanback.Preferences">
         <item name="android:fontFamily">@font/manrope</item>
+        <item name="android:windowBackground">@color/ddtube_surface</item>
+        <item name="android:textColorPrimary">@color/ddtube_text_primary</item>
+        <item name="android:textColorSecondary">@color/ddtube_text_secondary</item>
         <item name="android:colorPrimary" tools:targetApi="21">@color/ddtube_surface</item>
         <item name="android:colorAccent" tools:targetApi="21">@color/ddtube_accent</item>
+        <item name="preferenceTheme">@style/PreferenceTheme.DDTube</item>
     </style>
 
+    <style name="PreferenceTheme.DDTube" parent="@style/PreferenceThemeOverlay.v14.Leanback">
+        <item name="android:textColorPrimary">@color/ddtube_text_primary</item>
+        <item name="android:textColorSecondary">@color/ddtube_text_secondary</item>
+    </style>
+
+    <!-- Sign-in, account pickers and anything else on a GuidedStep screen. -->
     <style name="App.Theme.DDTube.GuidedStep" parent="App.Theme.Leanback.GuidedStep">
         <item name="android:fontFamily">@font/manrope</item>
         <item name="android:windowBackground">@color/ddtube_background</item>
         <item name="shelfBackground">@color/ddtube_background</item>
+        <item name="android:textColorPrimary">@color/ddtube_text_primary</item>
+        <item name="android:textColorSecondary">@color/ddtube_text_secondary</item>
+        <item name="guidanceTitleStyle">@style/Guidance.Title.DDTube</item>
+        <item name="guidanceDescriptionStyle">@style/Guidance.Description.DDTube</item>
+    </style>
+
+    <style name="Guidance.Title.DDTube" parent="Widget.Leanback.GuidanceTitleStyle">
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="android:textColor">@color/ddtube_text_primary</item>
+        <item name="android:textSize">@dimen/ddtube_text_title</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Guidance.Description.DDTube" parent="Widget.Leanback.GuidanceDescriptionStyle">
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="android:textColor">@color/ddtube_text_secondary</item>
+        <item name="android:textSize">@dimen/ddtube_text_meta</item>
     </style>
 
     <style name="ProgressBarHorizontal.DDTube" parent="@android:style/Widget.ProgressBar.Horizontal">
@@ -357,4 +388,31 @@
         <item name="android:textStyle">bold</item>
     </style>
     <!--  End Color scheme: DDTube  -->
+    <!-- Player title and metadata drawn over the video at the top of the screen.
+         Same sizes as the shelf styles; the shadow is what keeps them readable
+         against a bright frame when the scrim alone is not enough. -->
+    <style name="TextAppearance.DDTube.PlayerTitle" parent="TextAppearance.DDTube.Title">
+        <item name="android:shadowColor">#CC000000</item>
+        <item name="android:shadowDx">0</item>
+        <item name="android:shadowDy">2</item>
+        <item name="android:shadowRadius">6</item>
+    </style>
+
+    <style name="TextAppearance.DDTube.PlayerMeta" parent="TextAppearance.DDTube.Metadata">
+        <item name="android:shadowColor">#CC000000</item>
+        <item name="android:shadowDx">0</item>
+        <item name="android:shadowDy">2</item>
+        <item name="android:shadowRadius">6</item>
+    </style>
+    <!-- Label under a focused player control ("Save", "Subtitles"). Only the
+         focused control shows one, which is how YouTube TV names its actions
+         without cluttering the row. -->
+    <style name="TextAppearance.DDTube.ControlLabel" parent="TextAppearance.DDTube">
+        <item name="android:textSize">@dimen/ddtube_text_control_label</item>
+        <item name="android:textColor">@color/ddtube_text_primary</item>
+        <item name="android:shadowColor">#CC000000</item>
+        <item name="android:shadowDx">0</item>
+        <item name="android:shadowDy">1</item>
+        <item name="android:shadowRadius">4</item>
+    </style>
 </resources>

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    DDTube: overrides leanback's primary player control button.
+
+    Three things change from upstream:
+      - the circle is a real circle (square view) with an idle fill, drawn as the
+        button's BACKGROUND rather than its src, so it is never clipped by a view
+        that is wider than it is tall the way leanback's 90x64 ImageView was;
+      - the label sits BELOW the circle instead of on top of it, which is where
+        YouTube TV puts it;
+      - the label is always laid out, merely invisible when unfocused, so the
+        control row does not change height as focus moves along it.
+
+    The ids button, icon and label are leanback's contract: ActionViewHolder looks
+    all three up, and @id/button is the focusable view that receives clicks.
+-->
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:clipChildren="false"
+    android:clipToPadding="false">
+
+    <ImageView
+        android:id="@+id/button"
+        style="?attr/playbackControlsButtonStyle"
+        android:layout_width="@dimen/ddtube_control_button_size"
+        android:layout_height="@dimen/ddtube_control_button_size"
+        android:layout_centerHorizontal="true"
+        android:background="@drawable/ddtube_control_button_bg"
+        android:scaleType="center" />
+
+    <ImageView
+        android:id="@+id/icon"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignTop="@id/button"
+        android:layout_alignBottom="@id/button"
+        android:layout_alignStart="@id/button"
+        android:layout_alignLeft="@id/button"
+        android:layout_alignEnd="@id/button"
+        android:layout_alignRight="@id/button"
+        android:padding="@dimen/ddtube_control_icon_inset"
+        android:scaleType="fitCenter"
+        android:duplicateParentState="true" />
+
+    <TextView
+        android:id="@+id/label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/button"
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="@dimen/ddtube_control_label_gap"
+        android:maxWidth="@dimen/ddtube_control_label_max_width"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:visibility="invisible"
+        style="@style/TextAppearance.DDTube.ControlLabel" />
+
+</RelativeLayout>

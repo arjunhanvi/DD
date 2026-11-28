@@ -170,4 +170,33 @@
     <dimen name="ddtube_nav_pill_radius">28dp</dimen>
     <dimen name="ddtube_nav_row_padding_h">16dp</dimen>
     <dimen name="ddtube_nav_row_padding_v">10dp</dimen>
+    <!-- DDTube: YouTube-TV-style search field in the browse title bar.
+         Derived from the reference recording: the field measures ~316dp x ~28dp
+         on a 1920x1080 / 320dpi panel. The height is rounded up to 36dp so the
+         label keeps its ascender room at the Manrope sizes used here. -->
+    <dimen name="ddtube_search_field_width">320dp</dimen>
+    <dimen name="ddtube_search_field_height">36dp</dimen>
+    <dimen name="ddtube_search_field_radius">18dp</dimen>
+    <dimen name="ddtube_search_field_padding_h">18dp</dimen>
+    <dimen name="ddtube_search_field_icon">18dp</dimen>
+    <dimen name="ddtube_search_field_gap">12dp</dimen>
+    <!-- DDTube: player title block at the top of the screen. The bottom padding is
+         generous on purpose: it is what the top scrim fades out across, so the
+         gradient ends well clear of the text. -->
+    <dimen name="ddtube_player_title_padding_top">28dp</dimen>
+    <dimen name="ddtube_player_title_padding_bottom">52dp</dimen>
+    <dimen name="ddtube_player_title_gap">6dp</dimen>
+    <!-- DDTube: player transport controls, measured off the reference recording.
+         The centre transport group is the larger size; the right-hand action
+         group is the smaller one. The play control gets its own, bigger, size -
+         it is the only control YouTube TV singles out. -->
+    <dimen name="ddtube_control_button_size">56dp</dimen>
+    <dimen name="ddtube_control_button_size_play">72dp</dimen>
+    <dimen name="ddtube_control_button_size_small">44dp</dimen>
+    <dimen name="ddtube_control_icon_inset">15dp</dimen>
+    <dimen name="ddtube_control_icon_inset_play">20dp</dimen>
+    <dimen name="ddtube_control_icon_inset_small">12dp</dimen>
+    <dimen name="ddtube_control_label_gap">6dp</dimen>
+    <dimen name="ddtube_control_label_max_width">120dp</dimen>
+    <dimen name="ddtube_text_control_label">14sp</dimen>
 </resources>

@@ -33,9 +33,16 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" >
 
-        <!-- Title / channel / metadata, plus the channel avatar. -->
+        <!-- DDTube: kept in the tree, hidden on screen.
+
+             The title and metadata now render at the top of the screen, where
+             YouTube TV puts them (see ddtube_player_title_group in
+             lb_playback_fragment.xml). This card is not deleted because
+             PlaybackTransportRowPresenter binds the description presenter into
+             description_dock below and would lose its view. -->
         <LinearLayout
             android:id="@+id/controls_card"
+            android:visibility="gone"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="bottom"

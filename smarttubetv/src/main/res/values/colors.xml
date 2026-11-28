@@ -82,4 +82,13 @@
     <color name="ddtube_accent_dim">#CC0000</color>       <!-- pressed / secondary progress -->
     <color name="ddtube_progress_track">#5C5C5C</color>   <!-- unplayed timeline -->
     <color name="ddtube_focus_outline">#FFFFFF</color>
+    <!-- DDTube: search field. Unfocused is the dark pill YouTube TV draws in the
+         top bar; focused inverts to near-white with dark content, the same
+         inversion the navigation rail uses for its selected row. -->
+    <color name="ddtube_search_field">#272727</color>
+    <color name="ddtube_search_field_focused">#F1F1F1</color>
+    <!-- DDTube: player transport controls. Idle is a faint translucent disc over
+         the video; focused inverts to near-white with a dark glyph. -->
+    <color name="ddtube_control_idle">#33FFFFFF</color>
+    <color name="ddtube_control_focused">#F1F1F1</color>
 </resources>

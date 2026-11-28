@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    DDTube: overrides leanback's secondary player control button.
+
+    Same construction as lb_control_button_primary, one size down. These are the
+    actions in the right-hand group of the control row - like, dislike, save,
+    captions, settings - which YouTube TV draws smaller than the centre transport
+    controls.
+-->
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:clipChildren="false"
+    android:clipToPadding="false">
+
+    <ImageView
+        android:id="@+id/button"
+        style="?attr/playbackControlsButtonStyle"
+        android:layout_width="@dimen/ddtube_control_button_size_small"
+        android:layout_height="@dimen/ddtube_control_button_size_small"
+        android:layout_centerHorizontal="true"
+        android:background="@drawable/ddtube_control_button_bg"
+        android:scaleType="center" />
+
+    <ImageView
+        android:id="@+id/icon"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignTop="@id/button"
+        android:layout_alignBottom="@id/button"
+        android:layout_alignStart="@id/button"
+        android:layout_alignLeft="@id/button"
+        android:layout_alignEnd="@id/button"
+        android:layout_alignRight="@id/button"
+        android:padding="@dimen/ddtube_control_icon_inset_small"
+        android:scaleType="fitCenter"
+        android:duplicateParentState="true" />
+
+    <TextView
+        android:id="@+id/label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/button"
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="@dimen/ddtube_control_label_gap"
+        android:maxWidth="@dimen/ddtube_control_label_max_width"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:visibility="invisible"
+        style="@style/TextAppearance.DDTube.ControlLabel" />
+
+</RelativeLayout>

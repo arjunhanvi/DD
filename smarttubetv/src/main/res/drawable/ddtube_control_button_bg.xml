@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    DDTube: player transport button.
+
+    YouTube TV draws every player control as a circle: a faint translucent fill
+    when idle, inverting to near-white when focused, with the glyph flipping to
+    dark. Leanback's own drawable has no idle state at all - the circle only
+    appears as a focus ripple - so an unfocused control row reads as a line of
+    bare glyphs floating on the video.
+
+    The glyph inversion is applied in ControlButtonPresenterSelector, because the
+    icon is a separate ImageView that a background selector cannot reach.
+-->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item android:state_focused="true">
+        <shape android:shape="oval">
+            <solid android:color="@color/ddtube_control_focused" />
+        </shape>
+    </item>
+
+    <item android:state_pressed="true">
+        <shape android:shape="oval">
+            <solid android:color="@color/ddtube_control_focused" />
+        </shape>
+    </item>
+
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="@color/ddtube_control_idle" />
+        </shape>
+    </item>
+
+</selector>

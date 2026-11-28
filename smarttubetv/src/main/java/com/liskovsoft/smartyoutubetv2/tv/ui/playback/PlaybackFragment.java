@@ -11,6 +11,7 @@ import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
+import android.widget.TextView;
 import android.view.ViewGroup;
 import android.view.ViewStub;
 
@@ -98,6 +99,19 @@ import java.util.Map;
  * {@link VideoPlayerGlue}.
  */
 public class PlaybackFragment extends SeekModePlaybackFragment implements PlaybackView {
+    /**
+     * DDTube: the video title block at the top of the screen.
+     *
+     * <p>YouTube TV shows the title and its metadata at the very top, over the
+     * picture. Leanback's transport row shows them just above the timeline instead,
+     * low down and inside the control stack. These three views are the top block;
+     * the transport row's own controls_card is hidden in the layout so nothing is
+     * drawn twice. They follow the controls overlay in and out.
+     */
+    private View mTitleGroup;
+    private TextView mTitleView;
+    private TextView mSubtitleView;
+
     private static final String TAG = PlaybackFragment.class.getSimpleName();
     private static final String SELECTED_VIDEO_ID = "SelectedVideoId";
     private static final int UPDATE_DELAY_MS = 100;
@@ -171,6 +185,12 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         // We should use internal progress manager because it's used in many places like Exo engine etc.
         // ProgressBar.setRootView already called at this moment.
         ProgressBarManager.setup(getProgressBarManager(), (ViewGroup) root);
+
+        if (root != null) {
+            mTitleGroup = root.findViewById(R.id.ddtube_player_title_group);
+            mTitleView = root.findViewById(R.id.ddtube_player_title);
+            mSubtitleView = root.findViewById(R.id.ddtube_player_subtitle);
+        }
 
         return root;
     }
@@ -840,9 +860,14 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
         if (mPlayerGlue != null && video != null) {
             // Preserve player formatting
-            mPlayerGlue.setTitle(video.getTitleFull() != null ? video.getTitleFull() : "...");
-            mPlayerGlue.setSubtitle(video.getSecondTitleFull() != null ? createSubtitle(video) : "...");
+            CharSequence title = video.getTitleFull() != null ? video.getTitleFull() : "...";
+            CharSequence subtitle = video.getSecondTitleFull() != null ? createSubtitle(video) : "...";
+
+            mPlayerGlue.setTitle(title);
+            mPlayerGlue.setSubtitle(subtitle);
             mPlayerGlue.setVideo(video);
+
+            updateTitleOverlay(title, subtitle);
         }
     }
 
@@ -898,6 +923,10 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     @Override
     public void setTitle(String title) {
         mPlayerGlue.setTitle(title);
+
+        if (mTitleView != null) {
+            mTitleView.setText(title);
+        }
     }
 
     @Override
@@ -1226,6 +1255,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     public void showControlsOverlay(boolean runAnimation) {
         super.showControlsOverlay(mIsUIAnimationsEnabled);
 
+        // DDTube: the title block at the top of the screen sits outside leanback's
+        // controls dock, so it is toggled here -- before the throttle below, which
+        // returns early when the controls were already shown.
+        setTitleOverlayVisible(true);
+
         // Do throttle. Called so many times. Rely on boxing because initial state is unknown.
         if (mIsControlsShownPreviously != null && mIsControlsShownPreviously) {
             return;
@@ -1247,6 +1281,9 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     @Override
     public void hideControlsOverlay(boolean runAnimation) {
         super.hideControlsOverlay(mIsUIAnimationsEnabled);
+
+        // DDTube: hide the top title block with the rest of the overlay.
+        setTitleOverlayVisible(false);
 
         // Do throttle. Called so many times. Rely on boxing because initial state is unknown.
         if (mIsControlsShownPreviously != null && !mIsControlsShownPreviously) {
@@ -1651,5 +1688,29 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
     private PlayerTweaksData getPlayerTweaksData() {
         return PlayerTweaksData.instance(getContext());
+    }
+
+    private void setTitleOverlayVisible(boolean visible) {
+        if (mTitleGroup == null) {
+            return;
+        }
+
+        // Nothing worth showing before the first video is bound.
+        boolean hasTitle = mTitleView != null && !TextUtils.isEmpty(mTitleView.getText());
+
+        mTitleGroup.setVisibility(visible && hasTitle ? View.VISIBLE : View.GONE);
+    }
+
+    private void updateTitleOverlay(CharSequence title, CharSequence subtitle) {
+        if (mTitleView != null) {
+            mTitleView.setText(title);
+        }
+
+        if (mSubtitleView != null) {
+            mSubtitleView.setText(subtitle);
+            mSubtitleView.setVisibility(TextUtils.isEmpty(subtitle) ? View.GONE : View.VISIBLE);
+        }
+
+        setTitleOverlayVisible(isControlsOverlayVisible());
     }
 }

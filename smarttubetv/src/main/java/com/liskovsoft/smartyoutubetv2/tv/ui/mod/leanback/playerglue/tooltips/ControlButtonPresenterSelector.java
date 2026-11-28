@@ -13,13 +13,16 @@
  */
 package com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tooltips;
 
+import android.content.Context;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewGroup.LayoutParams;
 import android.view.accessibility.AccessibilityEvent;
 import android.widget.ImageView;
 import android.widget.TextView;
+import androidx.core.content.ContextCompat;
 import androidx.leanback.R;
 import androidx.leanback.widget.Action;
 import androidx.leanback.widget.PlaybackControlsRow;
@@ -34,9 +37,9 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.PaddingAction;
  */
 public class ControlButtonPresenterSelector extends PresenterSelector {
     private final ControlButtonPresenter mPrimaryPresenter =
-            new ControlButtonPresenter(R.layout.lb_control_button_primary);
+            new ControlButtonPresenter(R.layout.lb_control_button_primary, false);
     private final ControlButtonPresenter mSecondaryPresenter =
-            new ControlButtonPresenter(R.layout.lb_control_button_secondary);
+            new ControlButtonPresenter(R.layout.lb_control_button_secondary, true);
     private final Presenter[] mPresenters = new Presenter[]{mPrimaryPresenter};
 
     public ControlButtonPresenterSelector(boolean tooltipsEnabled) {
@@ -86,9 +89,12 @@ public class ControlButtonPresenterSelector extends PresenterSelector {
     public static class ControlButtonPresenter extends Presenter {
         private int mLayoutResourceId;
         private boolean tooltipsEnabled;
+        /** True for the smaller right-hand action group, false for the centre transport. */
+        private final boolean mIsSecondary;
 
-        ControlButtonPresenter(int layoutResourceId) {
+        ControlButtonPresenter(int layoutResourceId, boolean isSecondary) {
             mLayoutResourceId = layoutResourceId;
+            mIsSecondary = isSecondary;
         }
 
         @Override
@@ -119,6 +125,13 @@ public class ControlButtonPresenterSelector extends PresenterSelector {
                     vh.mLabel.setText(null);
                 }
             }
+            // DDTube: YouTube TV gives the play control its own, larger circle and
+            // names the focused control underneath it. The size is applied on every
+            // bind, not only for play/pause: ControlBarPresenter reuses view holders
+            // by position, so a recycled view would otherwise keep the wrong size.
+            applyControlSize(vh, action instanceof PlaybackControlsRow.PlayPauseAction);
+            applyFocusDecoration(vh, action);
+
             CharSequence contentDescription = TextUtils.isEmpty(action.getLabel2())
                     ? action.getLabel1() : action.getLabel2();
             if (!TextUtils.equals(vh.mFocusableView.getContentDescription(), contentDescription)) {
@@ -139,8 +152,103 @@ public class ControlButtonPresenterSelector extends PresenterSelector {
             vh.mIcon.setImageDrawable(null);
             if (vh.mLabel != null) {
                 vh.mLabel.setText(null);
+                vh.mLabel.setVisibility(View.INVISIBLE);
             }
             vh.mFocusableView.setContentDescription(null);
+            vh.mFocusableView.setOnFocusChangeListener(null);
+        }
+
+        /**
+         * DDTube: sizes the control's circle.
+         *
+         * <p>The play control is the one action YouTube TV singles out, so it gets a
+         * larger disc than its neighbours. Everything else gets its group's size: the
+         * centre transport group is larger than the right-hand action group.
+         */
+        private void applyControlSize(ActionViewHolder vh, boolean isPlayPause) {
+            Context context = vh.view.getContext();
+
+            int sizeRes;
+            int insetRes;
+
+            if (isPlayPause) {
+                sizeRes = com.liskovsoft.smartyoutubetv2.tv.R.dimen.ddtube_control_button_size_play;
+                insetRes = com.liskovsoft.smartyoutubetv2.tv.R.dimen.ddtube_control_icon_inset_play;
+            } else if (mIsSecondary) {
+                sizeRes = com.liskovsoft.smartyoutubetv2.tv.R.dimen.ddtube_control_button_size_small;
+                insetRes = com.liskovsoft.smartyoutubetv2.tv.R.dimen.ddtube_control_icon_inset_small;
+            } else {
+                sizeRes = com.liskovsoft.smartyoutubetv2.tv.R.dimen.ddtube_control_button_size;
+                insetRes = com.liskovsoft.smartyoutubetv2.tv.R.dimen.ddtube_control_icon_inset;
+            }
+
+            int size = context.getResources().getDimensionPixelSize(sizeRes);
+            int inset = context.getResources().getDimensionPixelSize(insetRes);
+
+            LayoutParams params = vh.mFocusableView.getLayoutParams();
+
+            if (params != null && (params.width != size || params.height != size)) {
+                params.width = size;
+                params.height = size;
+                vh.mFocusableView.setLayoutParams(params);
+            }
+
+            // A PaddingAction may have set a larger inset of its own just above; only
+            // widen the glyph's breathing room, never tighten what that action asked for.
+            if (vh.mIcon.getPaddingLeft() < inset) {
+                vh.mIcon.setPadding(inset, inset, inset, inset);
+            }
+        }
+
+        /**
+         * DDTube: inverts the glyph and reveals the label while the control holds focus.
+         *
+         * <p>The circle flips to near-white through a background selector, but a
+         * selector cannot reach the icon, which is a sibling ImageView, nor the label,
+         * which has to appear rather than change colour. Both are driven from this one
+         * focus callback so they can never disagree.
+         */
+        private void applyFocusDecoration(final ActionViewHolder vh, Action action) {
+            CharSequence label = TextUtils.isEmpty(action.getLabel1())
+                    ? action.getLabel2() : action.getLabel1();
+
+            if (vh.mLabel != null) {
+                // Set unconditionally. The label is laid out at all times and merely
+                // hidden, so the control row keeps a constant height as focus moves
+                // along it instead of nudging the timeline up and down.
+                vh.mLabel.setText(label);
+            }
+
+            applyFocusState(vh, vh.mFocusableView.hasFocus());
+
+            vh.mFocusableView.setOnFocusChangeListener(new View.OnFocusChangeListener() {
+                @Override
+                public void onFocusChange(View v, boolean hasFocus) {
+                    applyFocusState(vh, hasFocus);
+                }
+            });
+        }
+
+        private static void applyFocusState(ActionViewHolder vh, boolean hasFocus) {
+            Context context = vh.view.getContext();
+
+            // Tint only while focused, and clear it otherwise rather than forcing
+            // white. Toggle actions -- thumbs up, thumbs down, repeat, shuffle --
+            // carry their activated state as a colour baked into the drawable by
+            // PlaybackControlsRow.getIconHighlightColor(). Overwriting that with a
+            // flat white would make an active like indistinguishable from an
+            // inactive one.
+            if (hasFocus) {
+                vh.mIcon.setColorFilter(ContextCompat.getColor(
+                        context, com.liskovsoft.smartyoutubetv2.tv.R.color.ddtube_background));
+            } else {
+                vh.mIcon.clearColorFilter();
+            }
+
+            if (vh.mLabel != null) {
+                boolean show = hasFocus && !TextUtils.isEmpty(vh.mLabel.getText());
+                vh.mLabel.setVisibility(show ? View.VISIBLE : View.INVISIBLE);
+            }
         }
 
         @Override
