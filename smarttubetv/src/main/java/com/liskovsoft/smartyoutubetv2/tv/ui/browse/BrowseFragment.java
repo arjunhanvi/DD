@@ -601,6 +601,13 @@ public class BrowseFragment extends DDTubeRailBrowseSupportFragment implements B
         // focusable view.
         if (DDTubeFlags.NAV_RAIL_ENABLED) {
             mHandler.postDelayed(() -> {
+                if (mReturnToRailOnResume) {
+                    mReturnToRailOnResume = false;
+                    androidx.leanback.widget.VerticalGridView rail = getHeadersGrid();
+                    if (rail != null && rail.getChildCount() > 0 && rail.requestFocus()) {
+                        return;
+                    }
+                }
                 View root = getView();
                 View focused = root != null ? root.findFocus() : null;
                 View previous = mFocusBeforePause != null ? mFocusBeforePause.get() : null;
@@ -629,8 +636,13 @@ public class BrowseFragment extends DDTubeRailBrowseSupportFragment implements B
             return false;
         }
         mBrowsePresenter.onVideoItemClicked(first);
+        // BACK from this Short opens the sidebar on Shorts (then BACK again goes Home).
+        mReturnToRailOnResume = true;
         return true;
     }
+
+    /** DDTube: set when the sidebar's Shorts entry opened the player directly. */
+    private boolean mReturnToRailOnResume;
 
     // ------------------------------------------------------------------ BACK hierarchy
 

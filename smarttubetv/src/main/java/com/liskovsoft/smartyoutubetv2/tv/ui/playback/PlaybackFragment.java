@@ -1873,6 +1873,9 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
                 focused.clearFocus();
             }
         }
+        // Until OK engages the panel nothing in it can take focus, so no control shows
+        // a focus state (or reacts to OK) while the Short just plays.
+        setShortsPanelFocusable(mShortsPanel, false);
 
         mShortsTitle.setText(video.getTitle());
         mShortsChannel.setText(video.getAuthor());
@@ -1914,8 +1917,48 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         }
     }
 
+    private static void setShortsPanelFocusable(View view, boolean focusable) {
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                setShortsPanelFocusable(group.getChildAt(i), focusable);
+            }
+        } else if (view.isClickable()) {
+            view.setFocusable(focusable);
+        }
+    }
+
+    /**
+     * LEFT/RIGHT walk a fixed order - Subscribe, then the round actions left to right -
+     * skipping hidden ones. Android's focus search was diverted by the hidden leanback
+     * controls (RIGHT from Dislike never reached Comments on the emulator).
+     */
+    private void moveShortsFocus(View focused, int step) {
+        java.util.List<View> order = new java.util.ArrayList<>();
+        if (mShortsSubscribe != null && mShortsSubscribe.getVisibility() == View.VISIBLE) {
+            order.add(mShortsSubscribe);
+        }
+        ViewGroup actions = mShortsPanel.findViewById(R.id.ddtube_shorts_actions);
+        if (actions != null) {
+            for (int i = 0; i < actions.getChildCount(); i++) {
+                View child = actions.getChildAt(i);
+                if (child.getVisibility() == View.VISIBLE && child.isFocusable()) {
+                    order.add(child);
+                }
+            }
+        }
+        int index = order.indexOf(focused);
+        if (index < 0) {
+            focusShortsActions();
+            return;
+        }
+        int next = Math.max(0, Math.min(order.size() - 1, index + step));
+        order.get(next).requestFocus();
+    }
+
     private void focusShortsActions() {
         mShortsPanelEngaged = true;
+        setShortsPanelFocusable(mShortsPanel, true);
         if (mShortsLike != null) {
             mShortsLike.requestFocus();
         }
@@ -1953,14 +1996,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
                     if (!panelFocused) {
                         focusShortsActions();
                     } else {
-                        View focused = mShortsPanel.findFocus();
-                        View next = focused != null ? focused.focusSearch(
-                                key == KeyEvent.KEYCODE_DPAD_LEFT ? View.FOCUS_LEFT : View.FOCUS_RIGHT) : null;
-                        if (next != null && isInShortsPanel(next)) {
-                            next.requestFocus();
-                        } else if (focused == mShortsSubscribe || !isInShortsActions(focused)) {
-                            focusShortsActions();
-                        }
+                        moveShortsFocus(mShortsPanel.findFocus(), key == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 1);
                     }
                 }
                 return true;
@@ -1984,25 +2020,6 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     /** DDTube: entry point for PlaybackActivity.dispatchKeyEvent; see onDDTubeKey. */
     public boolean handleShortsKey(KeyEvent event) {
         return onDDTubeKey(event);
-    }
-
-    private boolean isInShortsPanel(View view) {
-        for (View v = view; v != null; v = v.getParent() instanceof View ? (View) v.getParent() : null) {
-            if (v == mShortsPanel) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private boolean isInShortsActions(View view) {
-        View actions = mShortsPanel.findViewById(R.id.ddtube_shorts_actions);
-        for (View v = view; v != null; v = v.getParent() instanceof View ? (View) v.getParent() : null) {
-            if (v == actions) {
-                return true;
-            }
-        }
-        return false;
     }
 
     private void updateTitleOverlay(CharSequence title, CharSequence subtitle) {
