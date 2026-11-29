@@ -46,8 +46,8 @@
 
         <ImageView
             android:id="@+id/header_icon"
-            android:layout_width="@dimen/ddtube_icon_m"
-            android:layout_height="@dimen/ddtube_icon_m"
+            android:layout_width="@dimen/ddtube_nav_icon"
+            android:layout_height="@dimen/ddtube_nav_icon"
             android:scaleType="fitCenter"
             android:contentDescription="@string/header_icon" />
 

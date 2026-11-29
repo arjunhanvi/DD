@@ -60,8 +60,13 @@ public class ErrorDialogFragment extends ErrorSupportFragment implements BrowseS
             return;
         }
 
-        if (mDialogData instanceof CategoryEmptyError || mDialogData instanceof SignInError) {
-            setImageDrawable(ContextCompat.getDrawable(getActivity(), R.drawable.lb_ic_sad_cloud));
+        // DDTube: a small white glyph instead of leanback's grey sad cloud.
+        if (mDialogData instanceof com.liskovsoft.smartyoutubetv2.common.app.models.errors.HomeEmptyError) {
+            setImageDrawable(ContextCompat.getDrawable(getActivity(), R.drawable.ddtube_nav_home));
+        } else if (mDialogData instanceof SignInError) {
+            setImageDrawable(ContextCompat.getDrawable(getActivity(), R.drawable.ddtube_nav_avatar));
+        } else if (mDialogData instanceof CategoryEmptyError) {
+            setImageDrawable(ContextCompat.getDrawable(getActivity(), R.drawable.ddtube_nav_library));
         }
 
         setMessage(mDialogData.getMessage());

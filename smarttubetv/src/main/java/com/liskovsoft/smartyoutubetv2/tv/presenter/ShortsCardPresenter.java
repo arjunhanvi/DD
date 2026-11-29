@@ -22,6 +22,26 @@ public class ShortsCardPresenter extends VideoCardPresenter {
     }
 
     @Override
+    public void onBindViewHolder(androidx.leanback.widget.Presenter.ViewHolder viewHolder, Object item) {
+        super.onBindViewHolder(viewHolder, item);
+
+        // DDTube: Shorts art is shown full-bleed, without the "SHORTS" text badge the
+        // upstream card painted over the corner of every image. The 9:16 shape already
+        // says what it is. Live and new-content badges are kept.
+        if (item instanceof com.liskovsoft.smartyoutubetv2.common.app.models.data.Video) {
+            com.liskovsoft.smartyoutubetv2.common.app.models.data.Video video =
+                    (com.liskovsoft.smartyoutubetv2.common.app.models.data.Video) item;
+            com.liskovsoft.smartyoutubetv2.tv.ui.widgets.complexcardview.ComplexImageCardView card =
+                    (com.liskovsoft.smartyoutubetv2.tv.ui.widgets.complexcardview.ComplexImageCardView) viewHolder.view;
+            if (video.isShorts && !video.isLive && !video.hasNewContent) {
+                card.setBadgeText(null);
+            }
+            // One line of metadata under a Short: the title carries it.
+            card.setContentLinesNum(1);
+        }
+    }
+
+    @Override
     public ShortsCardPresenter setShelfMode(boolean shelfMode) {
         super.setShelfMode(shelfMode);
         return this;

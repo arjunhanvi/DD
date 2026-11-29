@@ -29,9 +29,9 @@
     <dimen name="channel_card_height">30dp</dimen>
     <dimen name="channel_card_text_width">140dp</dimen>
 
-    <dimen name="settings_image_size">70dp</dimen>
+    <dimen name="settings_image_size">44dp</dimen>
     <!-- Old value: 15dp -->
-    <dimen name="settings_image_padding">25dp</dimen>
+    <dimen name="settings_image_padding">20dp</dimen>
     <!-- Old value: 100dp -->
     <dimen name="settings_card_width">128dp</dimen>
     <dimen name="settings_card_height">100dp</dimen>
@@ -74,15 +74,15 @@
     <dimen name="ddtube_nav_rail_collapsed_width">72dp</dimen>
     <!-- Expanded panel width. Reference: content starts ~8% collapsed and
          ~27% expanded; on a 960dp-wide TV that is ~77dp and ~259dp. -->
-    <dimen name="ddtube_nav_rail_expanded_width">260dp</dimen>
+    <dimen name="ddtube_nav_rail_expanded_width">240dp</dimen>
 
     <!-- DDTube type scale. Tuned for a 1080p TV panel at normal viewing distance,
          matching the hierarchy measured from the reference screenshots. -->
     <dimen name="ddtube_text_title">34sp</dimen>
-    <dimen name="ddtube_text_section">15sp</dimen>
-    <dimen name="ddtube_text_card_title">19sp</dimen>
-    <dimen name="ddtube_text_nav_label">18sp</dimen>
-    <dimen name="ddtube_text_meta">13sp</dimen>
+    <dimen name="ddtube_text_section">14sp</dimen>
+    <dimen name="ddtube_text_card_title">17sp</dimen>
+    <dimen name="ddtube_text_nav_label">16sp</dimen>
+    <dimen name="ddtube_text_meta">12sp</dimen>
     <dimen name="ddtube_text_button">16sp</dimen>
 
     <!-- Make search bar more compact so more buttons could be added after it. -->
@@ -198,11 +198,11 @@
          group is the smaller one. The play control gets its own, bigger, size -
          it is the only control YouTube TV singles out. -->
     <dimen name="ddtube_control_button_size">56dp</dimen>
-    <dimen name="ddtube_control_button_size_play">72dp</dimen>
-    <dimen name="ddtube_control_button_size_small">40dp</dimen>
+    <dimen name="ddtube_control_button_size_play">60dp</dimen>
+    <dimen name="ddtube_control_button_size_small">36dp</dimen>
     <dimen name="ddtube_control_icon_inset">15dp</dimen>
-    <dimen name="ddtube_control_icon_inset_play">20dp</dimen>
-    <dimen name="ddtube_control_icon_inset_small">10dp</dimen>
+    <dimen name="ddtube_control_icon_inset_play">16dp</dimen>
+    <dimen name="ddtube_control_icon_inset_small">9dp</dimen>
     <dimen name="ddtube_control_label_gap">@dimen/ddtube_space_xxs</dimen>
     <dimen name="ddtube_control_label_max_width">120dp</dimen>
     <dimen name="ddtube_text_control_label">14sp</dimen>
@@ -222,7 +222,7 @@
            rail 72 + row inset 14                             = 86dp = 172 px (content, collapsed)
            rail 260 + row inset 14                            = 274dp = 548 px (content, expanded) -->
     <dimen name="ddtube_nav_rail_grid_inset">16dp</dimen>
-    <dimen name="ddtube_nav_row_spacing">6dp</dimen>
+    <dimen name="ddtube_nav_row_spacing">4dp</dimen>
     <dimen name="ddtube_content_inset">14dp</dimen>
     <dimen name="ddtube_content_start">86dp</dimen>
 
@@ -265,19 +265,30 @@
     <!-- DDTube rail column (lb_headers_fragment.xml, icon_header_item.xml). All icons
          are centred 44dp from the screen edge. Height budget at 540dp: top 20 +
          account 48 + search 44 + seven entries of 40 + 6 + separator 17 + gap 24. -->
-    <dimen name="ddtube_rail_top_padding">20dp</dimen>
-    <dimen name="ddtube_rail_account_height">48dp</dimen>
-    <dimen name="ddtube_rail_avatar">32dp</dimen>
-    <dimen name="ddtube_rail_avatar_inset">12dp</dimen>
-    <dimen name="ddtube_rail_search_height">44dp</dimen>
-    <dimen name="ddtube_nav_row_height">40dp</dimen>
-    <dimen name="ddtube_nav_label_gap">16dp</dimen>
+    <dimen name="ddtube_rail_top_padding">18dp</dimen>
+    <dimen name="ddtube_rail_account_height">44dp</dimen>
+    <dimen name="ddtube_rail_avatar">28dp</dimen>
+    <dimen name="ddtube_rail_avatar_inset">14dp</dimen>
+    <dimen name="ddtube_rail_search_height">40dp</dimen>
+    <dimen name="ddtube_nav_row_height">36dp</dimen>
+    <dimen name="ddtube_nav_label_gap">14dp</dimen>
     <dimen name="ddtube_nav_divider_margin">8dp</dimen>
-    <dimen name="ddtube_nav_settings_gap">24dp</dimen>
+    <dimen name="ddtube_nav_settings_gap">20dp</dimen>
 
     <!-- DDTube card geometry at 1920 px (content from 172 px, 1748 px of width, 20dp
          gap between cards in every shelf): video cards 330dp (660 px) 16:9 = 2.5 in
          view, the third half visible; Shorts cards 139dp (278 px) 9:16 = 5.5 in view. -->
     <dimen name="ddtube_shorts_shelf_card_width">139dp</dimen>
     <dimen name="ddtube_shorts_shelf_card_height">247dp</dimen>
+
+    <!-- DDTube scale pass (checked on the 1920x1080 emulator): rail icons 22dp with
+         16sp labels, compact rows; player title 22sp medium instead of 34sp bold. -->
+    <dimen name="ddtube_nav_icon">22dp</dimen>
+    <dimen name="ddtube_text_player_title">22sp</dimen>
+
+    <!-- DDTube empty / error state (lb_error_fragment.xml). -->
+    <dimen name="ddtube_empty_icon">48dp</dimen>
+    <dimen name="ddtube_empty_message_width">520dp</dimen>
+    <dimen name="ddtube_text_empty">17sp</dimen>
+    <dimen name="ddtube_empty_button_height">40dp</dimen>
 </resources>

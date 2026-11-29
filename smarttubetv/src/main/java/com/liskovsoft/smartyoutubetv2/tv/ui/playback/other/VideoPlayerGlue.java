@@ -410,6 +410,76 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
         return mLeftActionsAdapter;
     }
 
+    // ------------------------------------------------------------------ Shorts mode
+
+    private boolean mShortsMode;
+
+    /**
+     * DDTube: a Short gets a reduced control set instead of the long-form row. UP and
+     * DOWN already move between Shorts, so previous/next go; Description, Save and
+     * Captions go too. What stays: avatar and Subscribe, play/pause, like, dislike,
+     * comments and Settings (whose menu still reaches every other action). The same
+     * Action objects are removed and re-added, so nothing loses its state, and a
+     * long-form video gets the full row back.
+     */
+    @Override
+    public void setVideo(com.liskovsoft.smartyoutubetv2.common.app.models.data.Video video) {
+        super.setVideo(video);
+        if (DDTubeFlags.PLAYER_LEFT_CONTROLS_ENABLED) {
+            applyShortsMode(video != null && (video.isShorts || video.belongsToShortsGroup()));
+        }
+    }
+
+    private void applyShortsMode(boolean shorts) {
+        if (shorts == mShortsMode || getControlsRow() == null) {
+            return;
+        }
+        mShortsMode = shorts;
+
+        ArrayObjectAdapter primary = (ArrayObjectAdapter) getControlsRow().getPrimaryActionsAdapter();
+        ArrayObjectAdapter secondary = (ArrayObjectAdapter) getControlsRow().getSecondaryActionsAdapter();
+
+        if (shorts) {
+            removeFrom(primary, mSkipPreviousAction);
+            removeFrom(primary, mSkipNextAction);
+            removeFrom(secondary, mActions.get(R.id.action_playlist_add));
+            removeFrom(secondary, mActions.get(R.id.lb_control_closed_captioning));
+            removeFrom(mLeftActionsAdapter, mActions.get(R.id.action_info));
+        } else {
+            if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_PREVIOUS)) {
+                addTo(primary, mSkipPreviousAction, 0);
+            }
+            if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_NEXT)) {
+                addTo(primary, mSkipNextAction, primary != null ? primary.size() : 0);
+            }
+            // Save and Captions go back in front of Settings, in their usual order.
+            int settingsIndex = secondary != null ? secondary.indexOf(mSettingsAction) : -1;
+            int at = settingsIndex >= 0 ? settingsIndex : (secondary != null ? secondary.size() : 0);
+            if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_ADD_TO_PLAYLIST)) {
+                addTo(secondary, mActions.get(R.id.action_playlist_add), at++);
+            }
+            if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_SUBTITLES)) {
+                addTo(secondary, mActions.get(R.id.lb_control_closed_captioning), at);
+            }
+            if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_VIDEO_INFO)) {
+                int avatar = mLeftActionsAdapter != null ? mLeftActionsAdapter.indexOf(mActions.get(R.id.action_channel)) : -1;
+                addTo(mLeftActionsAdapter, mActions.get(R.id.action_info), avatar + 1);
+            }
+        }
+    }
+
+    private static void removeFrom(ArrayObjectAdapter adapter, Action action) {
+        if (adapter != null && action != null && adapter.indexOf(action) >= 0) {
+            adapter.remove(action);
+        }
+    }
+
+    private static void addTo(ArrayObjectAdapter adapter, Action action, int position) {
+        if (adapter != null && action != null && adapter.indexOf(action) < 0) {
+            adapter.add(Math.max(0, Math.min(position, adapter.size())), action);
+        }
+    }
+
     @Override
     public void onActionClicked(Action action) {
         if (action == mSettingsAction) {

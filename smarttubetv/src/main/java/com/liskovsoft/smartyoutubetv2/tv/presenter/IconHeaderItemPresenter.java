@@ -188,7 +188,8 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
         // The near-white pill belongs to the EXPANDED rail. Drawn on the collapsed
         // icon column it would be clipped into a lopsided stub at the panel's right
         // edge; the reference shows the selected icon simply at full brightness there.
-        applySelectedPill(rowOf(rootView), label, sRailExpanded && selectLevel >= PILL_THRESHOLD);
+        View row = rowOf(rootView);
+        applySelectedPillStatic(row, label, pillState(row, selectLevel));
     }
 
     /**
@@ -218,8 +219,7 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
             Object level = row.getTag(R.id.header_icon);
             float selectLevel = level instanceof Float ? (Float) level : 0f;
 
-            applySelectedPillStatic(row, row.findViewById(R.id.header_label),
-                    sRailExpanded && selectLevel >= PILL_THRESHOLD);
+            applySelectedPillStatic(row, row.findViewById(R.id.header_label), pillState(row, selectLevel));
         }
     }
 
@@ -253,18 +253,46 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
         return row != null ? row : root;
     }
 
-    private void applySelectedPill(View rootView, TextView label, boolean selected) {
-        applySelectedPillStatic(rootView, label, selected);
+    private static final int PILL_NONE = 0;
+    private static final int PILL_SELECTED = 1;
+    private static final int PILL_CURRENT = 2;
+
+    /**
+     * DDTube: which pill a row shows. The focused section gets the white pill. When
+     * focus is elsewhere in the rail (the account row or Search), the current section
+     * keeps a dark pill so it stays clear where you are - leanback drops the selection
+     * highlight as soon as its list loses focus.
+     */
+    private static int pillState(View row, float selectLevel) {
+        if (!sRailExpanded) {
+            return PILL_NONE;
+        }
+        if (selectLevel >= PILL_THRESHOLD) {
+            return PILL_SELECTED;
+        }
+        View child = row;
+        while (child.getParent() instanceof View
+                && !(child.getParent() instanceof androidx.leanback.widget.VerticalGridView)) {
+            child = (View) child.getParent();
+        }
+        if (child.getParent() instanceof androidx.leanback.widget.VerticalGridView) {
+            androidx.leanback.widget.VerticalGridView grid = (androidx.leanback.widget.VerticalGridView) child.getParent();
+            if (!grid.hasFocus() && grid.getSelectedPosition() == grid.getChildAdapterPosition(child)) {
+                return PILL_CURRENT;
+            }
+        }
+        return PILL_NONE;
     }
 
-    private static void applySelectedPillStatic(View rootView, View labelView, boolean selected) {
+    private static void applySelectedPillStatic(View rootView, View labelView, int state) {
         TextView label = labelView instanceof TextView ? (TextView) labelView : null;
         Context context = rootView.getContext();
 
-        rootView.setBackgroundResource(selected ? R.drawable.ddtube_nav_selected_pill : 0);
+        rootView.setBackgroundResource(state == PILL_SELECTED ? R.drawable.ddtube_nav_selected_pill
+                : state == PILL_CURRENT ? R.drawable.ddtube_nav_current_pill : 0);
 
         int tint = ContextCompat.getColor(context,
-                selected ? R.color.ddtube_background : R.color.ddtube_text_primary);
+                state == PILL_SELECTED ? R.color.ddtube_background : R.color.ddtube_text_primary);
 
         ImageView icon = rootView.findViewById(R.id.header_icon);
 

@@ -420,6 +420,11 @@
          Same sizes as the shelf styles; the shadow is what keeps them readable
          against a bright frame when the scrim alone is not enough. -->
     <style name="TextAppearance.DDTube.PlayerTitle" parent="TextAppearance.DDTube.Title">
+        <!-- DDTube: 22sp Roboto Medium, not the 34sp bold shelf title. The video is
+             the subject; the title only labels it. -->
+        <item name="android:textSize">@dimen/ddtube_text_player_title</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textStyle">normal</item>
         <item name="android:shadowColor">#CC000000</item>
         <item name="android:shadowDx">0</item>
         <item name="android:shadowDy">2</item>

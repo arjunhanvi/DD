@@ -1237,6 +1237,9 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                 errorFragmentData = new CategoryEmptyError(getContext(), error);
             } else if (getSignInService().isSigned()) {
                 errorFragmentData = new CategoryEmptyError(getContext(), null);
+            } else if (isHomeSection()) {
+                // DDTube: an empty signed-out Home is a data state, not a sign-in wall.
+                errorFragmentData = new com.liskovsoft.smartyoutubetv2.common.app.models.errors.HomeEmptyError(getContext());
             } else {
                 errorFragmentData = new SignInError(getContext());
             }

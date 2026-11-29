@@ -871,7 +871,12 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             mPlayerGlue.setSubtitle(subtitle);
             mPlayerGlue.setVideo(video);
 
-            updateTitleOverlay(title, subtitle);
+            // DDTube: the on-screen line is the compact one the cards use ("Channel -
+            // views - age"). The full subtitle (likes and dislikes as emoji, subscriber
+            // count, publish date) made a long cluttered line over the video; it is
+            // still handed to the glue above for anything that reads it.
+            CharSequence compact = video.getSecondTitle() != null ? video.getSecondTitle() : subtitle;
+            updateTitleOverlay(title, compact);
             applyShortsBackdrop(video);
         }
     }

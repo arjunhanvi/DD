@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DDTube: the current section while focus is on the account row or Search.
+     Dark pill, white icon and label - quieter than the white focus pill. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+       android:shape="rectangle">
+    <solid android:color="@color/ddtube_surface_idle" />
+    <corners android:radius="@dimen/ddtube_radius_pill" />
+</shape>

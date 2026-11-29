@@ -112,8 +112,8 @@
 
             <ImageView
                 android:id="@+id/ddtube_rail_search_icon"
-                android:layout_width="@dimen/ddtube_icon_m"
-                android:layout_height="@dimen/ddtube_icon_m"
+                android:layout_width="@dimen/ddtube_nav_icon"
+                android:layout_height="@dimen/ddtube_nav_icon"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ddtube_nav_search"
                 android:tint="@color/ddtube_content_on_surface"

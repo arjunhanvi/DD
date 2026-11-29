@@ -36,6 +36,19 @@ public class VideoGridFragment extends GridFragment implements VideoSection {
     private static final String TAG = VideoGridFragment.class.getSimpleName();
     private static final int RESTORE_MAX_SIZE = 10_000;
     private VideoGroupObjectAdapter mGridAdapter;
+
+    /**
+     * DDTube: the first video currently in the grid, or null while it is still
+     * loading. Used to open Shorts straight into the player.
+     */
+    public com.liskovsoft.smartyoutubetv2.common.app.models.data.Video getFirstVideo() {
+        if (mGridAdapter == null || mGridAdapter.size() == 0) {
+            return null;
+        }
+        Object first = mGridAdapter.get(0);
+        return first instanceof com.liskovsoft.smartyoutubetv2.common.app.models.data.Video
+                ? (com.liskovsoft.smartyoutubetv2.common.app.models.data.Video) first : null;
+    }
     private final List<VideoGroup> mPendingUpdates = new ArrayList<>();
     private UriBackgroundManager mBackgroundManager;
     private VideoGroupPresenter mMainPresenter;

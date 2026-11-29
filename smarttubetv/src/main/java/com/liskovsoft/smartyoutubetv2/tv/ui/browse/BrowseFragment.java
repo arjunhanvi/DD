@@ -150,6 +150,13 @@ public class BrowseFragment extends DDTubeRailBrowseSupportFragment implements B
                     } else {
                         // update section when clicked or pressed
                         mBrowsePresenter.onSectionFocused((int) headerId);
+                        if (DDTubeFlags.NAV_RAIL_ENABLED && headerId == MediaGroup.TYPE_SHORTS
+                                && openFirstShortWhenLoaded(6)) {
+                            // DDTube: Shorts is a viewing experience, not a grid. OK on
+                            // Shorts plays the first Short of the feed through the same
+                            // path as selecting its card, so UP/DOWN walk the real feed.
+                            return;
+                        }
                         if (DDTubeFlags.NAV_RAIL_ENABLED) {
                             // DDTube: selecting a destination moves focus into it, and
                             // the rail collapses as focus leaves it. The headers
@@ -293,6 +300,12 @@ public class BrowseFragment extends DDTubeRailBrowseSupportFragment implements B
             ft.replace(R.id.scale_frame, fragment);
             //mFocusOnContent = !isShowingHeaders(); // Fix focus lost when error fragment shown and sidebar is hidden
             mFocusOnContent = hasFocus(); // Maintain focus
+            // DDTube: before the user has touched the rail (app launch), an empty or
+            // error page takes focus itself. Otherwise focus fell to the first
+            // focusable view on screen - the account row at the top of the rail.
+            if (DDTubeFlags.NAV_RAIL_ENABLED && !mRailUsed) {
+                mFocusOnContent = true;
+            }
             ft.runOnCommit(this::focusOnContentIfNeeded);
             ft.commitAllowingStateLoss(); // FIX: "Can not perform this action after onSaveInstanceState"
         }
@@ -481,7 +494,19 @@ public class BrowseFragment extends DDTubeRailBrowseSupportFragment implements B
         // A global focus listener rather than per-view listeners: header rows are
         // recycled, and this survives recycling and section changes.
         root.getViewTreeObserver().addOnGlobalFocusChangeListener(
-                (oldFocus, newFocus) -> applyNavRailState(isInsideHeaders(newFocus), true));
+                (oldFocus, newFocus) -> {
+                    boolean inRail = isInsideHeaders(newFocus);
+                    // Leanback re-applies its own list alignment after ours (seen on the
+                    // emulator: selecting Music scrolled Home off the top), so assert
+                    // the pinned alignment again on every focus change.
+                    alignRailToTop();
+                    applyNavRailState(inRail, true);
+                    if (inRail) {
+                        // Re-evaluate the pills: moving between the account row,
+                        // Search and the list changes which section pill is shown.
+                        IconHeaderItemPresenter.refreshRail(getHeadersGrid());
+                    }
+                });
 
         applyNavRailState(false, false);
     }
@@ -524,8 +549,45 @@ public class BrowseFragment extends DDTubeRailBrowseSupportFragment implements B
      * The header rows keep their full width inside the panel, so widening the panel
      * changes a clip rectangle rather than re-measuring every row.
      */
+    /**
+     * DDTube: opens the first Short now, or keeps checking briefly while the feed
+     * loads (the section starts loading when Shorts is highlighted, so it is usually
+     * there already). Returns true when it opened or will open; false if the feed
+     * never arrived, in which case the caller moves focus into the section instead.
+     */
+    private boolean openFirstShortWhenLoaded(int attempts) {
+        if (openFirstShort()) {
+            return true;
+        }
+        if (attempts <= 0) {
+            return false;
+        }
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            if (isAdded() && !openFirstShortWhenLoaded(attempts - 1) && attempts - 1 <= 0) {
+                focusOnContent();
+            }
+        }, 500);
+        return true;
+    }
+
+    /** DDTube: plays the first loaded Short; false while the feed is still loading. */
+    private boolean openFirstShort() {
+        Fragment main = getMainFragment();
+        if (!(main instanceof com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.VideoGridFragment)) {
+            return false;
+        }
+        Video first = ((com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.VideoGridFragment) main).getFirstVideo();
+        if (first == null) {
+            return false;
+        }
+        mBrowsePresenter.onVideoItemClicked(first);
+        return true;
+    }
+
     // ------------------------------------------------------------------ rail identity
 
+    /** DDTube: true once a key has been pressed while focus was in the rail. */
+    private boolean mRailUsed;
     private View mRailAccount;
     private View mRailSearch;
     private android.widget.ImageView mRailAvatar;
@@ -731,6 +793,10 @@ public class BrowseFragment extends DDTubeRailBrowseSupportFragment implements B
         // intercepted there - only when the card really is at position 0 of its row,
         // so a scrolled row still scrolls back instead of jumping to the rail.
         frame.setOnDispatchKeyListener((v, keyCode, event) -> {
+            if (event.getAction() == android.view.KeyEvent.ACTION_DOWN && isInsideHeaders(frame.findFocus())) {
+                mRailUsed = true;
+            }
+
             // DDTube: UP from the first section leaves the list for the Search pill
             // above it. Leanback's list keeps focus on its first entry otherwise
             // (checked on the emulator: UP on Home did nothing).

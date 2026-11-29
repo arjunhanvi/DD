@@ -85,6 +85,18 @@ public class VideoStateController extends BasePlayerController {
 
     @Override
     public boolean onPreviousClicked() {
+        // DDTube: in Shorts, UP means the previous Short, as YouTube does - not
+        // "restart this one". Pass straight on to the loader whenever the Shorts feed
+        // has a previous item; only at the first Short does UP fall back to restarting.
+        Video current = getVideo();
+        if (current != null && current.belongsToShortsGroup()) {
+            SuggestionsController suggestions = getController(SuggestionsController.class);
+            if (suggestions != null && suggestions.getPrevious() != null) {
+                saveState();
+                return false;
+            }
+        }
+
         // Seek to the start on prev
         if (getPlayer() != null && getPlayer().getPositionMs() > BEGIN_THRESHOLD_MS) {
             saveState(); // in case the user wants to go to previous video

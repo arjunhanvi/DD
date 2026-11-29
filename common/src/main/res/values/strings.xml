@@ -770,4 +770,7 @@
     <string name="ddtube_header_live">Live</string>
     <string name="ddtube_rail_search">Search</string>
     <string name="ddtube_rail_sign_in">Sign in</string>
+    <string name="ddtube_home_empty_signed_out">Nothing on Home yet.
+YouTube shows no recommendations to signed-out viewers until there is watch history. Search for something to watch, or sign in from the top of the menu.</string>
+    <string name="ddtube_home_empty_action">Search</string>
 </resources>
