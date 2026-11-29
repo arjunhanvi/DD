@@ -200,10 +200,10 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         }
         mSectionsMapping.put(MediaGroup.TYPE_MUSIC, new BrowseSection(MediaGroup.TYPE_MUSIC, getContext().getString(R.string.header_music), BrowseSection.TYPE_ROW, R.drawable.ddtube_nav_music));
         mSectionsMapping.put(MediaGroup.TYPE_CHANNEL_UPLOADS, new BrowseSection(MediaGroup.TYPE_CHANNEL_UPLOADS, getContext().getString(R.string.header_channels), uploadsType, R.drawable.icon_channels, false));
-        mSectionsMapping.put(MediaGroup.TYPE_SUBSCRIPTIONS, new BrowseSection(MediaGroup.TYPE_SUBSCRIPTIONS, getContext().getString(R.string.header_subscriptions), BrowseSection.TYPE_GRID, R.drawable.ddtube_nav_subscriptions, false));
+        mSectionsMapping.put(MediaGroup.TYPE_SUBSCRIPTIONS, new BrowseSection(MediaGroup.TYPE_SUBSCRIPTIONS, getContext().getString(R.string.header_subscriptions), BrowseSection.TYPE_DDTUBE_SUBSCRIPTIONS, R.drawable.ddtube_nav_subscriptions, false));
         // DDTube: Library - History followed by the account's playlist rows (Watch
         // later, Liked videos and the user's own playlists, as YouTube returns them).
-        mSectionsMapping.put(DDTubeFlags.SECTION_LIBRARY, new BrowseSection(DDTubeFlags.SECTION_LIBRARY, getContext().getString(R.string.ddtube_header_library), BrowseSection.TYPE_ROW, R.drawable.ddtube_nav_library, true));
+        mSectionsMapping.put(DDTubeFlags.SECTION_LIBRARY, new BrowseSection(DDTubeFlags.SECTION_LIBRARY, getContext().getString(R.string.ddtube_header_library), BrowseSection.TYPE_DDTUBE_LIBRARY, R.drawable.ddtube_nav_library, true));
         mSectionsMapping.put(MediaGroup.TYPE_HISTORY, new BrowseSection(MediaGroup.TYPE_HISTORY, getContext().getString(R.string.header_history), BrowseSection.TYPE_GRID, R.drawable.icon_history, true));
         mSectionsMapping.put(MediaGroup.TYPE_BLOCKED_CHANNELS,
                 new BrowseSection(MediaGroup.TYPE_BLOCKED_CHANNELS, getContext().getString(R.string.header_blocked_channels), BrowseSection.TYPE_GRID, R.drawable.icon_blocked_channels, false));
@@ -698,6 +698,11 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                     Callable<List<Video>> localVideos = mLocalGridMappings.get(section.getId());
                     updateLocalGrid(section, localVideos);
                 }
+                break;
+            case BrowseSection.TYPE_DDTUBE_LIBRARY:
+            case BrowseSection.TYPE_DDTUBE_SUBSCRIPTIONS:
+                // DDTube pages load their own data (LibraryFragment, SubscriptionsFragment).
+                getView().showProgressBar(false);
                 break;
             case BrowseSection.TYPE_ROW:
                 Observable<List<MediaGroup>> groups = mRowMapping.get(section.getId());

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DDTube: a subscribed channel in the Subscriptions selector. Round avatar with a white
+     ring when focused; the name turns yellow for the channel shown below. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="@dimen/ddtube_chip_width"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:gravity="center_horizontal"
+    android:paddingTop="@dimen/ddtube_space_xxs"
+    android:focusable="true"
+    android:focusableInTouchMode="true">
+
+    <FrameLayout
+        android:layout_width="@dimen/ddtube_chip_avatar_frame"
+        android:layout_height="@dimen/ddtube_chip_avatar_frame"
+        android:duplicateParentState="true"
+        android:background="@drawable/ddtube_chip_ring">
+
+        <ImageView
+            android:id="@+id/ddtube_chip_avatar"
+            android:layout_width="@dimen/ddtube_chip_avatar"
+            android:layout_height="@dimen/ddtube_chip_avatar"
+            android:layout_gravity="center"
+            android:scaleType="centerCrop"
+            android:importantForAccessibility="no" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/ddtube_chip_name"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/ddtube_space_xs"
+        android:duplicateParentState="true"
+        android:gravity="center"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:textSize="@dimen/ddtube_text_meta"
+        android:textColor="@color/ddtube_tile_content_dark" />
+</LinearLayout>

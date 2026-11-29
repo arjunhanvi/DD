@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    DDTube: Library and Subscriptions page.
+
+    A header line, a horizontal selector (category tiles or channel chips), and below
+    it a real video shelf for whatever is selected - or an honest state (sign in,
+    nothing here yet, could not load) in its place. DDTubePageFragment drives it.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:paddingTop="@dimen/ddtube_page_top_padding"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:descendantFocusability="afterDescendants">
+
+    <TextView
+        android:id="@+id/ddtube_page_header"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/ddtube_page_start"
+        android:layout_marginLeft="@dimen/ddtube_page_start"
+        android:fontFamily="sans-serif-medium"
+        android:textSize="@dimen/ddtube_text_page_header"
+        android:textColor="@color/ddtube_on_surface"
+        android:visibility="gone" />
+
+    <androidx.leanback.widget.HorizontalGridView
+        android:id="@+id/ddtube_page_selector"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/ddtube_space_s"
+        android:paddingStart="@dimen/ddtube_page_start"
+        android:paddingLeft="@dimen/ddtube_page_start"
+        android:paddingEnd="@dimen/ddtube_page_start"
+        android:paddingRight="@dimen/ddtube_page_start"
+        android:paddingTop="@dimen/ddtube_space_xs"
+        android:paddingBottom="@dimen/ddtube_space_xs"
+        android:clipChildren="false"
+        android:clipToPadding="false" />
+
+    <TextView
+        android:id="@+id/ddtube_page_shelf_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/ddtube_space_l"
+        android:layout_marginStart="@dimen/ddtube_page_start"
+        android:layout_marginLeft="@dimen/ddtube_page_start"
+        android:fontFamily="sans-serif-medium"
+        android:textSize="@dimen/ddtube_text_section"
+        android:textColor="@color/ddtube_on_surface"
+        android:visibility="gone" />
+
+    <androidx.leanback.widget.HorizontalGridView
+        android:id="@+id/ddtube_page_shelf"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/ddtube_space_s"
+        android:paddingStart="@dimen/ddtube_page_start"
+        android:paddingLeft="@dimen/ddtube_page_start"
+        android:paddingEnd="@dimen/ddtube_page_start"
+        android:paddingRight="@dimen/ddtube_page_start"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/ddtube_page_state"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/ddtube_page_state_margin"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/ddtube_page_state_icon"
+            android:layout_width="@dimen/ddtube_empty_icon"
+            android:layout_height="@dimen/ddtube_empty_icon"
+            android:layout_marginBottom="@dimen/ddtube_space_m"
+            android:scaleType="fitCenter"
+            android:importantForAccessibility="no" />
+
+        <TextView
+            android:id="@+id/ddtube_page_state_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxWidth="@dimen/ddtube_empty_message_width"
+            android:gravity="center"
+            android:lineSpacingExtra="4dp"
+            android:textSize="@dimen/ddtube_text_empty"
+            android:textColor="@color/ddtube_on_surface" />
+
+        <Button
+            android:id="@+id/ddtube_page_state_action"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/ddtube_empty_button_height"
+            android:layout_marginTop="@dimen/ddtube_space_l"
+            android:minWidth="0dp"
+            android:paddingStart="@dimen/ddtube_space_l"
+            android:paddingEnd="@dimen/ddtube_space_l"
+            android:background="@drawable/ddtube_surface_pill"
+            android:textColor="@color/ddtube_content_on_surface"
+            android:textAllCaps="false"
+            android:fontFamily="sans-serif-medium"
+            android:textSize="@dimen/ddtube_text_button"
+            android:stateListAnimator="@null"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <ProgressBar
+        android:id="@+id/ddtube_page_progress"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginTop="@dimen/ddtube_page_state_margin"
+        android:layout_gravity="center_horizontal"
+        android:indeterminateTint="@color/ddtube_on_surface"
+        android:visibility="gone" />
+</LinearLayout>

@@ -1,0 +1,117 @@
+package com.liskovsoft.smartyoutubetv2.common.app.models.data;
+
+import com.liskovsoft.mediaserviceinterfaces.ContentService;
+import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
+import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
+import io.reactivex.Observable;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * DDTube: the data behind the Library and Subscriptions pages, from the same content
+ * service every other section uses. Nothing here is invented: every list is what
+ * YouTube returns for the current account, converted to the app's {@link Video}
+ * model so the standard card presenters can draw it.
+ */
+public final class DDTubeData {
+    /** Upper bound on continuation pages when counting subscribed channels. */
+    private static final int MAX_CHANNEL_PAGES = 20;
+
+    private DDTubeData() {
+    }
+
+    private static ContentService content() {
+        return YouTubeServiceManager.instance().getContentService();
+    }
+
+    public static boolean isSigned() {
+        return YouTubeServiceManager.instance().getSignInService().isSigned();
+    }
+
+    /** Watch history (most recent first, as YouTube returns it). */
+    public static Observable<List<Video>> history() {
+        return content().getHistoryObserve().map(DDTubeData::videosOf);
+    }
+
+    /**
+     * One of the account's special playlists among the playlist rows - Watch later or
+     * Liked videos. Matched on the row title YouTube sends (English and the playlist
+     * ids' usual titles); empty if the account has no such row.
+     */
+    public static Observable<List<Video>> playlistRow(String... titleKeywords) {
+        return content().getPlaylistRowsObserve().map(rows -> {
+            if (rows != null) {
+                for (MediaGroup row : rows) {
+                    String title = row != null && row.getTitle() != null ? row.getTitle().toLowerCase(Locale.ROOT) : "";
+                    for (String keyword : titleKeywords) {
+                        if (title.contains(keyword)) {
+                            return videosOf(row);
+                        }
+                    }
+                }
+            }
+            return new ArrayList<>();
+        });
+    }
+
+    public static Observable<List<Video>> watchLater() {
+        return playlistRow("watch later", "later");
+    }
+
+    public static Observable<List<Video>> likedVideos() {
+        return playlistRow("liked");
+    }
+
+    /** The account's playlists, as playlist cards. */
+    public static Observable<List<Video>> playlists() {
+        return content().getPlaylistsObserve().map(DDTubeData::videosOf);
+    }
+
+    /**
+     * All subscribed channels, following continuations so the list - and therefore the
+     * count shown - is the real one, up to {@link #MAX_CHANNEL_PAGES} pages.
+     */
+    public static Observable<List<Video>> subscribedChannels() {
+        // Synchronous calls inside fromCallable: they run on RxHelper's background
+        // scheduler and the result is delivered on the main thread.
+        return com.liskovsoft.sharedutils.rx.RxHelper.fromCallable(() -> {
+            MediaGroup page = content().getSubscribedChannels();
+            List<Video> result = new ArrayList<>(videosOf(page));
+            for (int i = 0; i < MAX_CHANNEL_PAGES && page != null && page.getNextPageKey() != null; i++) {
+                MediaGroup next = content().continueGroup(page);
+                if (next == null || next.isEmpty()) {
+                    break;
+                }
+                result.addAll(videosOf(next));
+                page = next;
+            }
+            return result;
+        });
+    }
+
+    /** A channel's videos: the first non-empty row of its channel page (normally Videos). */
+    public static Observable<List<Video>> channelVideos(String channelId) {
+        return content().getChannelObserve(channelId).map(rows -> {
+            if (rows != null) {
+                for (MediaGroup row : rows) {
+                    List<Video> videos = videosOf(row);
+                    if (!videos.isEmpty()) {
+                        return videos;
+                    }
+                }
+            }
+            return new ArrayList<>();
+        });
+    }
+
+    private static List<Video> videosOf(MediaGroup group) {
+        if (group == null || group.isEmpty()) {
+            return new ArrayList<>();
+        }
+        VideoGroup videoGroup = VideoGroup.from(group);
+        List<Video> videos = videoGroup.getVideos();
+        return videos != null ? new ArrayList<>(videos) : new ArrayList<>();
+    }
+}

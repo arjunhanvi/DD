@@ -172,12 +172,44 @@ def avatar():
     i.save('ddtube_nav_avatar.png')
 
 
+def history():
+    i = Icon()
+    i.arc(12, 12, 9, 200, 520 - 30)  # open circle, gap at upper-left
+    i.fill([(2.6, 5.6), (7.4, 6.4), (3.4, 10.0)])  # arrow head on the open end
+    i.line([(12, 7.5), (12, 12), (15.2, 14.2)])
+    i.save('ddtube_nav_history.png')
+
+
+def watch_later():
+    i = Icon()
+    i.circle(12, 12, 9)
+    i.line([(12, 6.8), (12, 12), (15.6, 14.4)])
+    i.save('ddtube_nav_watch_later.png')
+
+
+def liked():
+    i = Icon()
+    i.rrect(2.5, 10, 6.5, 21, 1)  # cuff
+    i.line([(6.5, 11), (10.5, 3.5), (12.6, 4.5), (12, 9), (19.2, 9), (20.6, 10.6),
+            (18.6, 19.6), (17, 21), (6.5, 21)], closed=False)
+    i.save('ddtube_nav_liked.png')
+
+
+def playlists():
+    i = Icon()
+    i.line([(3, 6), (15, 6)])
+    i.line([(3, 11), (15, 11)])
+    i.line([(3, 16), (10, 16)])
+    i.fill(play(17.5, 16, 6))
+    i.save('ddtube_nav_playlists.png')
+
+
 print('DDTube navigation icons')
-for f in (home, search, shorts, subscriptions, library, music, live, settings, avatar):
+for f in (home, search, shorts, subscriptions, library, music, live, settings, avatar, history, watch_later, liked, playlists):
     f()
 
 # Review sheet (not shipped): every icon on black and on the white selected pill.
-names = ['home', 'search', 'shorts', 'subscriptions', 'library', 'music', 'live', 'settings', 'avatar']
+names = ['home', 'search', 'shorts', 'subscriptions', 'library', 'music', 'live', 'settings', 'avatar', 'history', 'watch_later', 'liked', 'playlists']
 sheet = Image.new('RGBA', (len(names) * 120 + 20, 260), (0, 0, 0, 255))
 for n, name in enumerate(names):
     ic = Image.open(os.path.join(OUT, 'ddtube_nav_%s.png' % name)).resize((72, 72), Image.LANCZOS)

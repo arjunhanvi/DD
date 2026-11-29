@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DDTube: a Library category tile. Dark idle, white focused, yellow label when it is
+     the category shown below (activated). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="@dimen/ddtube_tile_height"
+    android:minWidth="@dimen/ddtube_tile_min_width"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:paddingStart="@dimen/ddtube_space_m"
+    android:paddingLeft="@dimen/ddtube_space_m"
+    android:paddingEnd="@dimen/ddtube_space_l"
+    android:paddingRight="@dimen/ddtube_space_l"
+    android:focusable="true"
+    android:focusableInTouchMode="true"
+    android:background="@drawable/ddtube_tile_bg">
+
+    <ImageView
+        android:id="@+id/ddtube_tile_icon"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:duplicateParentState="true"
+        android:tint="@color/ddtube_tile_content"
+        android:importantForAccessibility="no" />
+
+    <TextView
+        android:id="@+id/ddtube_tile_label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/ddtube_space_s"
+        android:layout_marginLeft="@dimen/ddtube_space_s"
+        android:duplicateParentState="true"
+        android:singleLine="true"
+        android:fontFamily="sans-serif-medium"
+        android:textSize="@dimen/ddtube_text_button"
+        android:textColor="@color/ddtube_tile_content" />
+</LinearLayout>

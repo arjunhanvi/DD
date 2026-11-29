@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DDTube: channel name - white focused, yellow for the channel shown, grey otherwise. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true" android:color="@color/ddtube_on_surface" />
+    <item android:state_activated="true" android:color="@color/ddtube_brand_yellow" />
+    <item android:color="@color/ddtube_on_surface_muted" />
+</selector>
