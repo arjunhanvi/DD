@@ -118,6 +118,28 @@ public abstract class DDTubePageFragment extends Fragment implements BrowseSuppo
             }
         });
 
+        // DOWN from the selector enters the shelf (or the state's button); UP returns to
+        // the selector. Leanback grids do not hand focus across sibling grids reliably.
+        mSelector.setOnKeyInterceptListener(event -> {
+            if (event.getAction() != android.view.KeyEvent.ACTION_DOWN
+                    || event.getKeyCode() != android.view.KeyEvent.KEYCODE_DPAD_DOWN) {
+                return false;
+            }
+            if (mShelf.getVisibility() == View.VISIBLE && mShelf.getChildCount() > 0) {
+                return mShelf.requestFocus();
+            }
+            if (mState.getVisibility() == View.VISIBLE && mStateAction.getVisibility() == View.VISIBLE) {
+                return mStateAction.requestFocus();
+            }
+            return false;
+        });
+        mShelf.setOnKeyInterceptListener(event -> event.getAction() == android.view.KeyEvent.ACTION_DOWN
+                && event.getKeyCode() == android.view.KeyEvent.KEYCODE_DPAD_UP
+                && mSelector.getVisibility() == View.VISIBLE && mSelector.requestFocus());
+        mStateAction.setOnKeyListener((v, keyCode, event) -> event.getAction() == android.view.KeyEvent.ACTION_DOWN
+                && keyCode == android.view.KeyEvent.KEYCODE_DPAD_UP
+                && mSelector.getVisibility() == View.VISIBLE && mSelector.requestFocus());
+
         return root;
     }
 
@@ -181,7 +203,6 @@ public abstract class DDTubePageFragment extends Fragment implements BrowseSuppo
                     callback.onLoaded(items);
                 },
                 error -> {
-                    android.util.Log.d(TAG, "selector error: " + error);
                     showProgress(false);
                     showError(this::load);
                 },
@@ -200,7 +221,6 @@ public abstract class DDTubePageFragment extends Fragment implements BrowseSuppo
     }
 
     protected void showSignIn(CharSequence message) {
-        android.util.Log.d(TAG, "signed out state");
         hideShelf();
         showState(R.drawable.ddtube_nav_avatar, message, getString(R.string.ddtube_page_sign_in),
                 v -> YTSignInPresenter.instance(getContext()).start());
@@ -263,7 +283,6 @@ public abstract class DDTubePageFragment extends Fragment implements BrowseSuppo
         mShelfAction = source.subscribe(
                 videos -> {
                     delivered[0] = true;
-                    android.util.Log.d(TAG, "shelf " + position + ": " + (videos != null ? videos.size() : -1) + " videos");
                     showProgress(false);
                     if (position != mActiveIndex) {
                         return;
@@ -275,7 +294,6 @@ public abstract class DDTubePageFragment extends Fragment implements BrowseSuppo
                     }
                 },
                 error -> {
-                    android.util.Log.d(TAG, "shelf " + position + " error: " + error);
                     showProgress(false);
                     if (position == mActiveIndex) {
                         showError(() -> loadShelf(position));
@@ -283,7 +301,6 @@ public abstract class DDTubePageFragment extends Fragment implements BrowseSuppo
                 },
                 () -> {
                     if (!delivered[0] && position == mActiveIndex) {
-                        android.util.Log.d(TAG, "shelf " + position + ": completed empty");
                         showProgress(false);
                         showEmpty(R.drawable.ddtube_nav_library, emptyMessageFor(position, item));
                     }
@@ -372,6 +389,14 @@ public abstract class DDTubePageFragment extends Fragment implements BrowseSuppo
                 }
                 if (adapter == mSelectorAdapter) {
                     view.setActivated(adapter.indexOf(item) == mActiveIndex);
+                } else {
+                    // Video cards show their title and metadata only when activated;
+                    // a leanback row activates them, this stand-alone shelf must too.
+                    view.setActivated(true);
+                    // The focus outline follows the selected state, which leanback rows
+                    // set on the focused card.
+                    view.setOnFocusChangeListener((v, hasFocus) -> v.setSelected(hasFocus));
+                    view.setSelected(view.hasFocus());
                 }
             }
         });

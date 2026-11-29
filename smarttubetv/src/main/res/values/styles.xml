@@ -494,7 +494,7 @@
         <item name="android:scaleType">fitCenter</item>
         <item name="android:focusable">true</item>
         <item name="android:clickable">true</item>
-        <item name="android:background">@drawable/ddtube_control_button_bg</item>
+        <item name="android:background">@drawable/ddtube_shorts_action_bg</item>
         <item name="android:tint">@color/ddtube_content_on_surface</item>
     </style>
     <!-- DDTube: Settings > Check for updates -->

@@ -5,7 +5,12 @@ import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 import io.reactivex.Observable;
 
+import android.content.Context;
+import android.text.TextUtils;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService;
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.List;
 import java.util.Locale;
 
@@ -24,6 +29,35 @@ public final class DDTubeData {
 
     private static ContentService content() {
         return YouTubeServiceManager.instance().getContentService();
+    }
+
+    /**
+     * Videos played on this device (VideoStateService), newest first, one card per
+     * video, only entries that can be drawn as a card. Real local data; works signed out.
+     */
+    public static List<Video> recentLocalVideos(List<VideoStateService.State> states, int max) {
+        List<Video> result = new ArrayList<>();
+        if (states == null) {
+            return result;
+        }
+        Set<String> seen = new HashSet<>();
+        for (int i = states.size() - 1; i >= 0 && result.size() < max; i--) {
+            VideoStateService.State state = states.get(i);
+            Video video = state != null ? state.video : null;
+            if (video == null || video.videoId == null || TextUtils.isEmpty(video.getTitle())
+                    || !seen.add(video.videoId)) {
+                continue;
+            }
+            Video copy = Video.from(video);
+            copy.setGroup(null);
+            result.add(copy);
+        }
+        return result;
+    }
+
+    /** {@link #recentLocalVideos} as a one-shot source for a page shelf. */
+    public static Observable<List<Video>> localHistory(Context context, int max) {
+        return Observable.just(recentLocalVideos(VideoStateService.instance(context).getStates(), max));
     }
 
     public static boolean isSigned() {

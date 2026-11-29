@@ -15,6 +15,7 @@ import java.util.List;
  * above the real contents of the selected category.
  */
 public class LibraryFragment extends DDTubePageFragment {
+    private static final int LOCAL_HISTORY_MAX = 40;
     private static final List<DDTubeSelectorPresenters.Category> CATEGORIES = Arrays.asList(
             new DDTubeSelectorPresenters.Category(R.string.ddtube_library_history, R.drawable.ddtube_nav_history),
             new DDTubeSelectorPresenters.Category(R.string.ddtube_library_liked, R.drawable.ddtube_nav_liked),
@@ -36,6 +37,10 @@ public class LibraryFragment extends DDTubePageFragment {
     @Override
     protected Observable<List<Video>> shelfFor(int index, Object item) {
         if (!DDTubeData.isSigned()) {
+            if (index == 0) {
+                // Signed out, History still has real data: what was played on this device.
+                return DDTubeData.localHistory(getContext(), LOCAL_HISTORY_MAX);
+            }
             showSignIn(getString(R.string.ddtube_library_signed_out));
             return null;
         }
@@ -53,11 +58,17 @@ public class LibraryFragment extends DDTubePageFragment {
 
     @Override
     protected CharSequence shelfTitleFor(int index, Object item) {
+        if (index == 0 && !DDTubeData.isSigned()) {
+            return getString(R.string.ddtube_library_history_device);
+        }
         return getString(((DDTubeSelectorPresenters.Category) item).titleRes);
     }
 
     @Override
     protected CharSequence emptyMessageFor(int index, Object item) {
+        if (!DDTubeData.isSigned()) {
+            return getString(R.string.ddtube_library_signed_out);
+        }
         return getString(R.string.ddtube_library_empty, getString(((DDTubeSelectorPresenters.Category) item).titleRes));
     }
 }

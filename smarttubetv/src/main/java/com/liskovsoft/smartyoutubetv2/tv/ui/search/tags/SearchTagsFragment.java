@@ -32,11 +32,8 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.vineyard.SearchTagsFragm
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
 import java.lang.ref.WeakReference;
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import java.util.Map;
 
 public class SearchTagsFragment extends SearchTagsFragmentBase {
@@ -345,7 +342,8 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
         }
         mSearchGroupAdapters.remove(RECENT_VIDEOS_GROUP_ID);
 
-        List<Video> videos = recentVideos(VideoStateService.instance(getContext()).getStates(), RECENT_VIDEOS_MAX);
+        List<Video> videos = com.liskovsoft.smartyoutubetv2.common.app.models.data.DDTubeData.recentLocalVideos(
+                VideoStateService.instance(getContext()).getStates(), RECENT_VIDEOS_MAX);
 
         if (videos.isEmpty()) {
             return;
@@ -363,27 +361,6 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
         if (TextUtils.isEmpty(query) && TextUtils.isEmpty(getSearchBarText())) {
             showRecentVideos();
         }
-    }
-
-    /** Newest first, one card per video, only entries that can be drawn as a card. */
-    static List<Video> recentVideos(List<VideoStateService.State> states, int max) {
-        List<Video> result = new ArrayList<>();
-        if (states == null) {
-            return result;
-        }
-        Set<String> seen = new HashSet<>();
-        for (int i = states.size() - 1; i >= 0 && result.size() < max; i--) {
-            VideoStateService.State state = states.get(i);
-            Video video = state != null ? state.video : null;
-            if (video == null || video.videoId == null || TextUtils.isEmpty(video.getTitle())
-                    || !seen.add(video.videoId)) {
-                continue;
-            }
-            Video copy = Video.from(video);
-            copy.setGroup(null);
-            result.add(copy);
-        }
-        return result;
     }
 
     private boolean isRecognitionAvailable() {

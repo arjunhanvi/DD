@@ -122,7 +122,7 @@
         <ImageView android:id="@+id/ddtube_shorts_save" style="@style/Widget.DDTube.ShortsAction"
             android:src="@drawable/action_playlist_add" android:contentDescription="@string/ddtube_shorts_save" />
         <ImageView android:id="@+id/ddtube_shorts_more" style="@style/Widget.DDTube.ShortsAction"
-            android:src="@drawable/ddtube_nav_settings" android:contentDescription="@string/ddtube_player_settings" />
+            android:src="@drawable/lb_ic_more" android:contentDescription="@string/ddtube_player_settings" />
     </LinearLayout>
 
     <TextView

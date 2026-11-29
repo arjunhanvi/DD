@@ -189,4 +189,5 @@
     <string name="ddtube_update_error_cancelled">Download cancelled.</string>
     <string name="ddtube_update_error_permission">Android needs permission for DDTube to install apps. Choose Allow installs, turn it on, then come back and press Install.</string>
     <string name="ddtube_update_error_install">The Android installer could not be opened.</string>
+    <string name="ddtube_library_history_device">Watched on this device · sign in for your full YouTube history</string>
 </resources>

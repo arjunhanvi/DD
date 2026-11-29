@@ -150,11 +150,18 @@ public class BrowseFragment extends DDTubeRailBrowseSupportFragment implements B
                     } else {
                         // update section when clicked or pressed
                         mBrowsePresenter.onSectionFocused((int) headerId);
-                        if (DDTubeFlags.NAV_RAIL_ENABLED && headerId == MediaGroup.TYPE_SHORTS
-                                && openFirstShortWhenLoaded(6)) {
+                        if (DDTubeFlags.NAV_RAIL_ENABLED && headerId == MediaGroup.TYPE_SHORTS) {
                             // DDTube: Shorts is a viewing experience, not a grid. OK on
                             // Shorts plays the first Short of the feed through the same
                             // path as selecting its card, so UP/DOWN walk the real feed.
+                            // If the feed is not loaded yet, it opens when it arrives
+                            // (updateSection) - state, not a retry timer.
+                            if (openFirstShort()) {
+                                mPendingOpenFirstShort = false;
+                                return;
+                            }
+                            mPendingOpenFirstShort = true;
+                            focusOnContent();
                             return;
                         }
                         if (DDTubeFlags.NAV_RAIL_ENABLED) {
@@ -360,6 +367,11 @@ public class BrowseFragment extends DDTubeRailBrowseSupportFragment implements B
         mSectionFragmentFactory.updateCurrentFragment(group);
 
         fixInvisibleSearchOrb();
+
+        // DDTube: OK on Shorts asked for the first Short; its feed has now arrived.
+        if (mPendingOpenFirstShort && getSelectedHeaderId() == MediaGroup.TYPE_SHORTS && openFirstShort()) {
+            mPendingOpenFirstShort = false;
+        }
     }
 
     @Override
@@ -414,7 +426,11 @@ public class BrowseFragment extends DDTubeRailBrowseSupportFragment implements B
     /** DDTube: any key the user presses supersedes a pending Home focus. */
     public void onUserKeyDown() {
         mPendingHomeFocus = false;
+        mPendingOpenFirstShort = false;
     }
+
+    /** DDTube: OK on Shorts before its feed loaded; the first Short opens when it arrives. */
+    private boolean mPendingOpenFirstShort;
 
     private boolean hasFocus() {
         if (getMainFragment() == null || getMainFragment().getView() == null) {
@@ -575,21 +591,6 @@ public class BrowseFragment extends DDTubeRailBrowseSupportFragment implements B
      * there already). Returns true when it opened or will open; false if the feed
      * never arrived, in which case the caller moves focus into the section instead.
      */
-    private boolean openFirstShortWhenLoaded(int attempts) {
-        if (openFirstShort()) {
-            return true;
-        }
-        if (attempts <= 0) {
-            return false;
-        }
-        new Handler(Looper.getMainLooper()).postDelayed(() -> {
-            if (isAdded() && !openFirstShortWhenLoaded(attempts - 1) && attempts - 1 <= 0) {
-                focusOnContent();
-            }
-        }, 500);
-        return true;
-    }
-
     private void restoreRailFocusAfterResume() {
         // DDTube: coming back from the player (BACK from a Short opened from the rail)
         // the rail should be open on that destination, not on the account row that
