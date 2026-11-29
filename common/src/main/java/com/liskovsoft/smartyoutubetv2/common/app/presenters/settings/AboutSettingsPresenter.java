@@ -44,11 +44,8 @@ public class AboutSettingsPresenter extends BasePresenter<Void> {
 
         appendUpdateCheckButton(settingsPresenter);
 
-        appendAutoUpdateSwitch(settingsPresenter);
 
-        appendUpdateChangelogButton(settingsPresenter);
 
-        appendUpdateSource(settingsPresenter);
 
         if (!Helpers.equalsAny(country, "RU", "UA")) {
             appendDonation(settingsPresenter);
@@ -83,7 +80,7 @@ public class AboutSettingsPresenter extends BasePresenter<Void> {
     private void appendUpdateCheckButton(AppDialogPresenter settingsPresenter) {
         OptionItem updateCheckOption = UiOptionItem.from(
                 getContext().getString(R.string.check_for_updates),
-                option -> AppUpdatePresenter.instance(getContext()).start(true));
+                option -> com.liskovsoft.smartyoutubetv2.common.ddtube.update.DDTubeUpdateLauncher.open(getContext()));
 
         settingsPresenter.appendSingleButton(updateCheckOption);
     }

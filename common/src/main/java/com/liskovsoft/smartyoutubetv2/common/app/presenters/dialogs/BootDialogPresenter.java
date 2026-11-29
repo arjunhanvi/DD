@@ -30,7 +30,8 @@ public class BootDialogPresenter extends BasePresenter<Void> {
     //}
 
     public void start() {
-        startUpdatePresenter();
+        // DDTube: no background upstream update check. Updates are checked on request
+        // from Settings > Check for updates (DDTubeUpdater, GitHub Releases).
     }
 
     private void startUpdatePresenter() {

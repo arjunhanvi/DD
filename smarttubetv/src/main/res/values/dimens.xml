@@ -317,4 +317,17 @@
     <dimen name="ddtube_chip_width">104dp</dimen>
     <dimen name="ddtube_chip_avatar_frame">76dp</dimen>
     <dimen name="ddtube_chip_avatar">68dp</dimen>
+    <!-- DDTube: Settings > Check for updates -->
+    <dimen name="ddtube_update_padding_h">48dp</dimen>
+    <dimen name="ddtube_update_padding_top">48dp</dimen>
+    <dimen name="ddtube_update_padding_bottom">40dp</dimen>
+    <dimen name="ddtube_update_title_text">26sp</dimen>
+    <dimen name="ddtube_update_lockup_height">28dp</dimen>
+    <dimen name="ddtube_update_column">280dp</dimen>
+    <dimen name="ddtube_update_label_text">13sp</dimen>
+    <dimen name="ddtube_update_value_text">20sp</dimen>
+    <dimen name="ddtube_update_status_text">18sp</dimen>
+    <dimen name="ddtube_update_section_text">16sp</dimen>
+    <dimen name="ddtube_update_meta_text">15sp</dimen>
+    <dimen name="ddtube_update_progress_height">8dp</dimen>
 </resources>

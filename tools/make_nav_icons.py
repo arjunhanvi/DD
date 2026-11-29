@@ -204,12 +204,20 @@ def playlists():
     i.save('ddtube_nav_playlists.png')
 
 
+def update():
+    i = Icon()
+    i.line([(12, 3.5), (12, 14.5)])               # arrow shaft
+    i.line([(7.5, 10.2), (12, 14.7), (16.5, 10.2)])  # arrow head
+    i.line([(4, 15.5), (4, 20), (20, 20), (20, 15.5)])  # tray
+    i.save('ddtube_nav_update.png')
+
+
 print('DDTube navigation icons')
-for f in (home, search, shorts, subscriptions, library, music, live, settings, avatar, history, watch_later, liked, playlists):
+for f in (home, search, shorts, subscriptions, library, music, live, settings, avatar, history, watch_later, liked, playlists, update):
     f()
 
 # Review sheet (not shipped): every icon on black and on the white selected pill.
-names = ['home', 'search', 'shorts', 'subscriptions', 'library', 'music', 'live', 'settings', 'avatar', 'history', 'watch_later', 'liked', 'playlists']
+names = ['home', 'search', 'shorts', 'subscriptions', 'library', 'music', 'live', 'settings', 'avatar', 'history', 'watch_later', 'liked', 'playlists', 'update']
 sheet = Image.new('RGBA', (len(names) * 120 + 20, 260), (0, 0, 0, 255))
 for n, name in enumerate(names):
     ic = Image.open(os.path.join(OUT, 'ddtube_nav_%s.png' % name)).resize((72, 72), Image.LANCZOS)

@@ -215,6 +215,13 @@
                   android:screenOrientation="unspecified"
                   android:theme="@style/App.Theme.Leanback.GuidedStep"/>
 
+        <!-- DDTube: Settings > Check for updates (GitHub Releases updater) -->
+        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.ddtube.UpdateActivity"
+                  android:exported="false"
+                  android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection"
+                  android:screenOrientation="unspecified"
+                  android:theme="@style/App.Theme.Leanback.Browse"/>
+
         <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.adddevice.AddDeviceActivity"
                   android:launchMode="singleInstance"
                   android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection"

@@ -68,6 +68,12 @@ public class AppDataSourceManager {
         settingItems.add(new SettingsItem(
                 context.getString(R.string.app_backup_restore), () -> BackupSettingsPresenter.instance(context).show(), R.drawable.settings_backup));
 
+        // DDTube: in-app updater from the official GitHub Releases.
+        settingItems.add(new SettingsItem(
+                context.getString(R.string.check_for_updates),
+                () -> com.liskovsoft.smartyoutubetv2.common.ddtube.update.DDTubeUpdateLauncher.open(context),
+                R.drawable.ddtube_nav_update));
+
         if (Helpers.equalsAny(context.getPackageName(), Utils.KNOWN_PACKAGES)) {
             settingItems.add(new SettingsItem(
                     context.getString(R.string.settings_about), () -> AboutSettingsPresenter.instance(context).show(), R.drawable.settings_about));

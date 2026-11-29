@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DDTube: release notes panel - a dark surface with a white outline when focused (scrollable). -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <shape>
+            <corners android:radius="12dp" />
+            <solid android:color="@color/ddtube_surface" />
+            <stroke android:width="2dp" android:color="@color/ddtube_on_surface" />
+        </shape>
+    </item>
+    <item>
+        <shape>
+            <corners android:radius="12dp" />
+            <solid android:color="@color/ddtube_surface" />
+        </shape>
+    </item>
+</selector>

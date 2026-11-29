@@ -512,7 +512,7 @@ public abstract class BaseMenuPresenter extends BasePresenter<Void> {
 
         getDialogPresenter().appendSingleButton(UiOptionItem.from(
                 getContext().getString(R.string.check_for_updates),
-                option -> AppUpdatePresenter.instance(getContext()).start(true)));
+                option -> com.liskovsoft.smartyoutubetv2.common.ddtube.update.DDTubeUpdateLauncher.open(getContext())));
     }
 
     protected void appendToggleExcludeFromContentBlockButton() {

@@ -31,7 +31,6 @@ public class AboutSimpleSettingsPresenter extends BasePresenter<Void> {
 
         AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
 
-        appendAutoUpdateSwitch(settingsPresenter);
 
         appendUpdateCheckButton(settingsPresenter);
 
@@ -47,7 +46,7 @@ public class AboutSimpleSettingsPresenter extends BasePresenter<Void> {
     private void appendUpdateCheckButton(AppDialogPresenter settingsPresenter) {
         OptionItem updateCheckOption = UiOptionItem.from(
                 getContext().getString(R.string.check_for_updates),
-                option -> AppUpdatePresenter.instance(getContext()).start(true));
+                option -> com.liskovsoft.smartyoutubetv2.common.ddtube.update.DDTubeUpdateLauncher.open(getContext()));
 
         settingsPresenter.appendSingleButton(updateCheckOption);
     }
