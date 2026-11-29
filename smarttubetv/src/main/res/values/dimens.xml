@@ -183,12 +183,13 @@
          Derived from the reference recording: the field measures ~316dp x ~28dp
          on a 1920x1080 / 320dpi panel. The height is rounded up to 36dp so the
          label keeps its ascender room at the Manrope sizes used here. -->
-    <dimen name="ddtube_search_field_width">320dp</dimen>
-    <dimen name="ddtube_search_field_height">36dp</dimen>
+    <dimen name="ddtube_search_field_width">520dp</dimen>
+    <dimen name="ddtube_search_field_height">44dp</dimen>
     <dimen name="ddtube_search_field_radius">@dimen/ddtube_radius_pill</dimen>
     <dimen name="ddtube_search_field_padding_h">18dp</dimen>
     <dimen name="ddtube_search_field_icon">@dimen/ddtube_icon_s</dimen>
     <dimen name="ddtube_search_field_gap">@dimen/ddtube_space_s</dimen>
+    <dimen name="ddtube_search_clear_size">40dp</dimen>
     <!-- DDTube: player title block at the top of the screen. The bottom padding is
          generous on purpose: it is what the top scrim fades out across, so the
          gradient ends well clear of the text. -->

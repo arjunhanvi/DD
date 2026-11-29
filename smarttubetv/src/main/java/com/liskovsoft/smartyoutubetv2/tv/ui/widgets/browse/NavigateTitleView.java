@@ -64,6 +64,8 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
     private DateTimeView mGlobalDate;
     private DDTubeSearchFieldView mSearchFieldView;
     private SearchOrbView mMicView;
+    /** DDTube: Home carries a search bar at the top; other destinations do not. */
+    private boolean mHomeSearch;
     private boolean mInitDone;
     private int mFlags = FULL_VIEW_VISIBLE;
     private int mIconWidth;
@@ -162,8 +164,9 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         // DDTube: with the account and Search in the navigation rail, the top bar
         // carries only the DDTube lockup (title_badge).
         boolean railIdentity = com.liskovsoft.smartyoutubetv2.common.misc.DDTubeFlags.RAIL_IDENTITY_ENABLED;
-        mSearchFieldView.setVisibility(railIdentity ? View.GONE : mSearchVisibility);
-        mMicView.setVisibility(railIdentity ? View.GONE : mSearchVisibility);
+        boolean hideSearch = railIdentity && !mHomeSearch;
+        mSearchFieldView.setVisibility(hideSearch ? View.GONE : mSearchVisibility);
+        mMicView.setVisibility(hideSearch ? View.GONE : mSearchVisibility);
 
         if (mIsAccountViewEnabled) {
             mAccountView.setVisibility(railIdentity ? View.GONE : mSearchVisibility);
@@ -185,6 +188,22 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         if (mIsGlobalClockEnabled) {
             mGlobalDate.setVisibility(mBrandingVisibility);
         }
+    }
+
+    /**
+     * DDTube: show the search bar (field and mic) at the top of Home. It opens the same
+     * Search screen as the sidebar's Search row. Other destinations keep only the lockup.
+     */
+    public void setHomeSearchEnabled(boolean enabled) {
+        if (mHomeSearch == enabled || mSearchFieldView == null) {
+            mHomeSearch = enabled;
+            return;
+        }
+        mHomeSearch = enabled;
+        boolean railIdentity = com.liskovsoft.smartyoutubetv2.common.misc.DDTubeFlags.RAIL_IDENTITY_ENABLED;
+        int visibility = railIdentity && !enabled ? View.GONE : mSearchVisibility;
+        mSearchFieldView.setVisibility(visibility);
+        mMicView.setVisibility(visibility);
     }
 
     private void init() {
@@ -255,8 +274,8 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         // updateComponentsVisibility(). This runs on every preference change, so it
         // must not put them back in the top bar.
         boolean railIdentity = com.liskovsoft.smartyoutubetv2.common.misc.DDTubeFlags.RAIL_IDENTITY_ENABLED;
-        mSearchFieldView.setVisibility(railIdentity ? View.GONE : View.VISIBLE);
-        mMicView.setVisibility(railIdentity ? View.GONE : View.VISIBLE);
+        mSearchFieldView.setVisibility(railIdentity && !mHomeSearch ? View.GONE : View.VISIBLE);
+        mMicView.setVisibility(railIdentity && !mHomeSearch ? View.GONE : View.VISIBLE);
         mAccountView.setVisibility(!railIdentity && mIsAccountViewEnabled ? View.VISIBLE : View.GONE);
         mLanguageView.setVisibility(mIsLanguageViewEnabled ? View.VISIBLE : View.GONE);
         mGlobalClock.setVisibility(mIsGlobalClockEnabled ? View.VISIBLE : View.GONE);

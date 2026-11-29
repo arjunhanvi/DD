@@ -31,26 +31,6 @@
                   android:layout_height="wrap_content"
                   android:orientation="horizontal"
                   android:layout_gravity="center_vertical|start">
-        <!-- DDTube: the microphone. YouTube TV puts a separate round mic button
-             immediately left of the search field, and it goes straight into voice
-             search rather than opening the keyboard first. Kept as a plain
-             SearchOrbView subclass so it keeps leanback's focus handling; it uses the
-             DDTube flat focus inversion shared with the search screen. -->
-        <androidx.leanback.widget.DDTubeCircleOrbView
-            android:id="@+id/ddtube_mic_orb"
-            android:visibility="gone"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:transitionGroup="true"
-            android:layout_gravity="center_vertical|start"
-            android:layout_marginEnd="@dimen/ddtube_mic_gap"
-            android:layout_marginRight="@dimen/ddtube_mic_gap"
-            android:nextFocusRight="@id/title_orb"
-            app:searchOrbIcon="@drawable/lb_ic_search_mic"
-            app:searchOrbColor="@color/ddtube_search_field"
-            app:searchOrbBrightColor="@color/ddtube_search_field_focused"
-            app:searchOrbIconColor="@color/ddtube_text_secondary" />
-
         <!-- DDTube: a wide "Search" field in place of leanback's red circular orb.
              Keeps the id title_orb so TitleView still treats it as the search
              affordance and BrowseFragment's search click listener still reaches it. -->
@@ -60,9 +40,30 @@
             android:layout_width="wrap_content"
             android:transitionGroup="true"
             android:layout_gravity="center_vertical|start"
-            android:nextFocusLeft="@id/ddtube_mic_orb"
-            android:nextFocusRight="@id/account_orb"
+            android:nextFocusRight="@id/ddtube_mic_orb"
             android:visibility="gone" />
+
+        <!-- DDTube: the microphone, immediately right of the search field on Home
+             (search icon, placeholder, mic). It goes straight into voice search
+             rather than opening the keyboard first. Kept as a plain
+             SearchOrbView subclass so it keeps leanback's focus handling; it uses the
+             DDTube flat focus inversion shared with the search screen. -->
+        <androidx.leanback.widget.DDTubeCircleOrbView
+            android:id="@+id/ddtube_mic_orb"
+            android:visibility="gone"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:transitionGroup="true"
+            android:layout_gravity="center_vertical|start"
+            android:layout_marginStart="@dimen/ddtube_mic_gap"
+            android:layout_marginLeft="@dimen/ddtube_mic_gap"
+            android:nextFocusLeft="@id/title_orb"
+            android:nextFocusRight="@id/account_orb"
+            app:searchOrbIcon="@drawable/lb_ic_search_mic"
+            app:searchOrbColor="@color/ddtube_search_field"
+            app:searchOrbBrightColor="@color/ddtube_search_field_focused"
+            app:searchOrbIconColor="@color/ddtube_text_secondary" />
+
 
         <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.search.LongClickSearchOrbView
             android:id="@+id/account_orb"

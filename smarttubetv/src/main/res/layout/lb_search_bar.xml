@@ -127,6 +127,8 @@
                     android:cursorVisible="true"
                     android:layout_toEndOf="@+id/ddtube_search_glyph"
                     android:layout_toRightOf="@+id/ddtube_search_glyph"
+                    android:layout_toStartOf="@+id/ddtube_search_clear"
+                    android:layout_toLeftOf="@+id/ddtube_search_clear"
                     android:editable="true"
                     android:background="@null"
                     android:fontFamily="sans-serif"
@@ -141,5 +143,22 @@
                     android:textCursorDrawable="@drawable/search_bar_cursor"
                     android:hint="@string/lb_search_bar_hint"
                     android:textSize="@dimen/lb_search_bar_text_size"/>
+        <!-- DDTube: clears the current text; shown only while there is text. -->
+        <ImageView
+                android:id="@+id/ddtube_search_clear"
+                android:layout_width="@dimen/ddtube_search_clear_size"
+                android:layout_height="@dimen/ddtube_search_clear_size"
+                android:layout_alignParentEnd="true"
+                android:layout_alignParentRight="true"
+                android:layout_centerVertical="true"
+                android:layout_marginEnd="@dimen/ddtube_search_field_gap"
+                android:layout_marginRight="@dimen/ddtube_search_field_gap"
+                android:padding="8dp"
+                android:background="@drawable/ddtube_search_clear_bg"
+                android:src="@drawable/ddtube_ic_clear"
+                android:focusable="true"
+                android:focusableInTouchMode="false"
+                android:visibility="gone"
+                android:contentDescription="@string/ddtube_search_clear" />
     </RelativeLayout>
 </merge>

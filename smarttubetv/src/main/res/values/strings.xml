@@ -149,4 +149,7 @@
     <string name="ddtube_page_error">Could not load this right now. Check the connection and try again.</string>
     <string name="ddtube_page_retry">Try again</string>
     <string name="ddtube_page_sign_in">Sign in</string>
+    <string name="ddtube_search_placeholder">Search videos, channels and playlists</string>
+    <string name="ddtube_search_recent_videos">Recently watched</string>
+    <string name="ddtube_search_clear">Clear search</string>
 </resources>

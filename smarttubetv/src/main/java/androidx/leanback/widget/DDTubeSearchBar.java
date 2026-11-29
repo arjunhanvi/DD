@@ -34,6 +34,46 @@ public class DDTubeSearchBar extends SearchBar {
         super(context, attrs, defStyle);
     }
 
+    @Override
+    protected void onFinishInflate() {
+        super.onFinishInflate(); // binds mSearchTextEditor
+        setupClearButton();
+    }
+
+    /**
+     * DDTube: the clear button inside the field. Shown only while there is text;
+     * clearing goes through the editor, so the fragment sees an empty query and brings
+     * back recent searches and recently watched.
+     */
+    private void setupClearButton() {
+        View clear = findViewById(R.id.ddtube_search_clear);
+        if (clear == null || mSearchTextEditor == null) {
+            return;
+        }
+        clear.setOnClickListener(v -> {
+            mSearchTextEditor.setText("");
+            mSearchTextEditor.requestFocus();
+        });
+        mSearchTextEditor.addTextChangedListener(new android.text.TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(android.text.Editable s) {
+                boolean hasText = s != null && s.length() > 0;
+                if (!hasText && clear.hasFocus()) {
+                    mSearchTextEditor.requestFocus();
+                }
+                clear.setVisibility(hasText ? View.VISIBLE : View.GONE);
+            }
+        });
+    }
+
     /**
      * SmartTube's SearchSupportFragment replaces the editor's focus listener (to
      * control when the keyboard appears), so SearchBar's own updateUi call on editor
@@ -98,6 +138,12 @@ public class DDTubeSearchBar extends SearchBar {
         ImageView glyph = findViewById(R.id.ddtube_search_glyph);
         if (glyph != null) {
             glyph.setColorFilter(typing ? content : hint);
+        }
+
+        ImageView clear = findViewById(R.id.ddtube_search_clear);
+        if (clear != null) {
+            clear.setColorFilter(typing || clear.isFocused()
+                    ? ContextCompat.getColor(context, R.color.ddtube_background) : content);
         }
     }
 }

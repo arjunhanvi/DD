@@ -16,11 +16,13 @@ import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService;
 import com.liskovsoft.smartyoutubetv2.common.app.models.search.MediaServiceSearchTagProvider;
 import com.liskovsoft.smartyoutubetv2.common.app.models.search.vineyard.Tag;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.SearchPresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.CrashRestorer;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SearchData;
+import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.adapter.VideoGroupObjectAdapter;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.ShortsCardPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.VideoCardPresenter;
@@ -30,13 +32,19 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.vineyard.SearchTagsFragm
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
 import java.lang.ref.WeakReference;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.Map;
 
 public class SearchTagsFragment extends SearchTagsFragmentBase {
     private static final String TAG = SearchTagsFragment.class.getSimpleName();
     private SearchPresenter mSearchPresenter;
     private Map<Integer, VideoGroupObjectAdapter> mSearchGroupAdapters;
+    private static final int RECENT_VIDEOS_GROUP_ID = "ddtube_recent_videos".hashCode();
+    private static final int RECENT_VIDEOS_MAX = 20;
     private String mSearchQuery;
     private String mNewQuery;
     private VideoCardPresenter mCardPresenter;
@@ -188,6 +196,11 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
     public boolean onQueryTextChange(String newQuery) {
         loadSearchTags(newQuery);
 
+        // DDTube: clearing the field brings back the recently watched row.
+        if (TextUtils.isEmpty(newQuery) && mSearchQuery != null) {
+            clearSearch();
+        }
+
         // Commit on voice input.
         // Note, that voice detection is far from ideal and may results duplicate search loading.
         if (isVoiceQuery(newQuery)) {
@@ -314,6 +327,63 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
             // Move selection to the top
             getRowsSupportFragment().setSelectedPosition(0);
         }
+    }
+
+    /**
+     * DDTube: "Recently watched" on the empty Search screen - real videos from this
+     * device's playback history (VideoStateService), newest first. Nothing is shown
+     * when there is no history. Search results replace the row (ACTION_REPLACE).
+     */
+    private void showRecentVideos() {
+        if (getContext() == null) {
+            return;
+        }
+
+        VideoGroupObjectAdapter existing = mSearchGroupAdapters.get(RECENT_VIDEOS_GROUP_ID);
+        if (existing != null && containsAdapter(existing)) {
+            return;
+        }
+        mSearchGroupAdapters.remove(RECENT_VIDEOS_GROUP_ID);
+
+        List<Video> videos = recentVideos(VideoStateService.instance(getContext()).getStates(), RECENT_VIDEOS_MAX);
+
+        if (videos.isEmpty()) {
+            return;
+        }
+
+        VideoGroup group = VideoGroup.from(videos);
+        group.setId(RECENT_VIDEOS_GROUP_ID);
+        group.setTitle(getString(R.string.ddtube_search_recent_videos));
+        update(group);
+    }
+
+    @Override
+    protected void onSearchTagsLoaded(String query) {
+        // DDTube: the empty screen reads recent searches, then recently watched.
+        if (TextUtils.isEmpty(query) && TextUtils.isEmpty(getSearchBarText())) {
+            showRecentVideos();
+        }
+    }
+
+    /** Newest first, one card per video, only entries that can be drawn as a card. */
+    static List<Video> recentVideos(List<VideoStateService.State> states, int max) {
+        List<Video> result = new ArrayList<>();
+        if (states == null) {
+            return result;
+        }
+        Set<String> seen = new HashSet<>();
+        for (int i = states.size() - 1; i >= 0 && result.size() < max; i--) {
+            VideoStateService.State state = states.get(i);
+            Video video = state != null ? state.video : null;
+            if (video == null || video.videoId == null || TextUtils.isEmpty(video.getTitle())
+                    || !seen.add(video.videoId)) {
+                continue;
+            }
+            Video copy = Video.from(video);
+            copy.setGroup(null);
+            result.add(copy);
+        }
+        return result;
     }
 
     private boolean isRecognitionAvailable() {

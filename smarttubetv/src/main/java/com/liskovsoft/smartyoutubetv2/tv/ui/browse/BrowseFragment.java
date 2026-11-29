@@ -185,6 +185,7 @@ public class BrowseFragment extends DDTubeRailBrowseSupportFragment implements B
         mSectionFragmentFactory = new BrowseSectionFragmentFactory(
                 (row) -> {
                     focusOnContentIfNeeded();
+                    updateHomeSearch();
                     mBrowsePresenter.onSectionFocused(getSelectedHeaderId());
                 }
         );
@@ -266,8 +267,17 @@ public class BrowseFragment extends DDTubeRailBrowseSupportFragment implements B
         });
     }
 
+    /** DDTube: the search bar at the top belongs to Home only. */
+    private void updateHomeSearch() {
+        View title = getTitleView();
+        if (title instanceof com.liskovsoft.smartyoutubetv2.tv.ui.widgets.browse.NavigateTitleView) {
+            ((com.liskovsoft.smartyoutubetv2.tv.ui.widgets.browse.NavigateTitleView) title)
+                    .setHomeSearchEnabled(getSelectedHeaderId() == MediaGroup.TYPE_HOME);
+        }
+    }
+
     private int getSelectedHeaderId() {
-        if (getSelectedPosition() >= mSectionRowAdapter.size()) {
+        if (getSelectedPosition() < 0 || getSelectedPosition() >= mSectionRowAdapter.size()) {
             return -1;
         }
 
@@ -934,6 +944,15 @@ public class BrowseFragment extends DDTubeRailBrowseSupportFragment implements B
                 }
             }
 
+            // DDTube: UP that leaves the content (top row, or the empty state's button)
+            // goes to the Home search bar when it is on screen.
+            if (direction == View.FOCUS_UP && !inHeaders && !inTitle && title != null) {
+                View field = title.findViewById(R.id.title_orb);
+                if (field != null && field.getVisibility() == View.VISIBLE && field.isShown()) {
+                    return field;
+                }
+            }
+
             if (direction == View.FOCUS_DOWN && inTitle && mRowsContainer != null) {
                 return mRowsContainer;
             }
@@ -1093,6 +1112,7 @@ public class BrowseFragment extends DDTubeRailBrowseSupportFragment implements B
         mIsFragmentCreated = false;
 
         restoreRailFocusAfterResume();
+        updateHomeSearch();
     }
 
     /**

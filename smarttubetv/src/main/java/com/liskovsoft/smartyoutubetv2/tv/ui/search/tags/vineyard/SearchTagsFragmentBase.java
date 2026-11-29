@@ -215,9 +215,19 @@ public abstract class SearchTagsFragmentBase extends SearchSupportFragment
             } else {
                 attachAdapter(0, adapter);
             }
+            onSearchTagsLoaded(query);
             // Same suggestions in the keyboard
             //displayCompletions(toCompletions(results));
         });
+    }
+
+    /**
+     * DDTube: called once the chips row for {@code query} is attached. Rows that belong
+     * below the chips are added here; added earlier, the chips would be inserted above
+     * them and shift leanback's selection, scrolling the list up behind the bar.
+     */
+    protected void onSearchTagsLoaded(String query) {
+        // NOP
     }
 
     private List<String> toCompletions(List<Tag> results) {

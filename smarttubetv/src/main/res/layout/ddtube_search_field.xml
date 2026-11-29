@@ -46,7 +46,7 @@
             android:ellipsize="end"
             android:textSize="@dimen/ddtube_text_button"
             android:textColor="@color/ddtube_text_secondary"
-            android:text="@string/title_search" />
+            android:text="@string/ddtube_search_placeholder" />
 
     </LinearLayout>
 
