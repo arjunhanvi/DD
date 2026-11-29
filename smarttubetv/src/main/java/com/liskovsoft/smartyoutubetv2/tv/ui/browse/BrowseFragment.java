@@ -309,7 +309,7 @@ public class BrowseFragment extends DDTubeRailBrowseSupportFragment implements B
             FragmentTransaction ft = getChildFragmentManager().beginTransaction();
             ft.replace(R.id.scale_frame, fragment);
             //mFocusOnContent = !isShowingHeaders(); // Fix focus lost when error fragment shown and sidebar is hidden
-            mFocusOnContent = hasFocus(); // Maintain focus
+            mFocusOnContent = hasFocus() || mPendingHomeFocus; // Maintain focus
             // DDTube: before the user has touched the rail (app launch), an empty or
             // error page takes focus itself. Otherwise focus fell to the first
             // focusable view on screen - the account row at the top of the rail.
@@ -400,10 +400,20 @@ public class BrowseFragment extends DDTubeRailBrowseSupportFragment implements B
      * Usually called after header transition or fragment transaction
      */
     private void focusOnContentIfNeeded() {
-        if (mFocusOnContent) {
+        if (mFocusOnContent || mPendingHomeFocus) {
             focusOnContent();
+            // mPendingHomeFocus is kept: an empty Home rows grid takes focus and then
+            // drops it when the empty-state page replaces it. It ends on the next key.
             mFocusOnContent = false;
         }
+    }
+
+    /** DDTube: BACK asked for Home's content to be focused once it is attached. */
+    private boolean mPendingHomeFocus;
+
+    /** DDTube: any key the user presses supersedes a pending Home focus. */
+    public void onUserKeyDown() {
+        mPendingHomeFocus = false;
     }
 
     private boolean hasFocus() {
@@ -619,52 +629,63 @@ public class BrowseFragment extends DDTubeRailBrowseSupportFragment implements B
      *       The page underneath is left exactly as it was.</li>
      *   <li>Focus in the rail, on any destination but Home: go Home, close the rail and
      *       focus Home's content.</li>
-     *   <li>Rail open on Home: not handled, so the activity's normal exit behaviour
-     *       (double-back by default) applies.</li>
+     *   <li>Rail open on Home: close the rail onto Home's content.</li>
      * </ol>
+     * The decision itself is {@link com.liskovsoft.smartyoutubetv2.common.misc.DDTubeBackPolicy}.
      *
      * @return true if BACK was consumed.
      */
     public boolean handleBack() {
-        if (!DDTubeFlags.NAV_RAIL_ENABLED || getView() == null) {
+        if (getView() == null) {
             return false;
         }
 
         View focused = getView().findFocus();
         androidx.leanback.widget.VerticalGridView grid = getHeadersGrid();
+        int homeIndex = findHomeIndex();
 
-        if (!isInsideHeaders(focused)) {
-            if (grid != null && grid.getChildCount() > 0) {
+        com.liskovsoft.smartyoutubetv2.common.misc.DDTubeBackPolicy.Action action =
+                com.liskovsoft.smartyoutubetv2.common.misc.DDTubeBackPolicy.onBack(
+                        DDTubeFlags.NAV_RAIL_ENABLED,
+                        isInsideHeaders(focused),
+                        grid != null && grid.getChildCount() > 0,
+                        homeIndex >= 0,
+                        homeIndex >= 0 && getSelectedPosition() == homeIndex);
+
+        switch (action) {
+            case OPEN_SIDEBAR:
                 mRailUsed = true;
                 return grid.requestFocus();
-            }
-            return false;
-        }
-
-        int homeIndex = indexOf(MediaGroup.TYPE_HOME);
-        if (homeIndex < 0) {
-            return false;
-        }
-
-        if (getSelectedPosition() != homeIndex) {
-            setSelectedPosition(homeIndex);
-            if (grid != null) {
+            case GO_HOME:
+                // Home's page is attached asynchronously (its rows, or an empty-state page
+                // that replaces them). mPendingHomeFocus stays set until Home's content
+                // actually holds focus, or the user presses another key - state, not a timer.
+                mPendingHomeFocus = true;
+                mFocusOnContent = true;
+                setSelectedPosition(homeIndex);
                 grid.setSelectedPosition(homeIndex);
+                return true;
+            case FOCUS_HOME_CONTENT:
+                focusOnContent();
+                return true;
+            case NOT_HANDLED:
+            default:
+                return false;
+        }
+    }
+
+    /** Position of Home in the destination list, or -1. */
+    private int findHomeIndex() {
+        if (mSectionRowAdapter == null) {
+            return -1;
+        }
+        for (int i = 0; i < mSectionRowAdapter.size(); i++) {
+            Object row = mSectionRowAdapter.get(i);
+            if (row instanceof PageRow && ((PageRow) row).getHeaderItem().getId() == MediaGroup.TYPE_HOME) {
+                return i;
             }
-            // The Home page is swapped in asynchronously; move focus once it is there.
-            mHandler.postDelayed(this::focusOnContent, 400);
-            mHandler.postDelayed(this::focusOnContent, 1200);
-            return true;
         }
-
-        // Rail open with Home already selected but focus on the account row or Search:
-        // close the rail onto Home's content rather than exiting.
-        if (grid == null || !grid.hasFocus()) {
-            focusOnContent();
-            return true;
-        }
-
-        return false;
+        return -1;
     }
 
     // ------------------------------------------------------------------ rail identity
