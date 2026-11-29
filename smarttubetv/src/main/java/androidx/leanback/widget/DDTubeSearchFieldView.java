@@ -56,6 +56,26 @@ public class DDTubeSearchFieldView extends SearchOrbView {
         applyFocusState(false);
     }
 
+    /**
+     * DDTube: the field keeps its own colours. BrowseFragment applies the brand
+     * "search affordance" colour (yellow) to the title's search view on every resume;
+     * on this field that painted the whole pill yellow after returning from Search.
+     */
+    @Override
+    public void setOrbColors(Colors colors) {
+        Context context = getContext();
+        super.setOrbColors(new Colors(
+                ContextCompat.getColor(context, R.color.ddtube_search_field),
+                ContextCompat.getColor(context, R.color.ddtube_search_field_focused),
+                ContextCompat.getColor(context, R.color.ddtube_text_secondary)));
+        applyFocusState(hasFocus());
+    }
+
+    @Override
+    public void setOrbColor(int color) {
+        applyFocusState(hasFocus());
+    }
+
     @Override
     int getLayoutResourceId() {
         return R.layout.ddtube_search_field;

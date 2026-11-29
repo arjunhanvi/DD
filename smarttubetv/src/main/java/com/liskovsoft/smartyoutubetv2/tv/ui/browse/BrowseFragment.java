@@ -591,13 +591,25 @@ public class BrowseFragment extends DDTubeRailBrowseSupportFragment implements B
      * there already). Returns true when it opened or will open; false if the feed
      * never arrived, in which case the caller moves focus into the section instead.
      */
+    /** DDTube: what had focus when the screen was left (player, Search, Settings). */
+    private java.lang.ref.WeakReference<View> mFocusBeforePause;
+
     private void restoreRailFocusAfterResume() {
-        // DDTube: coming back from the player (BACK from a Short opened from the rail)
-        // the rail should be open on that destination, not on the account row that
-        // Android picks as the first focusable view.
+        // DDTube: coming back (from the player, Search or a settings screen) focus goes
+        // back to what had it when the screen was left - the Home search bar, a rail
+        // row, a card - not to the account row that Android picks as the first
+        // focusable view.
         if (DDTubeFlags.NAV_RAIL_ENABLED) {
             mHandler.postDelayed(() -> {
-                View focused = getView() != null ? getView().findFocus() : null;
+                View root = getView();
+                View focused = root != null ? root.findFocus() : null;
+                View previous = mFocusBeforePause != null ? mFocusBeforePause.get() : null;
+                if (previous != null && previous != focused && androidx.core.view.ViewCompat.isAttachedToWindow(previous)
+                        && previous.isShown() && (focused == null || focused == mRailAccount)) {
+                    if (previous.requestFocus()) {
+                        return;
+                    }
+                }
                 androidx.leanback.widget.VerticalGridView grid = getHeadersGrid();
                 if (focused != null && focused == mRailAccount && grid != null && grid.getChildCount() > 0) {
                     grid.requestFocus();
@@ -1117,6 +1129,8 @@ public class BrowseFragment extends DDTubeRailBrowseSupportFragment implements B
     @Override
     public void onPause() {
         super.onPause();
+        View focused = getView() != null ? getView().findFocus() : null;
+        mFocusBeforePause = focused != null ? new java.lang.ref.WeakReference<>(focused) : null;
 
         if (!mIsFragmentCreated) {
             mBrowsePresenter.onViewPaused();
