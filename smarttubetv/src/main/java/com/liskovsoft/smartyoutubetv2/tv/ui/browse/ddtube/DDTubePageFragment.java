@@ -357,6 +357,15 @@ public abstract class DDTubePageFragment extends Fragment implements BrowseSuppo
             mStateAction.setVisibility(View.GONE);
         }
         mState.setVisibility(View.VISIBLE);
+        // A page with nothing to select (signed out, no subscriptions): the empty
+        // selector must not hold focus; the state's button takes it if focus was here.
+        if (mSelectorAdapter.size() == 0) {
+            boolean hadFocus = getView() != null && getView().hasFocus();
+            mSelector.setVisibility(View.GONE);
+            if (hadFocus && mStateAction.getVisibility() == View.VISIBLE) {
+                mStateAction.requestFocus();
+            }
+        }
     }
 
     private void hideState() {
