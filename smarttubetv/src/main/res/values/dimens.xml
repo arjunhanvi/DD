@@ -71,7 +71,9 @@
          and does NOT reflow when the rail expands: the expanded labels are drawn
          over the rows instead, which is how the official TV app behaves and what
          keeps expansion free of any measure/layout pass. -->
-    <dimen name="ddtube_nav_rail_collapsed_width">72dp</dimen>
+    <!-- DDTube: the rail is a temporary panel. Collapsed it takes no space at all;
+         content gets the whole screen and the rail opens on LEFT or BACK. -->
+    <dimen name="ddtube_nav_rail_collapsed_width">0dp</dimen>
     <!-- Expanded panel width. Reference: content starts ~8% collapsed and
          ~27% expanded; on a 960dp-wide TV that is ~77dp and ~259dp. -->
     <dimen name="ddtube_nav_rail_expanded_width">240dp</dimen>
@@ -223,8 +225,8 @@
            rail 260 + row inset 14                            = 274dp = 548 px (content, expanded) -->
     <dimen name="ddtube_nav_rail_grid_inset">16dp</dimen>
     <dimen name="ddtube_nav_row_spacing">4dp</dimen>
-    <dimen name="ddtube_content_inset">14dp</dimen>
-    <dimen name="ddtube_content_start">86dp</dimen>
+    <dimen name="ddtube_content_inset">48dp</dimen>
+    <dimen name="ddtube_content_start">48dp</dimen>
 
     <!-- Leanback zooms the selected header row by 1.2x. The reference does not. -->
     <item name="lb_browse_header_select_scale" format="float" type="dimen">1.0</item>
@@ -291,4 +293,27 @@
     <dimen name="ddtube_empty_message_width">520dp</dimen>
     <dimen name="ddtube_text_empty">17sp</dimen>
     <dimen name="ddtube_empty_button_height">40dp</dimen>
+
+    <!-- DDTube Shorts panel (ddtube_shorts_panel.xml): starts 1320 px, right of the video. -->
+    <dimen name="ddtube_shorts_panel_width">260dp</dimen>
+    <dimen name="ddtube_shorts_panel_margin_end">40dp</dimen>
+    <dimen name="ddtube_shorts_panel_margin_bottom">56dp</dimen>
+    <dimen name="ddtube_shorts_avatar">32dp</dimen>
+    <dimen name="ddtube_shorts_subscribe_height">32dp</dimen>
+    <dimen name="ddtube_shorts_action_size">40dp</dimen>
+    <dimen name="ddtube_shorts_action_inset">10dp</dimen>
+    <dimen name="ddtube_text_shorts_title">18sp</dimen>
+
+    <!-- DDTube Library / Subscriptions page (ddtube_page.xml). -->
+    <dimen name="ddtube_page_top_padding">88dp</dimen>
+    <dimen name="ddtube_page_start">48dp</dimen>
+    <dimen name="ddtube_text_page_header">20sp</dimen>
+    <dimen name="ddtube_page_state_margin">56dp</dimen>
+    <dimen name="ddtube_tile_height">52dp</dimen>
+    <dimen name="ddtube_tile_min_width">176dp</dimen>
+    <dimen name="ddtube_tile_radius">10dp</dimen>
+    <dimen name="ddtube_tile_gap">12dp</dimen>
+    <dimen name="ddtube_chip_width">104dp</dimen>
+    <dimen name="ddtube_chip_avatar_frame">76dp</dimen>
+    <dimen name="ddtube_chip_avatar">68dp</dimen>
 </resources>

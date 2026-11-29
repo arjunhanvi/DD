@@ -483,4 +483,18 @@
         <item name="android:textSize">@dimen/ddtube_text_meta</item>
         <item name="android:textColor">@color/ddtube_on_surface_muted</item>
     </style>
+
+    <!-- DDTube: circular action in the Shorts panel; white when focused. -->
+    <style name="Widget.DDTube.ShortsAction">
+        <item name="android:layout_width">@dimen/ddtube_shorts_action_size</item>
+        <item name="android:layout_height">@dimen/ddtube_shorts_action_size</item>
+        <item name="android:layout_marginEnd">@dimen/ddtube_space_s</item>
+        <item name="android:layout_marginRight">@dimen/ddtube_space_s</item>
+        <item name="android:padding">@dimen/ddtube_shorts_action_inset</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="android:focusable">true</item>
+        <item name="android:clickable">true</item>
+        <item name="android:background">@drawable/ddtube_control_button_bg</item>
+        <item name="android:tint">@color/ddtube_content_on_surface</item>
+    </style>
 </resources>

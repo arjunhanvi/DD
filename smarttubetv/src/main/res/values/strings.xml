@@ -126,4 +126,27 @@
 
     <!-- DDTube: the player's Settings control and its menu title. -->
     <string name="ddtube_player_settings">Settings</string>
+
+    <!-- DDTube Shorts panel -->
+    <string name="ddtube_shorts_subscribe">Subscribe</string>
+    <string name="ddtube_shorts_subscribed">Subscribed</string>
+    <string name="ddtube_shorts_like">Like</string>
+    <string name="ddtube_shorts_dislike">Dislike</string>
+    <string name="ddtube_shorts_comments">Comments</string>
+    <string name="ddtube_shorts_save">Save</string>
+
+    <!-- DDTube Library / Subscriptions -->
+    <string name="ddtube_library_history">History</string>
+    <string name="ddtube_library_liked">Liked videos</string>
+    <string name="ddtube_library_watch_later">Watch later</string>
+    <string name="ddtube_library_playlists">Playlists</string>
+    <string name="ddtube_library_signed_out">Sign in to see your history, liked videos, Watch later and playlists.</string>
+    <string name="ddtube_library_empty">Nothing in %1$s yet.</string>
+    <string name="ddtube_subscriptions_header">Subscriptions · %1$d</string>
+    <string name="ddtube_subscriptions_signed_out">Sign in to see the channels you subscribe to and their latest videos.</string>
+    <string name="ddtube_subscriptions_empty">You are not subscribed to any channels yet.</string>
+    <string name="ddtube_channel_empty">No videos from %1$s to show.</string>
+    <string name="ddtube_page_error">Could not load this right now. Check the connection and try again.</string>
+    <string name="ddtube_page_retry">Try again</string>
+    <string name="ddtube_page_sign_in">Sign in</string>
 </resources>

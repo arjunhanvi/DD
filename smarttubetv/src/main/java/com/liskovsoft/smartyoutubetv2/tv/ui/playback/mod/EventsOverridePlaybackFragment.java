@@ -31,12 +31,22 @@ public class EventsOverridePlaybackFragment extends SurfacePlaybackFragment {
         }
     }
 
+    /** DDTube: return true to consume a key before the player's own handling. */
+    protected boolean onDDTubeKey(KeyEvent event) {
+        return false;
+    }
+
     boolean onInterceptInputEvent(InputEvent event) {
         final boolean controlsHidden = !isControlsOverlayVisible();
         //if (DEBUG) Log.v(TAG, "onInterceptInputEvent hidden " + controlsHidden + " " + event);
         boolean consumeEvent = false;
         int keyCode = KeyEvent.KEYCODE_UNKNOWN;
         int keyAction = 0;
+
+        // DDTube: a subclass may claim a key before the player handles it (Shorts mode).
+        if (event instanceof KeyEvent && onDDTubeKey((KeyEvent) event)) {
+            return true;
+        }
 
         if (event instanceof KeyEvent) {
             keyCode = ((KeyEvent) event).getKeyCode();

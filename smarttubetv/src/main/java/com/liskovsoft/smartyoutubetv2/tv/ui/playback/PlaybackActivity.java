@@ -57,6 +57,13 @@ public class PlaybackActivity extends LeanbackActivity {
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        // DDTube: Shorts keys first (UP/DOWN = previous/next Short, LEFT/RIGHT/OK on the
+        // Shorts panel). The fragment's intercept hook only sees keys while leanback's
+        // control grid holds focus, which it never does in Shorts.
+        if (mPlaybackFragment != null && mPlaybackFragment.handleShortsKey(event)) {
+            return true;
+        }
+
         if (mPlaybackFragment != null) {
             mPlaybackFragment.onDispatchKeyEvent(event);
         }

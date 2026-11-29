@@ -21,6 +21,19 @@ public class BrowseActivity extends LeanbackActivity {
         }
     }
 
+    /**
+     * DDTube: BACK walks the navigation hierarchy (content -> rail -> Home) before the
+     * usual exit behaviour; see BrowseFragment.handleBack().
+     */
+    @Override
+    public void onBackPressed() {
+        androidx.fragment.app.Fragment fragment = getSupportFragmentManager().findFragmentById(R.id.main_frame);
+        if (fragment instanceof BrowseFragment && ((BrowseFragment) fragment).handleBack()) {
+            return;
+        }
+        super.onBackPressed();
+    }
+
     @Override
     protected void initTheme() {
         int browseThemeResId = MainUIData.instance(this).getColorScheme().browseThemeResId;

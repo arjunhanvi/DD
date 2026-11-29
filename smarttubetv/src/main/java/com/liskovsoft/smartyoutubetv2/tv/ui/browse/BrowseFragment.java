@@ -570,6 +570,21 @@ public class BrowseFragment extends DDTubeRailBrowseSupportFragment implements B
         return true;
     }
 
+    private void restoreRailFocusAfterResume() {
+        // DDTube: coming back from the player (BACK from a Short opened from the rail)
+        // the rail should be open on that destination, not on the account row that
+        // Android picks as the first focusable view.
+        if (DDTubeFlags.NAV_RAIL_ENABLED) {
+            mHandler.postDelayed(() -> {
+                View focused = getView() != null ? getView().findFocus() : null;
+                androidx.leanback.widget.VerticalGridView grid = getHeadersGrid();
+                if (focused != null && focused == mRailAccount && grid != null && grid.getChildCount() > 0) {
+                    grid.requestFocus();
+                }
+            }, 300);
+        }
+    }
+
     /** DDTube: plays the first loaded Short; false while the feed is still loading. */
     private boolean openFirstShort() {
         Fragment main = getMainFragment();
@@ -582,6 +597,64 @@ public class BrowseFragment extends DDTubeRailBrowseSupportFragment implements B
         }
         mBrowsePresenter.onVideoItemClicked(first);
         return true;
+    }
+
+    // ------------------------------------------------------------------ BACK hierarchy
+
+    /**
+     * DDTube: the BACK hierarchy, driven by where focus actually is (no timers).
+     *
+     * <ol>
+     *   <li>Focus in a destination's content: open the rail on the current destination.
+     *       The page underneath is left exactly as it was.</li>
+     *   <li>Focus in the rail, on any destination but Home: go Home, close the rail and
+     *       focus Home's content.</li>
+     *   <li>Rail open on Home: not handled, so the activity's normal exit behaviour
+     *       (double-back by default) applies.</li>
+     * </ol>
+     *
+     * @return true if BACK was consumed.
+     */
+    public boolean handleBack() {
+        if (!DDTubeFlags.NAV_RAIL_ENABLED || getView() == null) {
+            return false;
+        }
+
+        View focused = getView().findFocus();
+        androidx.leanback.widget.VerticalGridView grid = getHeadersGrid();
+
+        if (!isInsideHeaders(focused)) {
+            if (grid != null && grid.getChildCount() > 0) {
+                mRailUsed = true;
+                return grid.requestFocus();
+            }
+            return false;
+        }
+
+        int homeIndex = indexOf(MediaGroup.TYPE_HOME);
+        if (homeIndex < 0) {
+            return false;
+        }
+
+        if (getSelectedPosition() != homeIndex) {
+            setSelectedPosition(homeIndex);
+            if (grid != null) {
+                grid.setSelectedPosition(homeIndex);
+            }
+            // The Home page is swapped in asynchronously; move focus once it is there.
+            mHandler.postDelayed(this::focusOnContent, 400);
+            mHandler.postDelayed(this::focusOnContent, 1200);
+            return true;
+        }
+
+        // Rail open with Home already selected but focus on the account row or Search:
+        // close the rail onto Home's content rather than exiting.
+        if (grid == null || !grid.hasFocus()) {
+            focusOnContent();
+            return true;
+        }
+
+        return false;
     }
 
     // ------------------------------------------------------------------ rail identity
@@ -1018,6 +1091,8 @@ public class BrowseFragment extends DDTubeRailBrowseSupportFragment implements B
         }
 
         mIsFragmentCreated = false;
+
+        restoreRailFocusAfterResume();
     }
 
     /**

@@ -410,6 +410,24 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
         return mLeftActionsAdapter;
     }
 
+    // ------------------------------------------------------------------ external triggers
+
+    /**
+     * DDTube: runs a player action by id exactly as a click on its control would -
+     * used by the Shorts panel, which draws its own buttons for the same Actions.
+     */
+    public void clickAction(int actionId) {
+        Action action = mActions.get(actionId);
+        if (action != null) {
+            onActionClicked(action);
+        }
+    }
+
+    /** DDTube: opens the Settings menu (quality and the other player actions). */
+    public void openSettingsMenu() {
+        showSettingsMenu();
+    }
+
     // ------------------------------------------------------------------ Shorts mode
 
     private boolean mShortsMode;
