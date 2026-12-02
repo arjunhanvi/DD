@@ -287,26 +287,21 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
 
         void resetSeekIncrement() {
             mSeekIncrementMs = -1;
+            mSeekStepper.reset();
         }
 
         /**
          * Implement non-linear seek speed<br/>
          * By increasing seek speed by 1.5 every 1 second.
          */
-        long calculateSeekIncrement() {
-            if (mSeekIncrementMs == -1) {
-                mSeekStartTimeMs = System.currentTimeMillis();
-                mSeekIncrementMs = mPlayerData.getSeekIncrementMs();
-            } else {
-                // increase seek speed by 1.5 every 1 second
-                long timePassed = System.currentTimeMillis() - mSeekStartTimeMs;
-                long timeFactor = timePassed / SPEED_INCREASE_PERIOD_MS;
-                if (timeFactor == 1) {
-                    mSeekStartTimeMs = System.currentTimeMillis();
-                    mSeekIncrementMs *= SPEED_INCREASE_FACTOR;
-                }
-            }
+        /** DDTube: 5 s per press, accelerating only while the key is held (SeekStepper). */
+        final com.liskovsoft.smartyoutubetv2.common.misc.SeekStepper mSeekStepper =
+                new com.liskovsoft.smartyoutubetv2.common.misc.SeekStepper();
 
+        long calculateSeekIncrement() {
+            mSeekIncrementMs = mSeekStepper.nextStep(
+                    com.liskovsoft.smartyoutubetv2.common.misc.SeekStepper.baseFromSetting(mPlayerData.getSeekIncrementMs()),
+                    android.os.SystemClock.uptimeMillis());
             return mSeekIncrementMs;
         }
 
@@ -404,7 +399,9 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
                 case PlayerData.SEEK_PREVIEW_CAROUSEL_SLOW:
                     // Calculate thumbs size based on width
                     mThumbsBar.setNumberOfThumbs(-1);
-                    updateProgressInSeek(forward);
+                    // DDTube: step by time, not to the next storyboard thumbnail -
+                    // thumbnails are 10-60 s apart on long videos.
+                    updateProgressInSeekMod(forward);
                     break;
                 case PlayerData.SEEK_PREVIEW_CAROUSEL_FAST:
                     // Calculate thumbs size based on width

@@ -316,7 +316,11 @@
          most obvious place the interface stops looking like one product. -->
     <style name="App.Theme.DDTube.Preferences" parent="App.Theme.Leanback.Preferences">
         <item name="android:fontFamily">sans-serif</item>
-        <item name="android:windowBackground">@color/ddtube_surface</item>
+        <!-- Transparent: the dialog window covers the whole screen, and an opaque
+             background here hid the playing video behind every player menu
+             (Settings, quality, subtitles, comments). The panel paints its own
+             surface colour. -->
+        <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:textColorPrimary">@color/ddtube_text_primary</item>
         <item name="android:textColorSecondary">@color/ddtube_text_secondary</item>
         <item name="android:colorPrimary" tools:targetApi="21">@color/ddtube_surface</item>
