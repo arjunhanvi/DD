@@ -152,7 +152,10 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         // search field and avatar gone (measured on the emulator). If any part of the
         // title is visible, the search controls are too; leanback still hides the
         // whole title when the content scrolls down.
-        mSearchVisibility = (flags & (SEARCH_VIEW_VISIBLE | BRANDING_VIEW_VISIBLE)) != 0
+        // DDTube: the Home search bar belongs to the top of Home. Leanback keeps the
+        // SEARCH flag set on rows below the first one, which left the bar floating over
+        // the thumbnails as Home scrolled; BRANDING is set only at the top.
+        mSearchVisibility = (flags & BRANDING_VIEW_VISIBLE) != 0
                 ? View.VISIBLE : View.INVISIBLE;
 
         mBrandingVisibility = (flags & BRANDING_VIEW_VISIBLE) == BRANDING_VIEW_VISIBLE

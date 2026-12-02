@@ -109,6 +109,7 @@ public class BrowseFragment extends DDTubeRailBrowseSupportFragment implements B
         View root = super.onCreateView(inflater, container, savedInstanceState);
 
         mProgressBarManager.setRootView((ViewGroup) root);
+        addPersistentLogo(root);
 
         return root;
     }
@@ -281,6 +282,42 @@ public class BrowseFragment extends DDTubeRailBrowseSupportFragment implements B
             ((com.liskovsoft.smartyoutubetv2.tv.ui.widgets.browse.NavigateTitleView) title)
                     .setHomeSearchEnabled(getSelectedHeaderId() == MediaGroup.TYPE_HOME);
         }
+    }
+
+    private android.widget.ImageView mLogoOverlay;
+
+    /**
+     * DDTube: the DDTube lockup has a fixed place at the top right of every browse page.
+     * It lived in leanback's title bar, which slides away as rows scroll and is pushed
+     * off screen when the sidebar opens, so the logo kept disappearing. It is now its
+     * own view on the browse frame, unaffected by the title bar or the sidebar.
+     */
+    private void addPersistentLogo(View root) {
+        if (!(root instanceof ViewGroup) || getContext() == null) {
+            return;
+        }
+        int appLogoRes = Helpers.getThemeAttr(getContext(), R.attr.appLogo);
+        if (appLogoRes <= 0) {
+            return;
+        }
+        mLogoOverlay = new android.widget.ImageView(getContext());
+        mLogoOverlay.setImageResource(appLogoRes);
+        mLogoOverlay.setAdjustViewBounds(true);
+        mLogoOverlay.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        mLogoOverlay.setFocusable(false);
+        // A black backing so scrolled row text never shows through the lockup.
+        int pad = getResources().getDimensionPixelSize(R.dimen.ddtube_space_s);
+        mLogoOverlay.setPadding(pad, pad / 2, pad, pad / 2);
+        mLogoOverlay.setBackgroundResource(R.drawable.ddtube_logo_backing);
+        android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                getResources().getDimensionPixelSize(R.dimen.lb_browse_title_icon_height)
+                        + getResources().getDimensionPixelSize(R.dimen.ddtube_space_s),
+                android.view.Gravity.TOP | android.view.Gravity.END);
+        lp.topMargin = getResources().getDimensionPixelSize(R.dimen.ddtube_logo_top);
+        lp.setMarginEnd(getResources().getDimensionPixelSize(R.dimen.ddtube_logo_end));
+        ((ViewGroup) root).addView(mLogoOverlay, lp);
+        updateBadge(); // drop the title bar's copy of the lockup
     }
 
     private int getSelectedHeaderId() {
@@ -1215,6 +1252,9 @@ public class BrowseFragment extends DDTubeRailBrowseSupportFragment implements B
         Drawable bridgeIcon = Utils.getDrawable(getContext(), splashPresenter.getBridgePackageName(), "app_icon");
 
         // Top right corner logo
-        setBadgeDrawable(bridgeIcon != null ? bridgeIcon : appLogoRes > 0 ? ContextCompat.getDrawable(getContext(), appLogoRes) : null);
+        // DDTube: the lockup is the persistent overlay (addPersistentLogo), not the
+        // title bar's badge, so it cannot slide away or be pushed off screen.
+        setBadgeDrawable(bridgeIcon != null ? bridgeIcon : (mLogoOverlay == null && appLogoRes > 0
+                ? ContextCompat.getDrawable(getContext(), appLogoRes) : null));
     }
 }
