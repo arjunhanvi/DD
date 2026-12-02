@@ -1,0 +1,155 @@
+package com.liskovsoft.smartyoutubetv2.common.misc;
+
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+import java.util.TimeZone;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * DDTube: one metadata style everywhere - {@code Channel • 1.2M views • 3 days ago}.
+ *
+ * <p>Some sources (the device's own playback history in particular) carry full counts
+ * and absolute dates ("5,011,901 views", "Oct 25, 2026"). This rewrites only those two
+ * forms and leaves every other part as it is; nothing is added or guessed. Plain Java;
+ * unit-tested.
+ */
+public final class MetadataFormatter {
+    public static final String SEPARATOR = " \u2022 ";
+    private static final Pattern FULL_VIEWS = Pattern.compile("^([\\d.,\\u00a0 ]+)\\s+(views?|watching)$", Pattern.CASE_INSENSITIVE);
+    private static final String[] DATE_FORMATS = {"MMM d, yyyy", "MMMM d, yyyy", "d MMM yyyy"};
+
+    private MetadataFormatter() {
+    }
+
+    /** Rewrites full view counts and absolute dates inside a "a • b • c" line. */
+    public static String normalize(String line, long nowMs) {
+        if (line == null || line.isEmpty()) {
+            return line;
+        }
+        String[] parts = line.split("\\s*\u2022\\s*");
+        List<String> out = new ArrayList<>();
+        for (String part : parts) {
+            String p = part.trim();
+            if (p.isEmpty()) {
+                continue;
+            }
+            String views = compactViews(p);
+            if (views != null) {
+                out.add(views);
+                continue;
+            }
+            String age = relativeAge(p, nowMs);
+            out.add(age != null ? age : p);
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < out.size(); i++) {
+            if (i > 0) {
+                sb.append(SEPARATOR);
+            }
+            sb.append(out.get(i));
+        }
+        return sb.toString();
+    }
+
+    /** "5,011,901 views" to "5M views"; null when the text is not a full count. */
+    public static String compactViews(String text) {
+        Matcher m = FULL_VIEWS.matcher(text.trim());
+        if (!m.matches()) {
+            return null;
+        }
+        String digits = m.group(1).replaceAll("[^0-9]", "");
+        if (digits.isEmpty() || digits.length() > 15) {
+            return null;
+        }
+        long count = Long.parseLong(digits);
+        String unit = m.group(2).toLowerCase(Locale.ROOT);
+        if ("view".equals(unit) || "views".equals(unit)) {
+            unit = count == 1 ? "view" : "views";
+        }
+        return compactNumber(count) + " " + unit;
+    }
+
+    /** 999 -> "999", 1234 -> "1.2K", 12345 -> "12K", 5011901 -> "5M", 1.2e9 -> "1.2B". */
+    public static String compactNumber(long n) {
+        if (n < 1_000) {
+            return String.valueOf(n);
+        }
+        if (n < 1_000_000) {
+            return scaled(n, 1_000) + "K";
+        }
+        if (n < 1_000_000_000) {
+            return scaled(n, 1_000_000) + "M";
+        }
+        return scaled(n, 1_000_000_000) + "B";
+    }
+
+    private static String scaled(long n, long unit) {
+        if (n < 10 * unit) {
+            long tenths = (n * 10) / unit; // truncate, as YouTube does
+            return tenths % 10 == 0 ? String.valueOf(tenths / 10) : (tenths / 10) + "." + (tenths % 10);
+        }
+        return String.valueOf(n / unit);
+    }
+
+    /** "Oct 25, 2026" -> "1 month ago" relative to {@code nowMs}; null if not a date. */
+    public static String relativeAge(String text, long nowMs) {
+        Date date = parseDate(text.trim());
+        if (date == null) {
+            return null;
+        }
+        long days = daysBetween(date.getTime(), nowMs);
+        if (days < 0) {
+            return null; // a future date is not an age
+        }
+        if (days == 0) {
+            return "today";
+        }
+        if (days < 7) {
+            return plural(days, "day");
+        }
+        if (days < 30) {
+            return plural(days / 7, "week");
+        }
+        if (days < 365) {
+            return plural(Math.max(1, days / 30), "month");
+        }
+        return plural(days / 365, "year");
+    }
+
+    private static String plural(long n, String unit) {
+        return n + " " + unit + (n == 1 ? "" : "s") + " ago";
+    }
+
+    private static Date parseDate(String text) {
+        for (String format : DATE_FORMATS) {
+            SimpleDateFormat parser = new SimpleDateFormat(format, Locale.ENGLISH);
+            parser.setLenient(false);
+            parser.setTimeZone(TimeZone.getTimeZone("UTC"));
+            try {
+                Date date = parser.parse(text);
+                if (date != null && parser.format(date).equalsIgnoreCase(text)) {
+                    return date;
+                }
+            } catch (ParseException e) {
+                // try the next form
+            }
+        }
+        return null;
+    }
+
+    private static long daysBetween(long fromMs, long toMs) {
+        Calendar from = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
+        from.setTimeInMillis(fromMs);
+        Calendar to = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
+        to.setTimeInMillis(toMs);
+        long fromDay = from.getTimeInMillis() / 86_400_000L;
+        long toDay = to.getTimeInMillis() / 86_400_000L;
+        return toDay - fromDay;
+    }
+}

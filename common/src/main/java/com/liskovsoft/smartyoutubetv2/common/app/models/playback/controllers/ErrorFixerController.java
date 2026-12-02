@@ -97,7 +97,8 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
                 }
             } else {
                 // Also, some clients like ANDROID_REEL may just hang at start
-                MessageHelpers.showLongMessage(getContext(), "Fixing stalled client...");
+                // DDTube: plain language; the reload below shows the loading indicator.
+                MessageHelpers.showMessage(getContext(), R.string.ddtube_playback_retrying);
                 YouTubeServiceManager.instance().switchNextClientNow();
                 mVideoLoaderController.reloadVideo();
             }

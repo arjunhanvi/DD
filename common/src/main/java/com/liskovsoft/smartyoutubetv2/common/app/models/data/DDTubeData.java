@@ -50,6 +50,12 @@ public final class DDTubeData {
             }
             Video copy = Video.from(video);
             copy.setGroup(null);
+            // Stored entries carry full counts and absolute dates; show them in the
+            // same "1.2M views • 3 days ago" style as everything else.
+            if (copy.secondTitle != null) {
+                copy.secondTitle = com.liskovsoft.smartyoutubetv2.common.misc.MetadataFormatter.normalize(
+                        copy.secondTitle.toString(), System.currentTimeMillis());
+            }
             result.add(copy);
         }
         return result;
