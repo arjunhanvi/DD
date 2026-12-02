@@ -62,6 +62,17 @@ public class DDTubeKeyboardView extends LinearLayout {
 
     private LeftEdgeHandler mLeftEdgeHandler;
 
+    /** Called for DOWN on the bottom row; return true if focus was moved. */
+    public interface BottomEdgeHandler {
+        boolean onBottomEdge();
+    }
+
+    private BottomEdgeHandler mBottomEdgeHandler;
+
+    public void setBottomEdgeHandler(BottomEdgeHandler handler) {
+        mBottomEdgeHandler = handler;
+    }
+
     public void setLeftEdgeHandler(LeftEdgeHandler handler) {
         mLeftEdgeHandler = handler;
     }
@@ -91,14 +102,6 @@ public class DDTubeKeyboardView extends LinearLayout {
         View target = mLastFocused != null && mLastFocused.isShown() ? mLastFocused
                 : (!mCharKeys.isEmpty() ? mCharKeys.get(0) : null);
         return target != null && target.requestFocus();
-    }
-
-    /** DOWN from the bottom row goes to the results below (not to the suggestions). */
-    public void setBottomRowNextFocusDownId(int id) {
-        LinearLayout bottom = (LinearLayout) getChildAt(getChildCount() - 1);
-        for (int i = 0; bottom != null && i < bottom.getChildCount(); i++) {
-            bottom.getChildAt(i).setNextFocusDownId(id);
-        }
     }
 
     private void build() {
@@ -205,6 +208,14 @@ public class DDTubeKeyboardView extends LinearLayout {
     /** The remote's DEL key (some remotes have one) deletes a character too. */
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        if (event.getKeyCode() == KeyEvent.KEYCODE_DPAD_DOWN && event.getAction() == KeyEvent.ACTION_DOWN
+                && mBottomEdgeHandler != null) {
+            View focused = findFocus();
+            if (focused != null && focused.getParent() == getChildAt(getChildCount() - 1)
+                    && mBottomEdgeHandler.onBottomEdge()) {
+                return true;
+            }
+        }
         if (event.getKeyCode() == KeyEvent.KEYCODE_DPAD_LEFT && event.getAction() == KeyEvent.ACTION_DOWN
                 && mLeftEdgeHandler != null) {
             View focused = findFocus();

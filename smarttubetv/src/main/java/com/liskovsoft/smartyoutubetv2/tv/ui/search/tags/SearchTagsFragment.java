@@ -242,11 +242,11 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
             androidx.leanback.widget.VerticalGridView grid = getRowsSupportFragment().getVerticalGridView();
             // Results start right under the upper panel (or at the top while it is hidden).
             grid.setWindowAlignmentOffset(getResources().getDimensionPixelSize(R.dimen.ddtube_search_results_align));
-            if (grid.getId() == View.NO_ID) {
-                grid.setId(View.generateViewId());
-            }
+            // DOWN from the keyboard's bottom row enters the results. The grid itself
+            // is not focusable (leanback), so a nextFocusDown id is ignored; move focus
+            // into its rows directly.
             if (mKeyboard != null) {
-                mKeyboard.setBottomRowNextFocusDownId(grid.getId());
+                mKeyboard.setBottomEdgeHandler(() -> grid.getChildCount() > 0 && grid.requestFocus());
             }
             // UP from the first row of results brings back the field and the keyboard.
             grid.setOnKeyInterceptListener(event -> {
