@@ -16,6 +16,6 @@ public class HighQualityAction extends Action {
 
         setIcon(uncoloredDrawable);
         setLabel1(context.getString(
-                R.string.playback_settings));
+                R.string.action_high_quality)); // DDTube: name what it opens first
     }
 }

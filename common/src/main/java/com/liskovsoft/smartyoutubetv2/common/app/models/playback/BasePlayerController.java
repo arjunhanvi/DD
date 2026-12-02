@@ -372,7 +372,11 @@ public abstract class BasePlayerController implements PlayerEventListener {
     }
 
     protected void fitVideoIntoDialog() {
-        if (getPlayer() == null) {
+        // DDTube: the menu panel sits over the playing video; the video is not
+        // re-zoomed to fit beside it. Resizing the surface while a menu opened left
+        // the picture black on the emulator (and, per reports, on TVs) until the next
+        // keyframe - the "blank video behind settings" problem.
+        if (getPlayer() == null || com.liskovsoft.smartyoutubetv2.common.misc.DDTubeFlags.NAV_RAIL_ENABLED) {
             return;
         }
 
