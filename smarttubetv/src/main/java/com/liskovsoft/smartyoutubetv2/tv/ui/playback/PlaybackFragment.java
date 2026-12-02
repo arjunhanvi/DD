@@ -215,6 +215,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         if (isOverlayShown()) {
             setBackgroundResource(isSuggestionsShown() ? R.drawable.player_background_suggestions : R.drawable.player_background_controls);
         }
+        // DDTube: the title and metadata belong to the controls; with the suggestion
+        // shelves scrolled up they would sit underneath the shelf headings.
+        if (mTitleGroup != null) {
+            mTitleGroup.setAlpha(isSuggestionsShown() ? 0f : 1f);
+        }
     }
 
     // NOTE: depending of SDK version Start/Stop may be called with delay (SDK_INT > 23) or not called at all (PIP/Dialogs)!
@@ -260,6 +265,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
         showHideWidgets(true); // PIP mode fix
         blockEngine(false); // reset bg mode
+        restoreShortsActionFocus(); // DDTube: back from Comments/Save/More
         //ExoPlayerInitializer.enableAudioFocus(mPlayer, true); // Restore focus after PIP
     }
 
@@ -1818,6 +1824,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         View more = root.findViewById(R.id.ddtube_shorts_more);
         if (more != null) {
             more.setOnClickListener(v -> {
+                mLastShortsAction = new java.lang.ref.WeakReference<>(v);
                 if (mPlayerGlue != null) {
                     mPlayerGlue.openSettingsMenu();
                 }
@@ -1831,11 +1838,50 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             return;
         }
         view.setOnClickListener(v -> {
+            mLastShortsAction = new java.lang.ref.WeakReference<>(v);
             if (mPlayerGlue != null) {
                 mPlayerGlue.clickAction(actionId);
             }
         });
         view.setOnFocusChangeListener(this::onShortsActionFocus);
+    }
+
+    /** DDTube: the Shorts action that opened a menu (Comments, Save, More); refocused on return. */
+    private java.lang.ref.WeakReference<View> mLastShortsAction;
+
+    /**
+     * DDTube: some entry points (Search results, history, playlists) do not mark a
+     * Short as one. The stream itself does: a vertical video of at most three minutes
+     * is a Short, so it switches to the same Shorts viewer the Shorts page uses -
+     * one shared mode, whichever screen opened it.
+     */
+    @Override
+    protected void onVideoSizeChanged(int width, int height) {
+        super.onVideoSizeChanged(width, height);
+        Video video = getVideo();
+        if (video == null || mShortsMode || width <= 0 || height <= width) {
+            return;
+        }
+        long durationMs = mExoPlayerController != null ? mExoPlayerController.getDurationMs() : -1;
+        if (durationMs <= 0) {
+            durationMs = video.getDurationMs();
+        }
+        if (durationMs > 0 && durationMs <= SHORTS_MAX_DURATION_MS) {
+            video.isShorts = true;
+            updateShortsPanel(video);
+            if (mPlayerGlue != null) {
+                mPlayerGlue.setVideo(video);
+            }
+        }
+    }
+
+    private static final long SHORTS_MAX_DURATION_MS = 3 * 60 * 1000 + 1000;
+
+    private void restoreShortsActionFocus() {
+        View last = mLastShortsAction != null ? mLastShortsAction.get() : null;
+        if (mShortsMode && mShortsPanelEngaged && last != null && last.isShown()) {
+            last.post(last::requestFocus);
+        }
     }
 
     /** The focused round action is named underneath the row; nothing is labelled otherwise. */

@@ -183,7 +183,7 @@
          Derived from the reference recording: the field measures ~316dp x ~28dp
          on a 1920x1080 / 320dpi panel. The height is rounded up to 36dp so the
          label keeps its ascender room at the Manrope sizes used here. -->
-    <dimen name="ddtube_search_field_width">520dp</dimen>
+    <dimen name="ddtube_search_field_width">360dp</dimen>
     <dimen name="ddtube_search_field_height">44dp</dimen>
     <dimen name="ddtube_search_field_radius">@dimen/ddtube_radius_pill</dimen>
     <dimen name="ddtube_search_field_padding_h">18dp</dimen>
@@ -330,4 +330,17 @@
     <dimen name="ddtube_update_section_text">16sp</dimen>
     <dimen name="ddtube_update_meta_text">15sp</dimen>
     <dimen name="ddtube_update_progress_height">8dp</dimen>
+    <!-- DDTube: Search screen and its keyboard -->
+    <dimen name="ddtube_kb_width">440dp</dimen>
+    <dimen name="ddtube_kb_key_height">40dp</dimen>
+    <dimen name="ddtube_kb_gap">6dp</dimen>
+    <dimen name="ddtube_kb_text">17sp</dimen>
+    <dimen name="ddtube_search_top_padding_top">28dp</dimen>
+    <dimen name="ddtube_search_column_gap">40dp</dimen>
+    <dimen name="ddtube_suggestion_height">36dp</dimen>
+    <dimen name="ddtube_search_results_align">84dp</dimen>
+    <dimen name="ddtube_suggestion_text">17sp</dimen>
+    <dimen name="ddtube_suggestions_label_text">13sp</dimen>
+    <dimen name="ddtube_logo_top">36dp</dimen>
+    <dimen name="ddtube_logo_end">88dp</dimen>
 </resources>

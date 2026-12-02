@@ -212,8 +212,64 @@ def update():
     i.save('ddtube_nav_update.png')
 
 
+def comments():
+    i = Icon()
+    i.rrect(3, 4, 21, 17, 3)
+    i.line([(8, 17), (8, 21), (12.5, 17)])  # tail
+    i.dot(8, 10.5, 1.3)
+    i.dot(12, 10.5, 1.3)
+    i.dot(16, 10.5, 1.3)
+    i.save('ddtube_action_comments.png')
+
+
+def save():
+    i = Icon()
+    i.line([(3, 6), (15, 6)])
+    i.line([(3, 11), (15, 11)])
+    i.line([(3, 16), (10, 16)])
+    i.line([(18, 12.5), (18, 20.5)])
+    i.line([(14, 16.5), (22, 16.5)])
+    i.save('ddtube_action_save.png')
+
+
+def more():
+    i = Icon()
+    for y in (5, 12, 19):
+        i.dot(12, y, 1.9)
+    i.save('ddtube_action_more.png')
+
+
+def gallery():
+    i = Icon()
+    i.rrect(3, 4, 21, 20, 2.5)
+    i.line([(5.5, 17), (10, 11.5), (13.5, 15), (15.5, 13), (18.5, 17)])
+    i.circle(15.5, 8.5, 1.6)
+    i.save('ddtube_nav_gallery.png')
+
+
+def gallery_videos():
+    i = Icon()
+    i.rrect(3, 5, 21, 19, 2.5)
+    i.fill(play(12.4, 12, 6))
+    i.save('ddtube_gallery_videos.png')
+
+
+def gallery_albums():
+    i = Icon()
+    i.rrect(6, 3, 21, 18, 2)
+    i.line([(3, 7), (3, 21), (17, 21)])
+    i.line([(8.5, 15), (12, 10.5), (14.5, 13.5), (16, 12), (18.5, 15)])
+    i.save('ddtube_gallery_albums.png')
+
+
+def gallery_folders():
+    i = Icon()
+    i.line([(3, 6.5), (3, 19), (21, 19), (21, 8.5), (11.5, 8.5), (9.5, 5.5), (3, 5.5), (3, 6.5)])
+    i.save('ddtube_gallery_folders.png')
+
+
 print('DDTube navigation icons')
-for f in (home, search, shorts, subscriptions, library, music, live, settings, avatar, history, watch_later, liked, playlists, update):
+for f in (home, search, shorts, subscriptions, library, music, live, settings, avatar, history, watch_later, liked, playlists, update, comments, save, more, gallery, gallery_videos, gallery_albums, gallery_folders):
     f()
 
 # Review sheet (not shipped): every icon on black and on the white selected pill.

@@ -89,12 +89,19 @@ public class VideoStateController extends BasePlayerController {
         // "restart this one". Pass straight on to the loader whenever the Shorts feed
         // has a previous item; only at the first Short does UP fall back to restarting.
         Video current = getVideo();
-        if (current != null && current.belongsToShortsGroup()) {
+        if (current != null && (current.isShorts || current.belongsToShortsGroup())) {
             SuggestionsController suggestions = getController(SuggestionsController.class);
             if (suggestions != null && suggestions.getPrevious() != null) {
                 saveState();
                 return false;
             }
+            // First Short of the feed: UP restarts it - there is no previous Short.
+            if (getPlayer() != null) {
+                getPlayer().setPositionMs(0);
+                getPlayer().setPlayWhenReady(true);
+                mRestoreLiveEdge = false;
+            }
+            return true;
         }
 
         // Seek to the start on prev

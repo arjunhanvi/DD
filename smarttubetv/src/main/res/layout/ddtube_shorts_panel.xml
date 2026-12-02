@@ -114,15 +114,15 @@
         android:orientation="horizontal">
 
         <ImageView android:id="@+id/ddtube_shorts_like" style="@style/Widget.DDTube.ShortsAction"
-            android:src="@drawable/lb_ic_thumb_up" android:contentDescription="@string/ddtube_shorts_like" />
-        <ImageView android:id="@+id/ddtube_shorts_dislike" style="@style/Widget.DDTube.ShortsAction"
+            android:src="@drawable/ddtube_nav_liked" android:contentDescription="@string/ddtube_shorts_like" />
+        <ImageView android:visibility="gone" android:id="@+id/ddtube_shorts_dislike" style="@style/Widget.DDTube.ShortsAction"
             android:src="@drawable/lb_ic_thumb_down" android:contentDescription="@string/ddtube_shorts_dislike" />
         <ImageView android:id="@+id/ddtube_shorts_comments" style="@style/Widget.DDTube.ShortsAction"
-            android:src="@drawable/action_chat" android:contentDescription="@string/ddtube_shorts_comments" />
+            android:src="@drawable/ddtube_action_comments" android:contentDescription="@string/ddtube_shorts_comments" />
         <ImageView android:id="@+id/ddtube_shorts_save" style="@style/Widget.DDTube.ShortsAction"
-            android:src="@drawable/action_playlist_add" android:contentDescription="@string/ddtube_shorts_save" />
+            android:src="@drawable/ddtube_action_save" android:contentDescription="@string/ddtube_shorts_save" />
         <ImageView android:id="@+id/ddtube_shorts_more" style="@style/Widget.DDTube.ShortsAction"
-            android:src="@drawable/lb_ic_more" android:contentDescription="@string/ddtube_player_settings" />
+            android:src="@drawable/ddtube_action_more" android:contentDescription="@string/ddtube_shorts_more" />
     </LinearLayout>
 
     <TextView

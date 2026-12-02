@@ -3,4 +3,5 @@
 
     <!-- DDTube: the player's Settings control (see PlayerSettingsAction). -->
     <item name="action_ddtube_player_settings" type="id"/>
+    <item name="ddtube_key_kind" type="id" />
 </resources>

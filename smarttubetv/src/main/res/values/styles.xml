@@ -305,8 +305,14 @@
         <item name="playbackControlsIconHighlightColor">@color/ddtube_accent</item>
         <item name="cardProgressStyle">@style/ProgressBarHorizontal.DDTube</item>
         <item name="shelfBackground">@color/ddtube_background</item>
-        <item name="cardDefaultBackground">@color/ddtube_card</item>
-        <item name="cardSelectedBackground">@color/ddtube_card_selected</item>
+        <!-- Same card treatment as the browse pages: no filled card body (the old
+             white focused block with dark text was the SmartTube look); focus is
+             the white outline round the thumbnail. -->
+        <item name="cardDefaultBackground">@android:color/transparent</item>
+        <item name="cardSelectedBackground">@android:color/transparent</item>
+        <item name="rowHeaderStyle">@style/Widget.DDTube.Row.Header</item>
+        <item name="imageCardViewTitleStyle">@style/Widget.DDTube.ImageCardView.Title</item>
+        <item name="imageCardViewContentStyle">@style/Widget.DDTube.ImageCardView.Content</item>
         <item name="android:colorAccent" tools:targetApi="21">@color/ddtube_accent</item>
     </style>
 

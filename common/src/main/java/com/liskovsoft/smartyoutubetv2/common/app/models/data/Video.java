@@ -676,8 +676,14 @@ public final class Video {
         return belongsToGroup(MediaGroup.TYPE_SHORTS);
     }
 
+    /**
+     * DDTube: a Short that sits in a feed of Shorts - the Shorts page, a Home shelf, or
+     * any Shorts row (Search, a channel). The Shorts viewer walks that feed with
+     * UP/DOWN, whichever screen the Short was opened from.
+     */
     public boolean belongsToShortsGroup() {
-        return isShorts && (belongsToShorts() || belongsToHome());
+        return isShorts && (belongsToShorts() || belongsToHome()
+                || (getGroup() != null && getGroup().isShorts()));
     }
 
     public boolean belongsToSearch() {
