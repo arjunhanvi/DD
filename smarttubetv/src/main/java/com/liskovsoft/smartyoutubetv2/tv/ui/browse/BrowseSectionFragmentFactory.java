@@ -82,6 +82,9 @@ public class BrowseSectionFragmentFactory extends BrowseSupportFragment.Fragment
             case BrowseSection.TYPE_DDTUBE_SUBSCRIPTIONS:
                 fragment = new com.liskovsoft.smartyoutubetv2.tv.ui.browse.ddtube.SubscriptionsFragment();
                 break;
+            case BrowseSection.TYPE_DDTUBE_GALLERY:
+                fragment = new com.liskovsoft.smartyoutubetv2.tv.ui.browse.ddtube.GalleryFragment();
+                break;
             case BrowseSection.TYPE_ERROR:
                 fragment = new ErrorDialogFragment((ErrorFragmentData) ((SectionHeaderItem) header).getSection().getData());
                 break;

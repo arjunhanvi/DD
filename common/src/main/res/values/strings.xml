@@ -767,6 +767,8 @@
 
     <!-- DDTube navigation rail -->
     <string name="ddtube_header_library">Library</string>
+    <string name="ddtube_header_gallery">Gallery</string>
+    <string name="ddtube_playback_retrying">Video was slow to start. Trying again…</string>
     <string name="ddtube_header_live">Live</string>
     <string name="ddtube_rail_search">Search</string>
     <string name="ddtube_rail_sign_in">Sign in</string>

@@ -14,6 +14,7 @@ public class BrowseSection {
     /** DDTube: pages that load their own data (category or channel selector + shelf). */
     public static final int TYPE_DDTUBE_LIBRARY = 6;
     public static final int TYPE_DDTUBE_SUBSCRIPTIONS = 7;
+    public static final int TYPE_DDTUBE_GALLERY = 8;
     private static final int MAX_TITLE_LENGTH_CHARS = 30;
     private final int mId;
     private String mTitle;

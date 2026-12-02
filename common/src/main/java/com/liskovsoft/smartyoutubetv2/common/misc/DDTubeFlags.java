@@ -121,4 +121,7 @@ public final class DDTubeFlags {
      * SidebarService's reserved range and clear of every MediaGroup.TYPE_* value.
      */
     public static final int SECTION_LIBRARY = 90;
+
+    /** DDTube Gallery (personal photos and videos from connected storage). */
+    public static final int SECTION_GALLERY = 91;
 }

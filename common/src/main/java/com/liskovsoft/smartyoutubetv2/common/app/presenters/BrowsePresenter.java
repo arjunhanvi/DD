@@ -204,6 +204,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         // DDTube: Library - History followed by the account's playlist rows (Watch
         // later, Liked videos and the user's own playlists, as YouTube returns them).
         mSectionsMapping.put(DDTubeFlags.SECTION_LIBRARY, new BrowseSection(DDTubeFlags.SECTION_LIBRARY, getContext().getString(R.string.ddtube_header_library), BrowseSection.TYPE_DDTUBE_LIBRARY, R.drawable.ddtube_nav_library, true));
+        mSectionsMapping.put(DDTubeFlags.SECTION_GALLERY, new BrowseSection(DDTubeFlags.SECTION_GALLERY, getContext().getString(R.string.ddtube_header_gallery), BrowseSection.TYPE_DDTUBE_GALLERY, R.drawable.ddtube_nav_gallery, false));
         mSectionsMapping.put(MediaGroup.TYPE_HISTORY, new BrowseSection(MediaGroup.TYPE_HISTORY, getContext().getString(R.string.header_history), BrowseSection.TYPE_GRID, R.drawable.icon_history, true));
         mSectionsMapping.put(MediaGroup.TYPE_BLOCKED_CHANNELS,
                 new BrowseSection(MediaGroup.TYPE_BLOCKED_CHANNELS, getContext().getString(R.string.header_blocked_channels), BrowseSection.TYPE_GRID, R.drawable.icon_blocked_channels, false));
@@ -701,6 +702,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                 break;
             case BrowseSection.TYPE_DDTUBE_LIBRARY:
             case BrowseSection.TYPE_DDTUBE_SUBSCRIPTIONS:
+            case BrowseSection.TYPE_DDTUBE_GALLERY:
                 // DDTube pages load their own data (LibraryFragment, SubscriptionsFragment).
                 getView().showProgressBar(false);
                 break;

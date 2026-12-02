@@ -248,6 +248,7 @@ public class SidebarService implements ProfileChangeListener {
         mDefaultSections.put(R.string.header_shorts, MediaGroup.TYPE_SHORTS);
         mDefaultSections.put(R.string.header_subscriptions, MediaGroup.TYPE_SUBSCRIPTIONS);
         mDefaultSections.put(R.string.ddtube_header_library, DDTubeFlags.SECTION_LIBRARY);
+        mDefaultSections.put(R.string.ddtube_header_gallery, DDTubeFlags.SECTION_GALLERY);
         mDefaultSections.put(R.string.header_music, MediaGroup.TYPE_MUSIC);
         mDefaultSections.put(R.string.ddtube_header_live, MediaGroup.TYPE_LIVE);
         mDefaultSections.put(R.string.header_notifications, MediaGroup.TYPE_NOTIFICATIONS);
@@ -271,6 +272,7 @@ public class SidebarService implements ProfileChangeListener {
             MediaGroup.TYPE_SHORTS,
             MediaGroup.TYPE_SUBSCRIPTIONS,
             DDTubeFlags.SECTION_LIBRARY,
+            DDTubeFlags.SECTION_GALLERY,
             MediaGroup.TYPE_MUSIC,
             MediaGroup.TYPE_LIVE,
             MediaGroup.TYPE_SETTINGS
@@ -291,7 +293,7 @@ public class SidebarService implements ProfileChangeListener {
     private void migrateToDDTubeRail() {
         android.content.SharedPreferences migrations =
                 mContext.getSharedPreferences("ddtube_migrations", Context.MODE_PRIVATE);
-        if (migrations.getBoolean("rail_v1", false)) {
+        if (migrations.getBoolean("rail_v2", false)) {
             return;
         }
 
@@ -308,7 +310,7 @@ public class SidebarService implements ProfileChangeListener {
         mBootSectionId = MediaGroup.TYPE_HOME;
         persistState();
 
-        migrations.edit().putBoolean("rail_v1", true).apply();
+        migrations.edit().putBoolean("rail_v1", true).putBoolean("rail_v2", true).apply();
     }
 
     private void cleanupPinnedItems() {
