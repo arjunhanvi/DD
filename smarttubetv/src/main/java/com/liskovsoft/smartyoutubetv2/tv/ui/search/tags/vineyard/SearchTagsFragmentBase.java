@@ -208,13 +208,9 @@ public abstract class SearchTagsFragmentBase extends SearchSupportFragment
         String query = adapter.getAdapterOptions().get(PaginationAdapter.KEY_TAG);
         mSearchTagsProvider.search(query, results -> {
             adapter.addAllItems(results);
-            // DDTube: with an empty query the chips are the search history, so
-            // they get a heading; while typing they are suggestions and stand alone.
-            if (TextUtils.isEmpty(query) && results != null && !results.isEmpty() && getContext() != null) {
-                attachAdapter(0, new HeaderItem(getContext().getString(R.string.ddtube_recent_searches)), adapter);
-            } else {
-                attachAdapter(0, adapter);
-            }
+            // DDTube: suggestions and recent searches live in the Search screen's left
+            // column (onSearchTags), not as a row among the results.
+            onSearchTags(query, results);
             onSearchTagsLoaded(query);
             // Same suggestions in the keyboard
             //displayCompletions(toCompletions(results));
@@ -227,6 +223,11 @@ public abstract class SearchTagsFragmentBase extends SearchSupportFragment
      * them and shift leanback's selection, scrolling the list up behind the bar.
      */
     protected void onSearchTagsLoaded(String query) {
+        // NOP
+    }
+
+    /** DDTube: the recent searches (empty query) or suggestions for {@code query}. */
+    protected void onSearchTags(String query, List<Tag> tags) {
         // NOP
     }
 

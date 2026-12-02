@@ -39,10 +39,64 @@
             android:paddingStart="@dimen/ddtube_nav_rail_collapsed_width"
             android:paddingLeft="@dimen/ddtube_nav_rail_collapsed_width" />
 
-    <androidx.leanback.widget.DDTubeSearchBar
-            android:id="@+id/lb_search_bar"
-            android:layout_marginTop="@dimen/lb_search_bar_padding_top"
+    <!-- DDTube: the upper half of Search. Left column: the field (with mic, clear,
+         settings and search) and the suggestions / recent searches. Right column:
+         DDTube's own keyboard. It hides while focus is in the results below and
+         returns on UP from the first result row (SearchTagsFragment). -->
+    <LinearLayout
+            android:id="@+id/ddtube_search_top"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:clipChildren="false" />
+            android:orientation="horizontal"
+            android:background="@color/ddtube_background"
+            android:paddingTop="@dimen/ddtube_search_top_padding_top"
+            android:paddingBottom="@dimen/ddtube_space_m"
+            android:paddingEnd="@dimen/ddtube_content_start"
+            android:paddingRight="@dimen/ddtube_content_start"
+            android:clipChildren="false">
+
+        <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:clipChildren="false">
+
+            <androidx.leanback.widget.DDTubeSearchBar
+                    android:id="@+id/lb_search_bar"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:clipChildren="false" />
+
+            <TextView
+                    android:id="@+id/ddtube_search_suggestions_label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ddtube_space_m"
+                    android:layout_marginStart="@dimen/ddtube_content_start"
+                    android:layout_marginLeft="@dimen/ddtube_content_start"
+                    android:textAllCaps="true"
+                    android:letterSpacing="0.06"
+                    android:textColor="@color/ddtube_on_surface_muted"
+                    android:textSize="@dimen/ddtube_suggestions_label_text"
+                    android:visibility="gone" />
+
+            <LinearLayout
+                    android:id="@+id/ddtube_search_suggestions"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ddtube_space_xs"
+                    android:layout_marginStart="@dimen/ddtube_content_start"
+                    android:layout_marginLeft="@dimen/ddtube_content_start"
+                    android:layout_marginEnd="@dimen/ddtube_search_column_gap"
+                    android:layout_marginRight="@dimen/ddtube_search_column_gap"
+                    android:orientation="vertical" />
+        </LinearLayout>
+
+        <com.liskovsoft.smartyoutubetv2.tv.ui.search.keyboard.DDTubeKeyboardView
+                android:id="@+id/ddtube_search_keyboard"
+                android:layout_width="@dimen/ddtube_kb_width"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ddtube_space_xs" />
+    </LinearLayout>
 </FrameLayout>

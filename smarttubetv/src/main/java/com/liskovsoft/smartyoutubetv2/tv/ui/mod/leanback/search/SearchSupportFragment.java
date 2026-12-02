@@ -799,6 +799,11 @@ public class SearchSupportFragment extends Fragment {
         }
     }
 
+    /** DDTube: typing on the integrated keyboard - new results must not take focus. */
+    protected void clearQueryComplete() {
+        mStatus &= ~QUERY_COMPLETE;
+    }
+
     protected void selectAllText() {
         if (mSearchTextEditor != null) {
             mSearchTextEditor.selectAll();

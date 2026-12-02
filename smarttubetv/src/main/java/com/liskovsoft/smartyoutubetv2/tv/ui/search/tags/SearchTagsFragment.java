@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.search.tags;
 
 import android.os.Bundle;
+import android.view.View;
 import android.speech.SpeechRecognizer;
 import android.text.TextUtils;
 
@@ -102,6 +103,225 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
     public void onDestroy() {
         super.onDestroy();
         mSearchPresenter.onViewDestroyed();
+    }
+
+    // ------------------------------------------------------------------ DDTube Search screen
+
+    private static final long LIVE_RESULTS_DELAY_MS = 900;
+    private View mTopPanel;
+    private View mResultsFrame;
+    private com.liskovsoft.smartyoutubetv2.tv.ui.search.keyboard.DDTubeKeyboardView mKeyboard;
+    private android.widget.LinearLayout mSuggestions;
+    private android.widget.TextView mSuggestionsLabel;
+    private androidx.leanback.widget.SearchBar mBar;
+    private android.widget.EditText mEditor;
+    private final android.os.Handler mLiveHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable mLiveResults = () -> {
+        String query = getSearchBarText().trim();
+        if (!query.isEmpty()) {
+            loadSearchResult(query);
+        }
+    };
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        setupDDTubeSearch(view);
+    }
+
+    /**
+     * DDTube: Search is one screen whichever entry point opened it. The field never
+     * takes focus, so the Android keyboard never opens; DDTube's keyboard types into
+     * it. Suggestions and recent searches sit under the field, results below.
+     */
+    private void setupDDTubeSearch(View root) {
+        mTopPanel = root.findViewById(R.id.ddtube_search_top);
+        mResultsFrame = root.findViewById(R.id.lb_results_frame);
+        mKeyboard = root.findViewById(R.id.ddtube_search_keyboard);
+        mSuggestions = root.findViewById(R.id.ddtube_search_suggestions);
+        mSuggestionsLabel = root.findViewById(R.id.ddtube_search_suggestions_label);
+        mBar = root.findViewById(R.id.lb_search_bar);
+        mEditor = root.findViewById(R.id.lb_search_text_editor);
+        if (mTopPanel == null || mKeyboard == null || mBar == null || mEditor == null) {
+            return;
+        }
+
+        mEditor.setFocusable(false);
+        mEditor.setFocusableInTouchMode(false);
+        if (android.os.Build.VERSION.SDK_INT >= 21) {
+            mEditor.setShowSoftInputOnFocus(false);
+        }
+        setKeyboardAutoShowEnabled(false);
+
+        mKeyboard.setListener(new com.liskovsoft.smartyoutubetv2.tv.ui.search.keyboard.DDTubeKeyboardView.Listener() {
+            @Override
+            public void onText(String text) {
+                typeQuery(getSearchBarText() + text);
+            }
+
+            @Override
+            public void onBackspace() {
+                String query = getSearchBarText();
+                if (!query.isEmpty()) {
+                    typeQuery(query.substring(0, query.length() - 1));
+                }
+            }
+
+            @Override
+            public void onClear() {
+                typeQuery("");
+            }
+
+            @Override
+            public void onSearch() {
+                String query = getSearchBarText().trim();
+                if (!query.isEmpty()) {
+                    mLiveHandler.removeCallbacks(mLiveResults);
+                    submitQuery(query);
+                }
+            }
+        });
+
+        // LEFT from the keyboard: the suggestion on that level, else the field controls.
+        mKeyboard.setLeftEdgeHandler(row -> {
+            int count = mSuggestions.getChildCount();
+            if (row > 0 && count > 0) {
+                return mSuggestions.getChildAt(Math.min(row - 1, count - 1)).requestFocus();
+            }
+            View orb = mBar.findViewById(R.id.lb_search_bar_search_orb);
+            return orb != null && orb.requestFocus();
+        });
+
+        // The panel steps aside while focus is in the results, and comes back on UP.
+        mTopPanel.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> updateResultsOffset());
+        root.getViewTreeObserver().addOnGlobalFocusChangeListener((oldFocus, newFocus) -> {
+            boolean inResults = isInside(newFocus, mResultsFrame);
+            int visibility = inResults ? View.GONE : View.VISIBLE;
+            if (mTopPanel.getVisibility() != visibility) {
+                mTopPanel.setVisibility(visibility);
+                updateResultsOffset();
+            }
+        });
+    }
+
+    private void updateResultsOffset() {
+        if (mResultsFrame == null || mTopPanel == null) {
+            return;
+        }
+        int top = mTopPanel.getVisibility() == View.VISIBLE ? mTopPanel.getHeight() : 0;
+        if (mResultsFrame.getPaddingTop() != top) {
+            mResultsFrame.setPadding(mResultsFrame.getPaddingLeft(), top,
+                    mResultsFrame.getPaddingRight(), mResultsFrame.getPaddingBottom());
+        }
+    }
+
+    private static boolean isInside(View view, View parent) {
+        for (View v = view; v != null && parent != null; v = v.getParent() instanceof View ? (View) v.getParent() : null) {
+            if (v == parent) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Text typed on DDTube's keyboard: update the field, suggestions, and (after a pause) results. */
+    private void typeQuery(String query) {
+        clearQueryComplete(); // new results must not pull focus off the keyboard
+        mBar.setSearchQuery(query);
+        mEditor.setSelection(mEditor.getText().length());
+        mLiveHandler.removeCallbacks(mLiveResults);
+        if (!query.trim().isEmpty()) {
+            mLiveHandler.postDelayed(mLiveResults, LIVE_RESULTS_DELAY_MS);
+        }
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        if (getRowsSupportFragment() != null && getRowsSupportFragment().getVerticalGridView() != null) {
+            androidx.leanback.widget.VerticalGridView grid = getRowsSupportFragment().getVerticalGridView();
+            // Results start right under the upper panel (or at the top while it is hidden).
+            grid.setWindowAlignmentOffset(getResources().getDimensionPixelSize(R.dimen.ddtube_search_results_align));
+            if (grid.getId() == View.NO_ID) {
+                grid.setId(View.generateViewId());
+            }
+            if (mKeyboard != null) {
+                mKeyboard.setBottomRowNextFocusDownId(grid.getId());
+            }
+            // UP from the first row of results brings back the field and the keyboard.
+            grid.setOnKeyInterceptListener(event -> {
+                if (event.getAction() == android.view.KeyEvent.ACTION_DOWN
+                        && event.getKeyCode() == android.view.KeyEvent.KEYCODE_DPAD_UP
+                        && grid.getSelectedPosition() <= 0 && mKeyboard != null) {
+                    mTopPanel.setVisibility(View.VISIBLE);
+                    updateResultsOffset();
+                    return mKeyboard.focusKeys();
+                }
+                return false;
+            });
+        }
+    }
+
+    @Override
+    public void focusOnSearchField() {
+        if (mKeyboard != null && mKeyboard.focusKeys()) {
+            return;
+        }
+        super.focusOnSearchField();
+    }
+
+    @Override
+    protected void onSearchTags(String query, List<Tag> tags) {
+        if (mSuggestions == null || getContext() == null) {
+            return;
+        }
+        mSuggestions.removeAllViews();
+        int count = tags != null ? Math.min(tags.size(), 4) : 0;
+        mSuggestionsLabel.setText(TextUtils.isEmpty(query) ? R.string.ddtube_recent_searches : R.string.ddtube_search_suggestions);
+        mSuggestionsLabel.setVisibility(count > 0 ? View.VISIBLE : View.GONE);
+        for (int i = 0; i < count; i++) {
+            Tag tag = tags.get(i);
+            android.widget.TextView item = new android.widget.TextView(getContext());
+            android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                    getResources().getDimensionPixelSize(R.dimen.ddtube_suggestion_height));
+            item.setLayoutParams(lp);
+            item.setGravity(android.view.Gravity.CENTER_VERTICAL);
+            int padding = getResources().getDimensionPixelSize(R.dimen.ddtube_space_m);
+            item.setPadding(padding, 0, padding, 0);
+            item.setText(tag.tag);
+            item.setSingleLine(true);
+            item.setEllipsize(TextUtils.TruncateAt.END);
+            item.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, getResources().getDimension(R.dimen.ddtube_suggestion_text));
+            item.setTextColor(androidx.core.content.ContextCompat.getColorStateList(getContext(), R.color.ddtube_content_on_surface));
+            item.setBackgroundResource(R.drawable.ddtube_suggestion_bg);
+            item.setFocusable(true);
+            item.setClickable(true);
+            item.setOnClickListener(v -> {
+                mLiveHandler.removeCallbacks(mLiveResults);
+                mBar.setSearchQuery(tag.tag);
+                submitQuery(tag.tag);
+            });
+            item.setOnKeyListener((v, keyCode, event) -> {
+                if (event.getAction() == android.view.KeyEvent.ACTION_DOWN
+                        && keyCode == android.view.KeyEvent.KEYCODE_DPAD_RIGHT && mKeyboard != null) {
+                    return mKeyboard.focusKeys();
+                }
+                return false;
+            });
+            mSuggestions.addView(item);
+        }
+        // DOWN from the field's controls goes into the list.
+        View first = mSuggestions.getChildCount() > 0 ? mSuggestions.getChildAt(0) : null;
+        if (first != null) {
+            first.setId(View.generateViewId());
+            for (int id : new int[]{R.id.lb_search_bar_speech_orb, R.id.lb_search_bar_search_orb, R.id.search_settings_orb}) {
+                View orb = mBar.findViewById(id);
+                if (orb != null) {
+                    orb.setNextFocusDownId(first.getId());
+                }
+            }
+        }
     }
 
     @Override
