@@ -50,8 +50,8 @@
             android:id="@id/messageText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="sans-serif-condensed"
-            android:lineSpacingMultiplier="0.9"
+            android:fontFamily="sans-serif"
+            android:lineSpacingMultiplier="1.1"
             android:maxLines="50" />
 
         <TextView

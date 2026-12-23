@@ -29,4 +29,5 @@
     <color name="ddtube_outline_focus">#FFFFFF</color>
     <color name="ddtube_outline_subtle">#303030</color>
 
+    <color name="ddtube_comment_focused">#33FFFFFF</color>
 </resources>

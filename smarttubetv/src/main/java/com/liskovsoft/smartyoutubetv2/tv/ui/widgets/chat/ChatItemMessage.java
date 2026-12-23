@@ -42,14 +42,25 @@ public class ChatItemMessage implements IMessage {
         ChatItemMessage message = new ChatItemMessage();
         message.mId = commentItem.getId();
         if (commentItem.getMessage() != null && !commentItem.getMessage().trim().isEmpty()) {
-            CharSequence header = ServiceHelper.combineItems(
-                    " " + Video.TERTIARY_TEXT_DELIM + " ",
-                    commentItem.getAuthorName(),
-                    commentItem.getLikeCount() != null ? String.format("%s %s", commentItem.getLikeCount(), Helpers.THUMB_UP) : null,
-                    commentItem.getPublishedDate(),
+            // DDTube: name, then a muted date; the comment; then a small muted line with
+            // likes and replies. No emoji, no invented values: missing parts are left out.
+            int muted = androidx.core.content.ContextCompat.getColor(context, R.color.ddtube_on_surface_muted);
+            String delim = " " + Video.TERTIARY_TEXT_DELIM + " ";
+            CharSequence date = commentItem.getPublishedDate();
+            CharSequence header = Utils.bold(commentItem.getAuthorName() != null ? commentItem.getAuthorName() : "");
+            if (!TextUtils.isEmpty(date)) {
+                header = TextUtils.concat(header, small(Utils.color(delim + date, muted)));
+            }
+            String likes = commentItem.getLikeCount();
+            CharSequence footer = ServiceHelper.combineItems(delim,
+                    !TextUtils.isEmpty(likes) && !"0".equals(likes)
+                            ? context.getResources().getQuantityString(R.plurals.ddtube_comment_likes, "1".equals(likes) ? 1 : 2, likes) : null,
                     commentItem.getReplyCount(),
-                    commentItem.isLiked() ? String.format("(%s)", context.getString(R.string.you_liked)) : null);
-            message.mText = TextUtils.concat(Utils.bold(header), "\n", Utils.createSmallNewLine(), commentItem.getMessage());
+                    commentItem.isLiked() ? context.getString(R.string.you_liked) : null);
+            message.mText = TextUtils.concat(header, "\n", commentItem.getMessage());
+            if (!TextUtils.isEmpty(footer)) {
+                message.mText = TextUtils.concat(message.mText, "\n", small(Utils.color(footer, muted)));
+            }
         }
         message.mAuthor = ChatItemAuthor.from(commentItem);
         message.mCreatedAt = new Date();
@@ -183,5 +194,11 @@ public class ChatItemMessage implements IMessage {
 
     public CommentItem getCommentItem() {
         return mCommentItem;
+    }
+
+    private static CharSequence small(CharSequence text) {
+        android.text.SpannableString spannable = new android.text.SpannableString(text);
+        spannable.setSpan(new android.text.style.RelativeSizeSpan(0.85f), 0, spannable.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return spannable;
     }
 }
