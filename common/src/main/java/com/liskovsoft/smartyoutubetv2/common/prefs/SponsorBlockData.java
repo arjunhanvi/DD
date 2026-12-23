@@ -257,6 +257,9 @@ public class SponsorBlockData {
         String excludedChannels = Helpers.parseStr(split, 9);
         mIsPaidContentNotificationEnabled = Helpers.parseBoolean(split, 10, false);
         mIgnoredDurationMs = Helpers.parseLong(split, 11, 5_000);
+        // DDTube: music videos play as they are. The non-music section is never skipped unless the user turns it on.
+        boolean musicMigrated = Helpers.parseBoolean(split, 12, false);
+        mMusicMigrated = musicMigrated;
 
         if (colorCategories != null) {
             String[] categoriesArr = Helpers.splitArray(colorCategories);
@@ -295,14 +298,28 @@ public class SponsorBlockData {
             if (getAction(segmentCategory) == ACTION_UNDEFINED) {
                 // Disable filler category by default
                 // This category is very extreme and is recommended to be disabled by default because of that.
-                if (SponsorSegment.CATEGORY_FILLER.equals(segmentCategory)) {
+                if (SponsorSegment.CATEGORY_FILLER.equals(segmentCategory)
+                        || SponsorSegment.CATEGORY_MUSIC_OFF_TOPIC.equals(segmentCategory)) {
                     mActions.add(SegmentAction.from(segmentCategory, ACTION_DO_NOTHING));
                 } else {
                     mActions.add(SegmentAction.from(segmentCategory, ACTION_SKIP_WITH_TOAST));
                 }
             }
         }
+
+        if (!musicMigrated) {
+            for (SegmentAction action : mActions) {
+                if (SponsorSegment.CATEGORY_MUSIC_OFF_TOPIC.equals(action.segmentCategory)) {
+                    action.actionType = ACTION_DO_NOTHING;
+                }
+            }
+            mColorCategories.remove(SponsorSegment.CATEGORY_MUSIC_OFF_TOPIC);
+            mMusicMigrated = true;
+            persistState();
+        }
     }
+
+    private boolean mMusicMigrated;
 
     private void persistState() {
         String colorCategories = Helpers.mergeArray(mColorCategories.toArray());
@@ -312,7 +329,7 @@ public class SponsorBlockData {
         mAppPrefs.setData(SPONSOR_BLOCK_DATA, Helpers.mergeData(
                 mIsSponsorBlockEnabled, null, null, null,
                 null, null, actions, colorCategories, mIsDontSkipSegmentAgainEnabled,
-                excludedChannels, mIsPaidContentNotificationEnabled, mIgnoredDurationMs
+                excludedChannels, mIsPaidContentNotificationEnabled, mIgnoredDurationMs, mMusicMigrated
         ));
     }
 }
