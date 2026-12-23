@@ -268,8 +268,16 @@ def gallery_folders():
     i.save('ddtube_gallery_folders.png')
 
 
+def key_backspace():
+    i = Icon()
+    i.line([(8, 5), (21, 5), (21, 19), (8, 19), (2.5, 12)], closed=True)
+    i.line([(11, 9), (17, 15)])
+    i.line([(17, 9), (11, 15)])
+    i.save('ddtube_key_backspace.png')
+
+
 print('DDTube navigation icons')
-for f in (home, search, shorts, subscriptions, library, music, live, settings, avatar, history, watch_later, liked, playlists, update, comments, save, more, gallery, gallery_videos, gallery_albums, gallery_folders):
+for f in (key_backspace, home, search, shorts, subscriptions, library, music, live, settings, avatar, history, watch_later, liked, playlists, update, comments, save, more, gallery, gallery_videos, gallery_albums, gallery_folders):
     f()
 
 # Review sheet (not shipped): every icon on black and on the white selected pill.

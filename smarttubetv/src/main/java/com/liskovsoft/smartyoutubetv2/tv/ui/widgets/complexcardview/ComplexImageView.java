@@ -139,7 +139,13 @@ public class ComplexImageView extends RelativeLayout {
             return;
         }
 
-        mBadgeText.setBackgroundColor(color);
+        // DDTube: keep the badge's rounded shape; only its fill colour changes.
+        android.graphics.drawable.GradientDrawable shape = new android.graphics.drawable.GradientDrawable();
+        shape.setCornerRadius(getResources().getDimension(R.dimen.ddtube_radius_xs));
+        shape.setColor(color);
+        mBadgeText.setBackground(shape);
+        // Dark text on a light fill (the yellow LIVE/new badge), white otherwise.
+        mBadgeText.setTextColor(androidx.core.graphics.ColorUtils.calculateLuminance(color) > 0.5 ? 0xFF000000 : 0xFFFFFFFF);
     }
 
     /**

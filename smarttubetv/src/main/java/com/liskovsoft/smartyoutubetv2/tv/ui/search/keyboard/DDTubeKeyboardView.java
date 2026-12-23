@@ -36,10 +36,10 @@ public class DDTubeKeyboardView extends LinearLayout {
     }
 
     private static final String[][] LETTERS = {
-            {"a", "b", "c", "d", "e", "f", "g"},
-            {"h", "i", "j", "k", "l", "m", "n"},
-            {"o", "p", "q", "r", "s", "t", "u"},
-            {"v", "w", "x", "y", "z", "-", "'"},
+            {"A", "B", "C", "D", "E", "F", "G"},
+            {"H", "I", "J", "K", "L", "M", "N"},
+            {"O", "P", "Q", "R", "S", "T", "U"},
+            {"V", "W", "X", "Y", "Z", "-", "'"},
     };
 
     private static final String[][] SYMBOLS = {
@@ -104,6 +104,11 @@ public class DDTubeKeyboardView extends LinearLayout {
         return target != null && target.requestFocus();
     }
 
+    /**
+     * Seven letter columns plus a narrow column on the right for Delete and the
+     * letters/symbols switch. Under the grid: SPACE, CLEAR and SEARCH as pills.
+     * Keys show capitals; what they type is lower case (see onKey).
+     */
     private void build() {
         for (int row = 0; row < LETTERS.length; row++) {
             LinearLayout line = newRow();
@@ -113,25 +118,67 @@ public class DDTubeKeyboardView extends LinearLayout {
                 mCharKeys.add(key);
                 line.addView(key);
             }
+            if (row == 0) {
+                TextView backspace = kindKey(R.string.ddtube_kb_backspace, KEY_BACKSPACE, 1.3f);
+                backspace.setContentDescription(backspace.getText());
+                android.graphics.drawable.Drawable icon = ContextCompat.getDrawable(getContext(), R.drawable.ddtube_key_backspace).mutate();
+                backspace.setText(iconLabel(icon));
+                // The glyph is an image, so it is inverted by hand on the white focus fill.
+                backspace.setOnFocusChangeListener((v, hasFocus) -> {
+                    if (hasFocus) {
+                        mLastFocused = v;
+                    }
+                    icon.setColorFilter(hasFocus ? 0xFF000000 : 0xFFFFFFFF, android.graphics.PorterDuff.Mode.SRC_IN);
+                    v.invalidate();
+                });
+                line.addView(backspace);
+            } else if (row == 1) {
+                mModeKey = kindKey(R.string.ddtube_kb_symbols, KEY_MODE, 1.3f);
+                mModeKey.setTextSize(TypedValue.COMPLEX_UNIT_PX, getResources().getDimension(R.dimen.ddtube_kb_small_text));
+                line.addView(mModeKey);
+            } else {
+                line.addView(spacer(1.3f));
+            }
             addView(line);
         }
 
         LinearLayout bottom = newRow();
-        mModeKey = newKey(getContext().getString(R.string.ddtube_kb_symbols), 1);
-        mModeKey.setTag(R.id.ddtube_key_kind, KEY_MODE);
-        bottom.addView(mModeKey);
-        bottom.addView(kindKey(R.string.ddtube_kb_space, KEY_SPACE, 2));
-        bottom.addView(kindKey(R.string.ddtube_kb_backspace, KEY_BACKSPACE, 1));
-        bottom.addView(kindKey(R.string.ddtube_kb_clear, KEY_CLEAR, 1));
-        TextView search = kindKey(R.string.ddtube_kb_search, KEY_SEARCH, 2);
+        bottom.setPadding(0, getResources().getDimensionPixelSize(R.dimen.ddtube_kb_gap), 0, 0);
+        bottom.addView(pill(R.string.ddtube_kb_space, KEY_SPACE));
+        bottom.addView(pill(R.string.ddtube_kb_clear, KEY_CLEAR));
+        TextView search = pill(R.string.ddtube_kb_search, KEY_SEARCH);
         search.setBackgroundResource(R.drawable.ddtube_key_accent_bg);
         search.setTextColor(ContextCompat.getColorStateList(getContext(), R.color.ddtube_key_accent_text));
         bottom.addView(search);
+        bottom.addView(spacer(2.3f));
         addView(bottom);
         applyMode();
     }
 
-    private TextView kindKey(int labelRes, String kind, int span) {
+    private TextView pill(int labelRes, String kind) {
+        TextView key = kindKey(labelRes, kind, 2);
+        key.setText(key.getText().toString().toUpperCase(java.util.Locale.getDefault()));
+        key.setTextSize(TypedValue.COMPLEX_UNIT_PX, getResources().getDimension(R.dimen.ddtube_kb_small_text));
+        key.setBackgroundResource(R.drawable.ddtube_key_pill_bg);
+        return key;
+    }
+
+    private View spacer(float span) {
+        View view = new View(getContext());
+        view.setLayoutParams(new LayoutParams(0, LayoutParams.MATCH_PARENT, span));
+        return view;
+    }
+
+    private CharSequence iconLabel(android.graphics.drawable.Drawable icon) {
+        int size = getResources().getDimensionPixelSize(R.dimen.ddtube_kb_icon);
+        icon.setBounds(0, 0, size, size);
+        android.text.SpannableString text = new android.text.SpannableString(" ");
+        text.setSpan(new android.text.style.ImageSpan(icon, android.text.style.DynamicDrawableSpan.ALIGN_BOTTOM),
+                0, 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return text;
+    }
+
+    private TextView kindKey(int labelRes, String kind, float span) {
         TextView key = newKey(getContext().getString(labelRes), span);
         key.setTag(R.id.ddtube_key_kind, kind);
         return key;
@@ -147,7 +194,7 @@ public class DDTubeKeyboardView extends LinearLayout {
         return row;
     }
 
-    private TextView newKey(String label, int span) {
+    private TextView newKey(String label, float span) {
         TextView key = new TextView(getContext());
         LayoutParams lp = new LayoutParams(0, LayoutParams.MATCH_PARENT, span);
         int gap = getResources().getDimensionPixelSize(R.dimen.ddtube_kb_gap);
@@ -190,7 +237,8 @@ public class DDTubeKeyboardView extends LinearLayout {
         } else if (KEY_SEARCH.equals(kind)) {
             mListener.onSearch();
         } else {
-            mListener.onText(((TextView) view).getText().toString());
+            // Keys are labelled in capitals; search text is typed in lower case.
+            mListener.onText(((TextView) view).getText().toString().toLowerCase(java.util.Locale.getDefault()));
         }
     }
 

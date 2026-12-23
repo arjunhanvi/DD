@@ -63,7 +63,8 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
         mIsFragmentCreated = true;
         mSearchPresenter = SearchPresenter.instance(getContext());
         mSearchPresenter.setView(this);
-        mCardPresenter = new VideoCardPresenter().setShelfMode(true);
+        mCardPresenter = new VideoCardPresenter().setShelfMode(true)
+                .setShelfSize(R.dimen.ddtube_search_card_width, R.dimen.ddtube_search_card_height);
         mShortsPresenter = new ShortsCardPresenter().setShelfMode(true);
         mSearchGroupAdapters = new HashMap<>();
         mSearchData = SearchData.instance(getContext());
@@ -276,7 +277,8 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
             return;
         }
         mSuggestions.removeAllViews();
-        int count = tags != null ? Math.min(tags.size(), 4) : 0;
+        int count = tags != null ? Math.min(tags.size(), 5) : 0;
+        boolean recent = TextUtils.isEmpty(query);
         mSuggestionsLabel.setText(TextUtils.isEmpty(query) ? R.string.ddtube_recent_searches : R.string.ddtube_search_suggestions);
         mSuggestionsLabel.setVisibility(count > 0 ? View.VISIBLE : View.GONE);
         for (int i = 0; i < count; i++) {
@@ -295,6 +297,15 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
             item.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, getResources().getDimension(R.dimen.ddtube_suggestion_text));
             item.setTextColor(androidx.core.content.ContextCompat.getColorStateList(getContext(), R.color.ddtube_content_on_surface));
             item.setBackgroundResource(R.drawable.ddtube_suggestion_bg);
+            // A clock for a recent search, a magnifier for a suggestion; tinted with the text.
+            android.graphics.drawable.Drawable icon = androidx.core.content.ContextCompat.getDrawable(getContext(),
+                    recent ? R.drawable.ddtube_nav_history : R.drawable.ddtube_nav_search).mutate();
+            int iconSize = getResources().getDimensionPixelSize(R.dimen.ddtube_suggestion_icon);
+            icon.setBounds(0, 0, iconSize, iconSize);
+            item.setCompoundDrawablesRelative(icon, null, null, null);
+            item.setCompoundDrawablePadding(getResources().getDimensionPixelSize(R.dimen.ddtube_space_s));
+            androidx.core.widget.TextViewCompat.setCompoundDrawableTintList(item,
+                    androidx.core.content.ContextCompat.getColorStateList(getContext(), R.color.ddtube_content_on_surface));
             item.setFocusable(true);
             item.setClickable(true);
             item.setOnClickListener(v -> {

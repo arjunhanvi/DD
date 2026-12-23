@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DDTube keyboard SPACE / CLEAR: a dark pill, white when focused. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <shape><corners android:radius="@dimen/ddtube_radius_pill" /><solid android:color="@color/ddtube_on_surface" /></shape>
+    </item>
+    <item>
+        <shape><corners android:radius="@dimen/ddtube_radius_pill" /><solid android:color="#FF2A2A2A" /></shape>
+    </item>
+</selector>

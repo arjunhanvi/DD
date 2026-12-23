@@ -17,7 +17,7 @@
     <dimen name="card_width">270dp</dimen>
     <dimen name="card_height">152dp</dimen>
     <!-- text_badge_image_view.xml, default: 12sp -->
-    <dimen name="card_badge_text_size">14sp</dimen>
+    <dimen name="card_badge_text_size">12sp</dimen>
 
     <dimen name="shorts_card_width">120dp</dimen>
     <dimen name="shorts_card_height">200dp</dimen>
@@ -331,16 +331,32 @@
     <dimen name="ddtube_update_meta_text">15sp</dimen>
     <dimen name="ddtube_update_progress_height">8dp</dimen>
     <!-- DDTube: Search screen and its keyboard -->
-    <dimen name="ddtube_kb_width">440dp</dimen>
-    <dimen name="ddtube_kb_key_height">40dp</dimen>
-    <dimen name="ddtube_kb_gap">6dp</dimen>
-    <dimen name="ddtube_kb_text">17sp</dimen>
-    <dimen name="ddtube_search_top_padding_top">28dp</dimen>
-    <dimen name="ddtube_search_column_gap">40dp</dimen>
-    <dimen name="ddtube_suggestion_height">36dp</dimen>
-    <dimen name="ddtube_search_results_align">84dp</dimen>
-    <dimen name="ddtube_suggestion_text">17sp</dimen>
+    <dimen name="ddtube_kb_width">380dp</dimen>
+    <dimen name="ddtube_kb_key_height">30dp</dimen>
+    <dimen name="ddtube_kb_gap">4dp</dimen>
+    <dimen name="ddtube_kb_text">16sp</dimen>
+    <dimen name="ddtube_search_top_padding_top">16dp</dimen>
+    <dimen name="ddtube_search_column_gap">28dp</dimen>
+    <dimen name="ddtube_suggestion_height">30dp</dimen>
+    <dimen name="ddtube_search_results_align">44dp</dimen>
+    <dimen name="ddtube_suggestion_text">15sp</dimen>
     <dimen name="ddtube_suggestions_label_text">13sp</dimen>
     <dimen name="ddtube_logo_top">36dp</dimen>
     <dimen name="ddtube_logo_end">88dp</dimen>
+    <!-- DDTube: comments panel. The inset keeps it clear of a centred 9:16 Short. -->
+    <dimen name="ddtube_comments_inset">48dp</dimen>
+    <dimen name="ddtube_comments_title_text">18sp</dimen>
+    <dimen name="ddtube_comments_text">14sp</dimen>
+    <dimen name="ddtube_kb_small_text">13sp</dimen>
+    <dimen name="ddtube_kb_icon">18dp</dimen>
+    <dimen name="ddtube_suggestion_icon">18dp</dimen>
+    <dimen name="ddtube_search_suggestions_width">280dp</dimen>
+    <!-- Search result cards: smaller than Home's shelf cards, about 3.3 across. -->
+    <dimen name="ddtube_search_card_width">264dp</dimen>
+    <dimen name="ddtube_search_card_height">148dp</dimen>
+    <!-- Bar spans the suggestions column and the keyboard (plus the content inset). -->
+    <dimen name="ddtube_search_bar_width">760dp</dimen>
+    <dimen name="ddtube_duration_badge_inset">6dp</dimen>
+    <dimen name="ddtube_duration_badge_pad_h">5dp</dimen>
+    <dimen name="ddtube_duration_badge_pad_v">3dp</dimen>
 </resources>

@@ -148,7 +148,7 @@ public class VideoCardPresenter extends LongClickPresenter {
                 video.badge
         );
         cardView.setBadgeColor(video.hasNewContent || video.isLive || video.isUpcoming ?
-                ContextCompat.getColor(context, R.color.dark_red) : ContextCompat.getColor(context, R.color.black));
+                ContextCompat.getColor(context, R.color.ddtube_brand_yellow) : 0xCC000000); // DDTube: no red; translucent dark otherwise
 
         if (mCardPreviewType != MainUIData.CARD_PREVIEW_DISABLED) {
             cardView.setPreview(video);
@@ -211,8 +211,8 @@ public class VideoCardPresenter extends LongClickPresenter {
             // Exact size from the reference; no column fill. See dimens.xml.
             float scale = MainUIData.instance(context).getVideoGridScale();
             return new Pair<>(
-                    (int) (context.getResources().getDimensionPixelSize(R.dimen.ddtube_shelf_card_width) * scale),
-                    (int) (context.getResources().getDimensionPixelSize(R.dimen.ddtube_shelf_card_height) * scale));
+                    (int) (context.getResources().getDimensionPixelSize(mShelfWidthRes) * scale),
+                    (int) (context.getResources().getDimensionPixelSize(mShelfHeightRes) * scale));
         }
 
         return GridFragmentHelper.getCardDimensPx(context, R.dimen.card_width, R.dimen.card_height, MainUIData.instance(context).getVideoGridScale());
@@ -225,6 +225,16 @@ public class VideoCardPresenter extends LongClickPresenter {
      */
     protected boolean isShelfMode() {
         return mShelfMode;
+    }
+
+    private int mShelfWidthRes = R.dimen.ddtube_shelf_card_width;
+    private int mShelfHeightRes = R.dimen.ddtube_shelf_card_height;
+
+    /** DDTube: a different shelf card size (Search uses a more compact card than Home). */
+    public VideoCardPresenter setShelfSize(int widthRes, int heightRes) {
+        mShelfWidthRes = widthRes;
+        mShelfHeightRes = heightRes;
+        return this;
     }
 
     public VideoCardPresenter setShelfMode(boolean shelfMode) {

@@ -26,9 +26,12 @@
                     android:layoutDirection="ltr"
                     android:orientation="vertical"
                     tools:ignore="RtlHardcoded" >
+        <!-- DDTube: duration badge - inset from the thumbnail's corner, rounded, compact. -->
         <TextView android:visibility="invisible"
                   android:id="@+id/extra_text_badge"
-                  android:layout_marginEnd="@dimen/lb_basic_card_info_badge_margin"
+                  android:layout_marginEnd="@dimen/ddtube_duration_badge_inset"
+                  android:layout_marginRight="@dimen/ddtube_duration_badge_inset"
+                  android:layout_marginBottom="@dimen/ddtube_duration_badge_inset"
                   android:background="@drawable/ddtube_duration_badge"
                   android:layout_width="wrap_content"
                   android:layout_height="wrap_content"
@@ -36,10 +39,16 @@
                   android:ellipsize="end"
                   android:includeFontPadding="false"
                   android:layout_gravity="end"
-                  android:paddingStart="@dimen/lb_details_description_title_padding_adjust_bottom"
-                  android:paddingEnd="@dimen/lb_details_description_title_padding_adjust_bottom"
+                  android:paddingStart="@dimen/ddtube_duration_badge_pad_h"
+                  android:paddingLeft="@dimen/ddtube_duration_badge_pad_h"
+                  android:paddingEnd="@dimen/ddtube_duration_badge_pad_h"
+                  android:paddingRight="@dimen/ddtube_duration_badge_pad_h"
+                  android:paddingTop="@dimen/ddtube_duration_badge_pad_v"
+                  android:paddingBottom="@dimen/ddtube_duration_badge_pad_v"
                   android:textSize="@dimen/card_badge_text_size"
-                  style="@style/TextAppearance.Leanback.ImageCardView.Content" />
+                  style="@style/TextAppearance.Leanback.ImageCardView.Content"
+                  android:fontFamily="sans-serif-medium"
+                  android:textColor="@color/ddtube_on_surface" />
         <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.styled.CardProgressBar
             android:id="@+id/clip_progress"
             android:visibility="visible"
