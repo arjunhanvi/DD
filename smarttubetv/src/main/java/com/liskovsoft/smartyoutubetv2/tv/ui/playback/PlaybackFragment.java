@@ -1419,6 +1419,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
         if (mShortsAvatar != null && getContext() != null) {
             if (iconUrl != null) {
+                mShortsAvatar.setImageTintList(null); // a real picture is never tinted
                 com.bumptech.glide.Glide.with(getContext())
                         .load(iconUrl)
                         .apply(com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil.glideOptions())
@@ -1426,6 +1427,8 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
                         .into(mShortsAvatar);
             } else {
                 mShortsAvatar.setImageResource(R.drawable.ddtube_nav_avatar);
+                // The placeholder glyph inverts with the row's focus fill.
+                mShortsAvatar.setImageTintList(androidx.core.content.ContextCompat.getColorStateList(getContext(), R.color.ddtube_content_on_surface));
             }
         }
     }
@@ -1789,6 +1792,8 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     private android.widget.ImageView mShortsAvatar;
     private android.widget.TextView mShortsChannel;
     private android.widget.TextView mShortsSubscribe;
+    private View mShortsChannelRow;
+    private boolean mShortsBackConsumed;
     private android.widget.ImageView mShortsLike;
     private android.widget.ImageView mShortsDislike;
     private android.widget.TextView mShortsActionLabel;
@@ -1815,6 +1820,8 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         mShortsDislike = root.findViewById(R.id.ddtube_shorts_dislike);
         mShortsActionLabel = root.findViewById(R.id.ddtube_shorts_action_label);
 
+        mShortsChannelRow = root.findViewById(R.id.ddtube_shorts_channel_row);
+        bindShortsAction(mShortsChannelRow, R.id.action_channel);
         bindShortsAction(mShortsSubscribe, R.id.action_subscribe);
         bindShortsAction(mShortsLike, R.id.action_thumbs_up);
         bindShortsAction(mShortsDislike, R.id.action_thumbs_down);
@@ -1964,7 +1971,9 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     }
 
     private static void setShortsPanelFocusable(View view, boolean focusable) {
-        if (view instanceof ViewGroup) {
+        if (view instanceof ViewGroup && view.isClickable()) {
+            view.setFocusable(focusable); // a clickable row (Channel) is one control
+        } else if (view instanceof ViewGroup) {
             ViewGroup group = (ViewGroup) view;
             for (int i = 0; i < group.getChildCount(); i++) {
                 setShortsPanelFocusable(group.getChildAt(i), focusable);
@@ -1975,31 +1984,70 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     }
 
     /**
-     * LEFT/RIGHT walk a fixed order - Subscribe, then the round actions left to right -
-     * skipping hidden ones. Android's focus search was diverted by the hidden leanback
-     * controls (RIGHT from Dislike never reached Comments on the emulator).
+     * DDTube: the Shorts panel as two rows of controls: [Channel, Subscribe] and the
+     * round actions. Hidden or unfocusable controls are skipped. A fixed order is used
+     * because Android's focus search was diverted by the hidden leanback controls.
      */
-    private void moveShortsFocus(View focused, int step) {
-        java.util.List<View> order = new java.util.ArrayList<>();
-        if (mShortsSubscribe != null && mShortsSubscribe.getVisibility() == View.VISIBLE) {
-            order.add(mShortsSubscribe);
-        }
+    private java.util.List<java.util.List<View>> shortsRows() {
+        java.util.List<java.util.List<View>> rows = new java.util.ArrayList<>();
+        java.util.List<View> top = new java.util.ArrayList<>();
+        addIfFocusable(top, mShortsChannelRow);
+        addIfFocusable(top, mShortsSubscribe);
+        java.util.List<View> actionsRow = new java.util.ArrayList<>();
         ViewGroup actions = mShortsPanel.findViewById(R.id.ddtube_shorts_actions);
         if (actions != null) {
             for (int i = 0; i < actions.getChildCount(); i++) {
-                View child = actions.getChildAt(i);
-                if (child.getVisibility() == View.VISIBLE && child.isFocusable()) {
-                    order.add(child);
-                }
+                addIfFocusable(actionsRow, actions.getChildAt(i));
             }
         }
-        int index = order.indexOf(focused);
-        if (index < 0) {
-            focusShortsActions();
-            return;
+        if (!top.isEmpty()) {
+            rows.add(top);
         }
-        int next = Math.max(0, Math.min(order.size() - 1, index + step));
-        order.get(next).requestFocus();
+        if (!actionsRow.isEmpty()) {
+            rows.add(actionsRow);
+        }
+        return rows;
+    }
+
+    private static void addIfFocusable(java.util.List<View> list, View view) {
+        if (view != null && view.getVisibility() == View.VISIBLE && view.isFocusable()) {
+            list.add(view);
+        }
+    }
+
+    /**
+     * Moves focus inside the panel. dx: -1/+1 along the row, dy: -1/+1 between rows.
+     * Returns false when LEFT is pressed on the first control: focus goes back to the video.
+     */
+    private boolean moveShortsFocus(View focused, int dx, int dy) {
+        java.util.List<java.util.List<View>> rows = shortsRows();
+        int row = -1;
+        int col = -1;
+        for (int r = 0; r < rows.size(); r++) {
+            int c = rows.get(r).indexOf(focused);
+            if (c >= 0) {
+                row = r;
+                col = c;
+                break;
+            }
+        }
+        if (row < 0) {
+            focusShortsActions();
+            return true;
+        }
+        if (dx != 0) {
+            int next = col + dx;
+            if (next < 0) {
+                return false;
+            }
+            java.util.List<View> items = rows.get(row);
+            items.get(Math.min(items.size() - 1, next)).requestFocus();
+            return true;
+        }
+        int nextRow = Math.max(0, Math.min(rows.size() - 1, row + dy));
+        java.util.List<View> items = rows.get(nextRow);
+        items.get(Math.min(items.size() - 1, col)).requestFocus();
+        return true;
     }
 
     private void focusShortsActions() {
@@ -2010,10 +2058,32 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         }
     }
 
+    /** DDTube: focus leaves the panel and goes back to the video (UP/DOWN scroll again). */
+    private void selectShortsVideo() {
+        mShortsPanelEngaged = false;
+        // Make every control unfocusable first: clearing focus while they are still
+        // focusable only hands focus to the first of them (the channel row).
+        setShortsPanelFocusable(mShortsPanel, false);
+        View focused = mShortsPanel.findFocus();
+        if (focused != null) {
+            focused.clearFocus();
+        }
+        if (getView() != null) {
+            getView().requestFocus();
+        }
+        if (mShortsActionLabel != null) {
+            mShortsActionLabel.setVisibility(View.INVISIBLE);
+        }
+    }
+
     /**
-     * DDTube: Shorts keys. UP/DOWN = previous/next Short whatever has focus. LEFT/RIGHT
-     * move between the panel's controls and never seek. OK clicks the focused control,
-     * or brings focus to the actions. BACK is left alone (it leaves the player).
+     * DDTube: Shorts keys. Two places can be selected.
+     *
+     * <p>The video (default): UP/DOWN = previous/next Short, OK = pause/play,
+     * RIGHT = into the panel.
+     *
+     * <p>The panel: arrows move between Channel, Subscribe and the round actions;
+     * OK clicks; LEFT on the first control or BACK returns to the video.
      */
     @Override
     protected boolean onDDTubeKey(KeyEvent event) {
@@ -2023,38 +2093,77 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
         int key = event.getKeyCode();
         boolean down = event.getAction() == KeyEvent.ACTION_DOWN;
+        boolean first = down && event.getRepeatCount() == 0;
         boolean panelFocused = mShortsPanelEngaged && mShortsPanel.hasFocus();
+
+        // The BACK that returned focus to the video also swallows its key-up, so the
+        // activity does not see a lone release and leave the player.
+        if ((key == KeyEvent.KEYCODE_BACK || key == KeyEvent.KEYCODE_ESCAPE)
+                && event.getAction() == KeyEvent.ACTION_UP && mShortsBackConsumed) {
+            mShortsBackConsumed = false;
+            return true;
+        }
+
+        if (panelFocused) {
+            View focused = mShortsPanel.findFocus();
+            switch (key) {
+                case KeyEvent.KEYCODE_DPAD_UP:
+                case KeyEvent.KEYCODE_DPAD_DOWN:
+                    if (down) {
+                        moveShortsFocus(focused, 0, key == KeyEvent.KEYCODE_DPAD_UP ? -1 : 1);
+                    }
+                    return true;
+                case KeyEvent.KEYCODE_DPAD_LEFT:
+                case KeyEvent.KEYCODE_DPAD_RIGHT:
+                    if (down && !moveShortsFocus(focused, key == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 1, 0)) {
+                        selectShortsVideo();
+                    }
+                    return true;
+                case KeyEvent.KEYCODE_BACK:
+                case KeyEvent.KEYCODE_ESCAPE:
+                    if (first) {
+                        selectShortsVideo();
+                        mShortsBackConsumed = true;
+                    }
+                    return true;
+                case KeyEvent.KEYCODE_DPAD_CENTER:
+                case KeyEvent.KEYCODE_ENTER:
+                case KeyEvent.KEYCODE_NUMPAD_ENTER:
+                    if (first && focused != null) {
+                        focused.performClick();
+                    }
+                    return true;
+                default:
+                    return false;
+            }
+        }
 
         switch (key) {
             case KeyEvent.KEYCODE_DPAD_UP:
-                if (down && event.getRepeatCount() == 0) {
+                if (first) {
                     mPlaybackPresenter.onPreviousClicked();
                 }
                 return true;
             case KeyEvent.KEYCODE_DPAD_DOWN:
-                if (down && event.getRepeatCount() == 0) {
+                if (first) {
                     mPlaybackPresenter.onNextClicked();
                 }
                 return true;
-            case KeyEvent.KEYCODE_DPAD_LEFT:
             case KeyEvent.KEYCODE_DPAD_RIGHT:
                 if (down) {
-                    if (!panelFocused) {
-                        focusShortsActions();
-                    } else {
-                        moveShortsFocus(mShortsPanel.findFocus(), key == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 1);
-                    }
+                    focusShortsActions();
                 }
+                return true;
+            case KeyEvent.KEYCODE_DPAD_LEFT:
                 return true;
             case KeyEvent.KEYCODE_DPAD_CENTER:
             case KeyEvent.KEYCODE_ENTER:
             case KeyEvent.KEYCODE_NUMPAD_ENTER:
-                if (down && event.getRepeatCount() == 0) {
-                    View focused = panelFocused ? mShortsPanel.findFocus() : null;
-                    if (focused != null) {
-                        focused.performClick();
+                if (first && mPlayerGlue != null) {
+                    if (mPlayerGlue.isPlaying()) {
+                        mPlayerGlue.pause();
                     } else {
-                        focusShortsActions();
+                        mPlayerGlue.play();
                     }
                 }
                 return true;

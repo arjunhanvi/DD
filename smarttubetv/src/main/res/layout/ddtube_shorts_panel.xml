@@ -61,6 +61,7 @@
             android:textColor="@color/ddtube_on_surface_muted" />
     </LinearLayout>
 
+    <!-- Channel (opens the channel) and Subscribe share one row. -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -68,43 +69,63 @@
         android:orientation="horizontal"
         android:gravity="center_vertical">
 
-        <ImageView
-            android:id="@+id/ddtube_shorts_avatar"
-            android:layout_width="@dimen/ddtube_shorts_avatar"
-            android:layout_height="@dimen/ddtube_shorts_avatar"
-            android:scaleType="centerCrop"
-            android:src="@drawable/ddtube_nav_avatar"
-            android:importantForAccessibility="no" />
-
-        <TextView
-            android:id="@+id/ddtube_shorts_channel"
+        <LinearLayout
+            android:id="@+id/ddtube_shorts_channel_row"
             android:layout_width="0dp"
             android:layout_weight="1"
-            android:layout_height="wrap_content"
+            android:layout_height="@dimen/ddtube_shorts_subscribe_height"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingStart="4dp"
+            android:paddingLeft="4dp"
+            android:paddingEnd="@dimen/ddtube_space_s"
+            android:paddingRight="@dimen/ddtube_space_s"
+            android:focusable="true"
+            android:clickable="true"
+            android:background="@drawable/ddtube_shorts_row_bg"
+            android:contentDescription="@string/action_channel">
+
+            <ImageView
+                android:id="@+id/ddtube_shorts_avatar"
+                android:layout_width="@dimen/ddtube_shorts_avatar"
+                android:layout_height="@dimen/ddtube_shorts_avatar"
+                android:scaleType="centerCrop"
+                android:src="@drawable/ddtube_nav_avatar"
+                android:tint="@color/ddtube_content_on_surface"
+                android:duplicateParentState="true"
+                android:importantForAccessibility="no" />
+
+            <TextView
+                android:id="@+id/ddtube_shorts_channel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/ddtube_space_s"
+                android:layout_marginLeft="@dimen/ddtube_space_s"
+                android:singleLine="true"
+                android:ellipsize="end"
+                android:duplicateParentState="true"
+                android:fontFamily="sans-serif-medium"
+                android:textSize="@dimen/ddtube_text_button"
+                android:textColor="@color/ddtube_content_on_surface" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/ddtube_shorts_subscribe"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/ddtube_shorts_subscribe_height"
             android:layout_marginStart="@dimen/ddtube_space_s"
             android:layout_marginLeft="@dimen/ddtube_space_s"
-            android:singleLine="true"
-            android:ellipsize="end"
+            android:paddingStart="@dimen/ddtube_space_m"
+            android:paddingEnd="@dimen/ddtube_space_m"
+            android:gravity="center"
+            android:focusable="true"
+            android:clickable="true"
+            android:background="@drawable/ddtube_surface_pill"
             android:fontFamily="sans-serif-medium"
-            android:textSize="@dimen/ddtube_text_button"
-            android:textColor="@color/ddtube_on_surface" />
+            android:textSize="@dimen/ddtube_text_meta"
+            android:textColor="@color/ddtube_content_on_surface"
+            android:text="@string/ddtube_shorts_subscribe" />
     </LinearLayout>
-
-    <TextView
-        android:id="@+id/ddtube_shorts_subscribe"
-        android:layout_width="wrap_content"
-        android:layout_height="@dimen/ddtube_shorts_subscribe_height"
-        android:layout_marginTop="@dimen/ddtube_space_s"
-        android:paddingStart="@dimen/ddtube_space_m"
-        android:paddingEnd="@dimen/ddtube_space_m"
-        android:gravity="center"
-        android:focusable="true"
-        android:clickable="true"
-        android:background="@drawable/ddtube_surface_pill"
-        android:fontFamily="sans-serif-medium"
-        android:textSize="@dimen/ddtube_text_meta"
-        android:textColor="@color/ddtube_content_on_surface"
-        android:text="@string/ddtube_shorts_subscribe" />
 
     <LinearLayout
         android:id="@+id/ddtube_shorts_actions"
