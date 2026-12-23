@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DDTube: behind the Home top line (search bar and lockup) so rows scrolling up
+     disappear under it instead of showing through. Solid, then a short fade. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="#FF000000"
+                android:centerColor="#FF000000"
+                android:centerY="0.8"
+                android:endColor="#00000000" />
+        </shape>
+    </item>
+</layer-list>

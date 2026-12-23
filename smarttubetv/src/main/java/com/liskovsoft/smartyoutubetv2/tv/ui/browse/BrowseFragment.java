@@ -278,10 +278,42 @@ public class BrowseFragment extends DDTubeRailBrowseSupportFragment implements B
     /** DDTube: the search bar at the top belongs to Home only. */
     private void updateHomeSearch() {
         View title = getTitleView();
+        boolean home = isHomeSelected();
         if (title instanceof com.liskovsoft.smartyoutubetv2.tv.ui.widgets.browse.NavigateTitleView) {
             ((com.liskovsoft.smartyoutubetv2.tv.ui.widgets.browse.NavigateTitleView) title)
-                    .setHomeSearchEnabled(getSelectedHeaderId() == MediaGroup.TYPE_HOME);
+                    .setHomeSearchEnabled(home);
+            title.setBackgroundResource(home ? R.drawable.ddtube_home_header_band : 0);
         }
+        if (home) {
+            showTitle(true);
+        }
+    }
+
+    private boolean isHomeSelected() {
+        return mSectionRowAdapter != null && getSelectedHeaderId() == MediaGroup.TYPE_HOME;
+    }
+
+    /**
+     * DDTube: on Home the whole top line - search bar and DDTube lockup - stays on screen
+     * while the rows scroll. Leanback hides the title once the first row scrolls away;
+     * on Home it is kept, over a black band so scrolled rows never show through it.
+     */
+    @Override
+    public void showTitle(boolean show) {
+        if (!show && isHomeSelected()) {
+            super.showTitle(true);
+            super.showTitle(androidx.leanback.widget.TitleViewAdapter.FULL_VIEW_VISIBLE);
+            return;
+        }
+        super.showTitle(show);
+    }
+
+    @Override
+    public void showTitle(int flags) {
+        if (isHomeSelected()) {
+            flags = androidx.leanback.widget.TitleViewAdapter.FULL_VIEW_VISIBLE;
+        }
+        super.showTitle(flags);
     }
 
     private android.widget.ImageView mLogoOverlay;
