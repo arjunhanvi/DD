@@ -146,8 +146,6 @@
     <string name="ddtube_subscriptions_signed_out">Sign in to see the channels you subscribe to and their latest videos.</string>
     <string name="ddtube_subscriptions_empty">You are not subscribed to any channels yet.</string>
     <string name="ddtube_channel_empty">No videos from %1$s to show.</string>
-    <string name="ddtube_page_error">Could not load this right now. Check the connection and try again.</string>
-    <string name="ddtube_page_retry">Try again</string>
     <string name="ddtube_page_sign_in">Sign in</string>
     <string name="ddtube_search_placeholder">Search videos, channels and playlists</string>
     <string name="ddtube_search_recent_videos">Recently watched</string>

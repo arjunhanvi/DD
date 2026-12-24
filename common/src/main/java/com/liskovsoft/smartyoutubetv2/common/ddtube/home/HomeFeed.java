@@ -60,7 +60,7 @@ public final class HomeFeed {
 
         AtomicBoolean extrasShown = new AtomicBoolean();
         Observable<List<MediaGroup>> rows = service.concatMap(groups -> {
-            if (groups == null || groups.isEmpty() || !extrasShown.compareAndSet(false, true)) {
+            if (!hasVideos(groups) || !extrasShown.compareAndSet(false, true)) {
                 return Observable.just(groups == null ? new ArrayList<MediaGroup>() : groups);
             }
             return Observable.concat(
@@ -68,6 +68,9 @@ public final class HomeFeed {
                     extras(recentlyWatched),
                     Observable.<List<MediaGroup>>just(new ArrayList<>(groups.subList(1, groups.size()))));
         });
+        // Signed out, YouTube sometimes answers with no videos at all; these shelves do not need it.
+        rows = rows.concatWith(Observable.defer(() ->
+                extrasShown.compareAndSet(false, true) ? extras(recentlyWatched) : Observable.empty()));
         // Without YouTube (offline), what was played here is still worth showing.
         rows = rows.onErrorResumeNext((Throwable error) -> extrasShown.get() ? Observable.error(error)
                 : Observable.concat(row(recentlyWatched), Observable.error(error)));
@@ -182,6 +185,17 @@ public final class HomeFeed {
                 .timeout(EXTRA_TIMEOUT_SEC, TimeUnit.SECONDS)
                 .concatMap(HomeFeed::row)
                 .onErrorResumeNext(Observable.empty());
+    }
+
+    private static boolean hasVideos(List<MediaGroup> groups) {
+        if (groups != null) {
+            for (MediaGroup group : groups) {
+                if (group != null && !group.isEmpty()) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private static Set<String> ids(List<Play> plays) {

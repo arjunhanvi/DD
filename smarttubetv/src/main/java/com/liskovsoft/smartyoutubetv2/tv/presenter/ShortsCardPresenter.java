@@ -41,6 +41,18 @@ public class ShortsCardPresenter extends VideoCardPresenter {
         }
     }
 
+    /**
+     * DDTube: the ordinary thumbnail of a Short is a landscape picture with black bars.
+     * YouTube keeps the upright original under "oar2" (original aspect ratio).
+     */
+    @Override
+    protected String getImageUrl(com.liskovsoft.smartyoutubetv2.common.app.models.data.Video video) {
+        String url = video.cardImageUrl;
+        boolean landscape = url != null && url.contains("ytimg.com/vi") && url.contains("default.");
+        return video.isShorts && video.videoId != null && landscape
+                ? "https://i.ytimg.com/vi/" + video.videoId + "/oar2.jpg" : super.getImageUrl(video);
+    }
+
     @Override
     public ShortsCardPresenter setShelfMode(boolean shelfMode) {
         super.setShelfMode(shelfMode);

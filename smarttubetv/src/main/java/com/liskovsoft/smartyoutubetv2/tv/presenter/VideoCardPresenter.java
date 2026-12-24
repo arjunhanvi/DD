@@ -170,7 +170,7 @@ public class VideoCardPresenter extends LongClickPresenter {
 
         Glide.with(context)
                 //.asBitmap() // disable animation (webp, gif)
-                .load(ClickbaitRemover.updateThumbnail(video, mThumbQuality))
+                .load(getImageUrl(video))
                 //.placeholder(mDefaultCardImage)
                 .apply(ViewUtil.glideOptions())
                 // improve image compression on low end devices
@@ -189,6 +189,11 @@ public class VideoCardPresenter extends LongClickPresenter {
                         .error(R.drawable.card_placeholder) // R.color.lb_grey
                 )
                 .into(cardView.getMainImageView());
+    }
+
+    /** The picture to try first; the card falls back to the video's own picture. */
+    protected String getImageUrl(Video video) {
+        return ClickbaitRemover.updateThumbnail(video, mThumbQuality);
     }
 
     @Override

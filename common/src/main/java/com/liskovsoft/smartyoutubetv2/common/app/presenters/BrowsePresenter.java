@@ -10,6 +10,7 @@ import androidx.annotation.Nullable;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.locale.LocaleUtility;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
@@ -1332,7 +1333,12 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                 errorFragmentData = new SignInError(getContext());
             }
 
-            getView().showError(errorFragmentData);
+            // DDTube: rows that did load (Home's own shelves work offline) stay on screen.
+            if (getView().isEmpty()) {
+                getView().showError(errorFragmentData);
+            } else {
+                MessageHelpers.showMessage(getContext(), R.string.ddtube_page_error);
+            }
 
             if (Utils.fixRetrofitErrors(getContext(), error)) {
                 return;

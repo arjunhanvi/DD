@@ -337,8 +337,8 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
         // LEFT from the keyboard: the suggestion on that level, else the field controls.
         mKeyboard.setLeftEdgeHandler(row -> {
             int count = mSuggestions.getChildCount();
-            if (row > 0 && count > 0) {
-                return mSuggestions.getChildAt(Math.min(row - 1, count - 1)).requestFocus();
+            if (count > 0) {
+                return mSuggestions.getChildAt(Math.max(0, Math.min(row - 1, count - 1))).requestFocus();
             }
             View orb = mBar.findViewById(R.id.lb_search_bar_search_orb);
             return orb != null && orb.requestFocus();

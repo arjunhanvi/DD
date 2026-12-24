@@ -768,6 +768,8 @@
     <!-- DDTube navigation rail -->
     <string name="ddtube_header_library">Library</string>
     <string name="ddtube_header_gallery">Gallery</string>
+    <string name="ddtube_page_error">Could not load this right now. Check the connection and try again.</string>
+    <string name="ddtube_page_retry">Try again</string>
     <string name="ddtube_playback_dns">The network could not find YouTube. DDTube is switching to another way to look it up and may restart.</string>
     <string name="ddtube_playback_failed">This video can\'t be played right now. Press OK to try again.</string>
     <string name="ddtube_playback_offline">No internet connection. Playback continues when it is back, or press OK to try now.</string>
