@@ -10,9 +10,8 @@ import java.util.TreeSet;
 
 /**
  * DDTube Gallery: the one place the Gallery UI asks for content. It merges what the
- * registered, available providers return. With no provider registered (today) every
- * answer is empty and {@link #hasSources()} is false, so the UI shows its empty state;
- * nothing is invented. Plain Java; unit-tested.
+ * registered, available providers return. Without an available provider every answer is
+ * empty and {@link #hasSources()} is false; nothing is invented. Plain Java; unit-tested.
  */
 public final class GalleryRepository {
     private static final GalleryRepository sInstance = new GalleryRepository();

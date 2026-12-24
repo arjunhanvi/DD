@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DDTube Gallery: full-screen photo or video with a brief caption. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ddtube_background">
+
+    <VideoView
+        android:id="@+id/ddtube_viewer_video"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:layout_gravity="center" />
+
+    <ImageView
+        android:id="@+id/ddtube_viewer_photo"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitCenter" />
+
+    <LinearLayout
+        android:id="@+id/ddtube_viewer_info"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:background="#B3000000"
+        android:orientation="vertical"
+        android:paddingLeft="@dimen/ddtube_page_start"
+        android:paddingTop="@dimen/ddtube_space_m"
+        android:paddingRight="@dimen/ddtube_page_start"
+        android:paddingBottom="@dimen/ddtube_space_l">
+
+        <TextView
+            android:id="@+id/ddtube_viewer_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:singleLine="true"
+            android:textColor="@color/ddtube_on_surface"
+            android:textSize="@dimen/ddtube_text_section" />
+
+        <ProgressBar
+            android:id="@+id/ddtube_viewer_progress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="4dp"
+            android:layout_marginTop="@dimen/ddtube_space_s"
+            android:progressTint="@color/ddtube_brand_yellow" />
+
+        <TextView
+            android:id="@+id/ddtube_viewer_time"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ddtube_space_xs"
+            android:textColor="@color/ddtube_on_surface_muted"
+            android:textSize="@dimen/ddtube_text_meta" />
+    </LinearLayout>
+</FrameLayout>

@@ -14,6 +14,8 @@ import java.util.List;
  * of subscribed channels, and the selected channel's videos below.
  */
 public class SubscriptionsFragment extends DDTubePageFragment {
+    private final java.util.Map<String, String> mAvatars = new java.util.HashMap<>();
+
     @Override
     protected Presenter createSelectorPresenter() {
         return new DDTubeSelectorPresenters.ChannelChipPresenter();
@@ -27,6 +29,9 @@ public class SubscriptionsFragment extends DDTubePageFragment {
             return;
         }
         loadSelector(DDTubeData.subscribedChannels(), channels -> {
+            for (Video channel : channels) {
+                mAvatars.put(channel.channelId, channel.cardImageUrl);
+            }
             setHeader(getString(R.string.ddtube_subscriptions_header, channels.size()));
             if (channels.isEmpty()) {
                 showEmpty(R.drawable.ddtube_nav_subscriptions, getString(R.string.ddtube_subscriptions_empty));
@@ -41,6 +46,12 @@ public class SubscriptionsFragment extends DDTubePageFragment {
     @Override
     protected Observable<List<DDTubeData.Shelf>> moreShelves() {
         return DDTubeData.subscriptionShelves(getString(R.string.ddtube_subscriptions_latest));
+    }
+
+    @Nullable
+    @Override
+    protected String iconFor(DDTubeData.Shelf shelf) {
+        return shelf.channelId != null ? mAvatars.get(shelf.channelId) : null;
     }
 
     @Nullable

@@ -135,10 +135,17 @@ public final class DDTubeData {
     public static class Shelf {
         public final String title;
         public final List<Video> videos;
+        /** The channel this row is about, or null. */
+        public final String channelId;
 
         public Shelf(String title, List<Video> videos) {
+            this(title, videos, null);
+        }
+
+        public Shelf(String title, List<Video> videos, String channelId) {
             this.title = title;
             this.videos = videos;
+            this.channelId = channelId;
         }
     }
 
@@ -168,30 +175,34 @@ public final class DDTubeData {
                 return shelves;
             }
             shelves.add(new Shelf(latestTitle, feed.size() > 30 ? new ArrayList<>(feed.subList(0, 30)) : feed));
-            java.util.LinkedHashMap<String, List<Video>> byChannel = new java.util.LinkedHashMap<>();
-            for (Video video : feed) {
-                String key = video.channelId != null ? video.channelId : video.getAuthor();
-                if (key == null || video.isShorts) {
-                    continue;
-                }
-                List<Video> row = byChannel.get(key);
-                if (row == null) {
-                    if (byChannel.size() >= SUBSCRIPTION_CHANNEL_ROWS) {
-                        continue;
-                    }
-                    row = new ArrayList<>();
-                    byChannel.put(key, row);
-                }
-                row.add(video);
-            }
-            for (List<Video> row : byChannel.values()) {
-                String author = row.get(0).getAuthor();
-                if (author != null) {
-                    shelves.add(new Shelf(author, row));
-                }
-            }
+            shelves.addAll(channelShelves(feed, SUBSCRIPTION_CHANNEL_ROWS));
             return shelves;
         });
+    }
+
+    /**
+     * One row per channel, in the order of each channel's newest upload in the feed.
+     * Shorts stay in the "latest" row, which mixes shapes anyway.
+     */
+    static List<Shelf> channelShelves(List<Video> feed, int maxRows) {
+        java.util.LinkedHashMap<String, Shelf> rows = new java.util.LinkedHashMap<>();
+        for (Video video : feed) {
+            String author = video.getAuthor();
+            String key = video.channelId != null ? video.channelId : author;
+            if (key == null || author == null || video.isShorts) {
+                continue;
+            }
+            Shelf row = rows.get(key);
+            if (row == null) {
+                if (rows.size() >= maxRows) {
+                    continue;
+                }
+                row = new Shelf(author, new ArrayList<>(), video.channelId);
+                rows.put(key, row);
+            }
+            row.videos.add(video);
+        }
+        return new ArrayList<>(rows.values());
     }
 
     /** A channel's videos: the first non-empty row of its channel page (normally Videos). */
@@ -209,7 +220,7 @@ public final class DDTubeData {
         });
     }
 
-    private static List<Video> videosOf(MediaGroup group) {
+    public static List<Video> videosOf(MediaGroup group) {
         if (group == null || group.isEmpty()) {
             return new ArrayList<>();
         }

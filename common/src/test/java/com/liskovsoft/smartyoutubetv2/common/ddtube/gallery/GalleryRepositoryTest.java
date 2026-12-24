@@ -24,7 +24,7 @@ public class GalleryRepositoryTest {
 
         @Override public String getId() { return id; }
         @Override public String getDisplayName() { return id; }
-        @Override public Kind getKind() { return Kind.USB; }
+        @Override public Kind getKind() { return Kind.LOCAL; }
         @Override public boolean isAvailable() { return available; }
         @Override public List<GalleryItem> getRecentlyAdded(int limit) { return items; }
 
@@ -41,7 +41,7 @@ public class GalleryRepositoryTest {
     }
 
     private static GalleryItem item(String provider, String id, GalleryItem.Kind kind, long added, String album, String folder) {
-        return new GalleryItem(provider, id, id, kind, album, folder, added, 1);
+        return new GalleryItem(provider, id, id, kind, album, folder, added, 1, "content://" + id, 0);
     }
 
     @Test

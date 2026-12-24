@@ -8,16 +8,17 @@ import java.util.List;
  * interface, kept apart from the UI:
  *
  * <ul>
- *     <li>{@link Kind#USB} - removable storage attached to the TV;</li>
+ *     <li>{@link Kind#LOCAL} - this TV and storage plugged into it, as Android indexes
+ *         them ({@link LocalGalleryProvider});</li>
  *     <li>{@link Kind#SMB} - a share on the local network;</li>
  *     <li>{@link Kind#NAS} - a dedicated network-attached storage device;</li>
  *     <li>{@link Kind#REMOTE} - a personal storage server reached with authentication.</li>
  * </ul>
- * The TV never holds the library itself; providers read from where the files live.
- * No provider is implemented yet, so the Gallery shows its empty state.
+ * Providers read from where the files live; nothing is copied or uploaded. Only LOCAL is
+ * implemented; the others are the place for a home server later.
  */
 public interface GalleryStorageProvider {
-    enum Kind { USB, SMB, NAS, REMOTE }
+    enum Kind { LOCAL, SMB, NAS, REMOTE }
 
     String getId();
 

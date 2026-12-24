@@ -17,9 +17,13 @@ public final class GalleryItem {
     public final String folder;
     public final long addedAtMs;
     public final long sizeBytes;
+    /** What the viewer and thumbnails open. */
+    public final String uri;
+    /** Videos only; 0 if unknown. */
+    public final long durationMs;
 
     public GalleryItem(String providerId, String id, String title, Kind kind,
-                       String album, String folder, long addedAtMs, long sizeBytes) {
+                       String album, String folder, long addedAtMs, long sizeBytes, String uri, long durationMs) {
         this.providerId = providerId;
         this.id = id;
         this.title = title;
@@ -28,5 +32,7 @@ public final class GalleryItem {
         this.folder = folder;
         this.addedAtMs = addedAtMs;
         this.sizeBytes = sizeBytes;
+        this.uri = uri;
+        this.durationMs = durationMs;
     }
 }

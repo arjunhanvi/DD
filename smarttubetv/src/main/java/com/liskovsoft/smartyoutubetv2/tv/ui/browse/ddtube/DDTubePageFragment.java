@@ -198,7 +198,8 @@ public abstract class DDTubePageFragment extends Fragment implements BrowseSuppo
         mSelectorAdapter.addAll(0, items);
         mSelector.setVisibility(items.isEmpty() ? View.GONE : View.VISIBLE);
         if (!items.isEmpty()) {
-            int index = Math.max(0, Math.min(initialIndex, items.size() - 1));
+            int[] place = sPlaces.get(getClass());
+            int index = Math.max(0, Math.min(place != null ? place[0] : initialIndex, items.size() - 1));
             mSelector.setSelectedPosition(index);
             loadShelf(index);
         }
@@ -250,6 +251,17 @@ public abstract class DDTubePageFragment extends Fragment implements BrowseSuppo
     }
 
     // ------------------------------------------------------------------ selector and shelf
+
+    /** Where each page was left: selected category or channel, and the card in its shelf. */
+    private static final java.util.Map<Class<?>, int[]> sPlaces = new java.util.HashMap<>();
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        if (mActiveIndex >= 0) {
+            sPlaces.put(getClass(), new int[]{mActiveIndex, Math.max(0, mShelf.getSelectedPosition())});
+        }
+    }
 
     private void onSelectorSelected(int position) {
         mSelectedIndex = position;
@@ -342,7 +354,9 @@ public abstract class DDTubePageFragment extends Fragment implements BrowseSuppo
         mShelfTitle.setText(title);
         mShelfTitle.setVisibility(title != null ? View.VISIBLE : View.GONE);
         mShelf.setVisibility(View.VISIBLE);
-        mShelf.setSelectedPosition(0);
+        int[] place = sPlaces.get(getClass());
+        boolean returning = place != null && place[0] == mActiveIndex && place[1] < videos.size();
+        mShelf.setSelectedPosition(returning ? place[1] : 0);
     }
 
     private void hideShelf() {
@@ -352,13 +366,23 @@ public abstract class DDTubePageFragment extends Fragment implements BrowseSuppo
 
     private void onVideoClicked(Object item, View view) {
         if (item instanceof Video) {
-            VideoActionPresenter.instance(getContext()).apply((Video) item);
+            open((Video) item);
         }
+    }
+
+    /** Whether a long press on a card opens the video menu. */
+    protected boolean hasMenu() {
+        return true;
+    }
+
+    /** OK on a card. */
+    protected void open(Video video) {
+        VideoActionPresenter.instance(getContext()).apply(video);
     }
 
     // ------------------------------------------------------------------ states
 
-    private void showState(int iconRes, CharSequence message, @Nullable CharSequence action, @Nullable View.OnClickListener onAction) {
+    protected void showState(int iconRes, CharSequence message, @Nullable CharSequence action, @Nullable View.OnClickListener onAction) {
         mStateIcon.setImageDrawable(ContextCompat.getDrawable(requireContext(), iconRes));
         mStateText.setText(message);
         if (action != null) {
@@ -405,14 +429,27 @@ public abstract class DDTubePageFragment extends Fragment implements BrowseSuppo
         mMoreLoaded = true;
         RxHelper.disposeActions(mMoreAction);
         mMoreAction = source.subscribe(shelves -> {
-            if (shelves == null || shelves.isEmpty() || mMore == null) {
-                return;
+            if (shelves != null) {
+                showMoreShelves(shelves);
             }
-            ArrayObjectAdapter rows = new ArrayObjectAdapter(new ShelfRowPresenter());
-            rows.addAll(0, shelves);
-            mMore.setAdapter(new ItemBridgeAdapter(rows));
-            mMore.setVisibility(View.VISIBLE);
         }, error -> mMoreLoaded = false);
+    }
+
+    /** The rows below the shelf; an empty list removes them. */
+    protected void showMoreShelves(List<com.liskovsoft.smartyoutubetv2.common.app.models.data.DDTubeData.Shelf> shelves) {
+        if (mMore == null) {
+            return;
+        }
+        ArrayObjectAdapter rows = new ArrayObjectAdapter(new ShelfRowPresenter());
+        rows.addAll(0, shelves);
+        mMore.setAdapter(new ItemBridgeAdapter(rows));
+        mMore.setVisibility(shelves.isEmpty() ? View.GONE : View.VISIBLE);
+    }
+
+    /** A picture in front of a row's title (a channel's avatar), or null. */
+    @Nullable
+    protected String iconFor(com.liskovsoft.smartyoutubetv2.common.app.models.data.DDTubeData.Shelf shelf) {
+        return null;
     }
 
     private View[] mUpperViews;
@@ -493,7 +530,15 @@ public abstract class DDTubePageFragment extends Fragment implements BrowseSuppo
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             tlp.setMarginStart(start);
             tlp.topMargin = getResources().getDimensionPixelSize(R.dimen.ddtube_space_m);
-            row.addView(title, tlp);
+            android.widget.LinearLayout header = new android.widget.LinearLayout(context);
+            header.setGravity(android.view.Gravity.CENTER_VERTICAL);
+            ImageView icon = new ImageView(context);
+            int size = getResources().getDimensionPixelSize(R.dimen.ddtube_shorts_info_avatar);
+            android.widget.LinearLayout.LayoutParams ilp = new android.widget.LinearLayout.LayoutParams(size, size);
+            ilp.setMarginEnd(getResources().getDimensionPixelSize(R.dimen.ddtube_space_s));
+            header.addView(icon, ilp);
+            header.addView(title);
+            row.addView(header, tlp);
             HorizontalGridView grid = new HorizontalGridView(context);
             grid.setPadding(start, 0, start, 0);
             grid.setClipChildren(false);
@@ -517,7 +562,15 @@ public abstract class DDTubePageFragment extends Fragment implements BrowseSuppo
             com.liskovsoft.smartyoutubetv2.common.app.models.data.DDTubeData.Shelf shelf =
                     (com.liskovsoft.smartyoutubetv2.common.app.models.data.DDTubeData.Shelf) item;
             android.widget.LinearLayout row = (android.widget.LinearLayout) viewHolder.view;
-            ((TextView) row.getChildAt(0)).setText(shelf.title);
+            ViewGroup header = (ViewGroup) row.getChildAt(0);
+            ((TextView) header.getChildAt(1)).setText(shelf.title);
+            ImageView icon = (ImageView) header.getChildAt(0);
+            String iconUrl = iconFor(shelf);
+            icon.setVisibility(iconUrl != null ? View.VISIBLE : View.GONE);
+            if (iconUrl != null) {
+                com.bumptech.glide.Glide.with(icon.getContext()).load(iconUrl)
+                        .apply(com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil.glideOptions()).circleCrop().into(icon);
+            }
             HorizontalGridView grid = (HorizontalGridView) row.getChildAt(1);
             ArrayObjectAdapter cards = new ArrayObjectAdapter(new VideoCardPresenter().setShelfMode(true));
             cards.addAll(0, shelf.videos);
@@ -545,7 +598,7 @@ public abstract class DDTubePageFragment extends Fragment implements BrowseSuppo
                 View view = viewHolder.getViewHolder().view;
                 Object item = viewHolder.getItem();
                 view.setOnClickListener(v -> onClicked.onClicked(item, v));
-                if (item instanceof Video) {
+                if (item instanceof Video && hasMenu()) {
                     view.setOnLongClickListener(v -> {
                         VideoMenuPresenter.instance(getContext()).showMenu((Video) item);
                         return true;
