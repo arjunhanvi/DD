@@ -44,6 +44,8 @@ public final class PlayerInputCoordinator {
         /** Not claimed: run existing upstream handling. */
         PASS_THROUGH,
         TOGGLE_PLAY_PAUSE,
+        /** Pause (or resume) and show the controls in one press, as on YouTube TV. */
+        PLAY_PAUSE_AND_SHOW_CONTROLS,
         SHOW_CONTROLS,
         HIDE_OVERLAY,
         SHOW_SUGGESTIONS,
@@ -140,7 +142,7 @@ public final class PlayerInputCoordinator {
                     return Action.SHOW_SUGGESTIONS;
                 }
                 if (isCenter(keyCode)) {
-                    return okTogglesPlayback ? Action.TOGGLE_PLAY_PAUSE : Action.SHOW_CONTROLS;
+                    return okTogglesPlayback ? Action.PLAY_PAUSE_AND_SHOW_CONTROLS : Action.SHOW_CONTROLS;
                 }
                 return Action.PASS_THROUGH;
 

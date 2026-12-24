@@ -188,6 +188,10 @@ public class PlayerUIController extends BasePlayerController {
             case TOGGLE_PLAY_PAUSE:
                 getPlayer().setPlayWhenReady(!getPlayer().getPlayWhenReady());
                 return true;
+            case PLAY_PAUSE_AND_SHOW_CONTROLS:
+                getPlayer().setPlayWhenReady(!getPlayer().getPlayWhenReady());
+                getPlayer().showOverlay(true);
+                return true;
             default:
                 // PASS_THROUGH, SEEK_* and EXIT_PLAYER stay with the existing handling:
                 // Leanback already seeks on LEFT/RIGHT and upstream owns BACK.

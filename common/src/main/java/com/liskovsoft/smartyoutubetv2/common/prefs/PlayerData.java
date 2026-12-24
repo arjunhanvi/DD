@@ -785,7 +785,18 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         String[] split = Helpers.splitData(data);
 
         int yellowOnSemiBgSubIdx = 4;
-        mOKButtonBehavior = Helpers.parseInt(split, 0, OK_ONLY_UI);
+        mOKButtonBehavior = Helpers.parseInt(split, 0, OK_UI_AND_PAUSE);
+        // DDTube 2.4.5: OK pauses and shows the controls (YouTube TV behaviour). Installs
+        // still on the old default (controls only) are moved once; a later choice in
+        // Settings > Player sticks.
+        android.content.SharedPreferences migrations = mPrefs.getContext()
+                .getSharedPreferences("ddtube_migrations", Context.MODE_PRIVATE);
+        if (!migrations.getBoolean("ok_pause_v1", false)) {
+            if (mOKButtonBehavior == OK_ONLY_UI) {
+                mOKButtonBehavior = OK_UI_AND_PAUSE;
+            }
+            migrations.edit().putBoolean("ok_pause_v1", true).apply();
+        }
         mUiHideTimeoutSec = Helpers.parseInt(split, 1, 3);
         // mIsAbsoluteDateEnabled
         mSeekPreviewMode = Helpers.parseInt(split, 3, SEEK_PREVIEW_SINGLE);

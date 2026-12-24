@@ -94,8 +94,8 @@ public class PlayerInputCoordinatorTest {
 
     @Test
     public void centreTogglesPlaybackWhenUpstreamOptionEnabled() {
-        // Preserves SmartTube's existing "remap play to OK" behaviour.
-        assertEquals(Action.TOGGLE_PLAY_PAUSE, PlayerInputCoordinator.map(
+        // DDTube default: OK pauses and shows the controls in one press.
+        assertEquals(Action.PLAY_PAUSE_AND_SHOW_CONTROLS, PlayerInputCoordinator.map(
                 State.NO_OVERLAY, KeyEvent.KEYCODE_DPAD_CENTER, OK_TOGGLES_PLAYBACK));
     }
 

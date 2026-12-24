@@ -36,6 +36,8 @@ public class VideoLoaderController extends BasePlayerController {
      * a regular video. Only metadata/stream URLs are fetched, not media data.
      */
     private static final int PRELOAD_THRESHOLD_MS = 50_000;
+    /** DDTube: a Short must have played this long before the next one is looked up. */
+    private static final int SHORTS_PRELOAD_AFTER_MS = 1_500;
     /**
      * DDTube: Shorts are typically under a minute, so this threshold effectively means
      * "preload as soon as the current Short starts". That is what removes the black gap
@@ -674,12 +676,16 @@ public class VideoLoaderController extends BasePlayerController {
             return;
         }
 
-        // Shorts are not preloaded. A Short is shorter than the preload threshold for
-        // its whole duration, so the request fired the moment each one started, and
-        // while scrolling the feed that is a format lookup per swipe. Upstream never
-        // preloaded at all; after the 2.4.1 report of Shorts hanging, the preload
-        // stays only where it was meant to help -- long videos approaching their end.
+        // Shorts: the next Short's streams are looked up once the current one has
+        // played for a moment. 2.4.1 looked it up the instant each Short started, which
+        // competed with that Short's own lookup while scrolling and made Shorts hang;
+        // waiting until this one is playing keeps the two apart.
         if (getVideo().belongsToShortsGroup()) {
+            if (getPlayer().getPositionMs() < SHORTS_PRELOAD_AFTER_MS || !getPlayer().isPlaying()) {
+                return;
+            }
+            mPreloadedVideoId = next.videoId;
+            MediaServiceManager.instance().loadFormatInfo(next, formatInfo -> {});
             return;
         }
 

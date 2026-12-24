@@ -109,9 +109,10 @@ public class ExoPlayerInitializer {
         // Default values
         int minBufferMs = 30_000;
         int maxBufferMs = 30_000;
-        // DDTube: start as soon as one second is buffered (was 2.5 s) so playback begins faster.
-        int bufferForPlaybackMs = 1_000;
-        int bufferForPlaybackAfterRebufferMs = 5_000;
+        // DDTube: start as soon as 0.75 s is buffered (upstream 2.5 s) so playback begins faster.
+        int bufferForPlaybackMs = 750;
+        // DDTube: recover from a stall after 2.5 s of buffer (was 5 s).
+        int bufferForPlaybackAfterRebufferMs = 2_500;
 
         switch (mPlayerData.getVideoBufferType()) {
             case PlayerData.BUFFER_HIGHEST:
