@@ -138,7 +138,13 @@ public class VideoCardPresenter extends LongClickPresenter {
         Context context = cardView.getContext();
 
         cardView.setTitleText(video.getTitle());
-        cardView.setContentText(video.getSecondTitle());
+        // DDTube: one metadata style on every card - "Channel • 101K views • 6 years ago".
+        CharSequence second = video.getSecondTitle();
+        if (second != null && (!(second instanceof android.text.Spanned)
+                || ((android.text.Spanned) second).getSpans(0, second.length(), Object.class).length == 0)) {
+            second = com.liskovsoft.smartyoutubetv2.common.misc.MetadataFormatter.normalize(second.toString(), System.currentTimeMillis());
+        }
+        cardView.setContentText(second);
         // Count progress that very close to zero. E.g. when user closed video immediately.
         cardView.setProgress(video.percentWatched > 0 && video.percentWatched < 1 ? 1 : Math.round(video.percentWatched));
         cardView.setBadgeText(

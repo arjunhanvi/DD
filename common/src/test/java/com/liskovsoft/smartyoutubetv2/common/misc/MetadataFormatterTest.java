@@ -59,4 +59,21 @@ public class MetadataFormatterTest {
         assertEquals("", MetadataFormatter.normalize("", now));
         assertNull(MetadataFormatter.normalize(null, now));
     }
+
+    @Test
+    public void cardLinesBecomeOneStyle() throws Exception {
+        long now = day("2026-12-02");
+        assertEquals("ABB Robotics \u2022 101K views \u2022 6 years ago",
+                MetadataFormatter.normalize("ABB Robotics \u2022 101K \u2022 6y ago", now));
+        assertEquals("Madhubanti Bagchi \u2022 319M views \u2022 1 year ago",
+                MetadataFormatter.normalize("Madhubanti Bagchi   319M   1y ago", now));
+        assertEquals("Arijit Singh \u2022 286M views \u2022 8 months ago",
+                MetadataFormatter.normalize("Arijit Singh \u00a0 286M \u00a0 8mo ago", now));
+        assertEquals("Sun Gemini \u2022 2 months ago",
+                MetadataFormatter.normalize("Sun Gemini \u2022 2mo ago", now));
+        assertEquals("Jitendar Mali 786 \u2022 756 views \u2022 1 hour ago",
+                MetadataFormatter.normalize("Jitendar Mali 786 \u2022 756 \u2022 1 hour ago", now));
+        // A channel name that looks like a count stays a name.
+        assertEquals("100K \u2022 5 views", MetadataFormatter.normalize("100K \u2022 5 views", now));
+    }
 }

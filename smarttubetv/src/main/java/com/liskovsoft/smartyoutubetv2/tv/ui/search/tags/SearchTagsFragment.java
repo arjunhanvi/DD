@@ -135,8 +135,87 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
      * takes focus, so the Android keyboard never opens; DDTube's keyboard types into
      * it. Suggestions and recent searches sit under the field, results below.
      */
+    /**
+     * DDTube: the icon rail stays on the Search screen too. Each icon closes Search and
+     * opens that destination in the main screen.
+     */
+    private void addSearchRail(View root) {
+        if (!(root instanceof android.widget.FrameLayout) || getContext() == null) {
+            return;
+        }
+        android.content.Context context = getContext();
+        android.widget.LinearLayout rail = new android.widget.LinearLayout(context);
+        rail.setOrientation(android.widget.LinearLayout.VERTICAL);
+        rail.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
+        rail.setBackgroundColor(androidx.core.content.ContextCompat.getColor(context, R.color.ddtube_background));
+        rail.setPadding(0, getResources().getDimensionPixelSize(R.dimen.ddtube_search_rail_top), 0, 0);
+        int[][] items = {
+                {R.drawable.ddtube_nav_search, -1, com.liskovsoft.smartyoutubetv2.common.R.string.ddtube_rail_search},
+                {R.drawable.ddtube_nav_home, com.liskovsoft.mediaserviceinterfaces.data.MediaGroup.TYPE_HOME, R.string.header_home},
+                {R.drawable.ddtube_nav_shorts, com.liskovsoft.mediaserviceinterfaces.data.MediaGroup.TYPE_SHORTS, R.string.header_shorts},
+                {R.drawable.ddtube_nav_subscriptions, com.liskovsoft.mediaserviceinterfaces.data.MediaGroup.TYPE_SUBSCRIPTIONS, R.string.header_subscriptions},
+                {R.drawable.ddtube_nav_library, com.liskovsoft.smartyoutubetv2.common.misc.DDTubeFlags.SECTION_LIBRARY, R.string.ddtube_header_library},
+                {R.drawable.ddtube_nav_gallery, com.liskovsoft.smartyoutubetv2.common.misc.DDTubeFlags.SECTION_GALLERY, R.string.ddtube_header_gallery},
+                {R.drawable.ddtube_nav_music, com.liskovsoft.mediaserviceinterfaces.data.MediaGroup.TYPE_MUSIC, R.string.header_music},
+                {R.drawable.ddtube_nav_live, com.liskovsoft.mediaserviceinterfaces.data.MediaGroup.TYPE_LIVE, R.string.ddtube_header_live},
+                {R.drawable.ddtube_nav_settings, com.liskovsoft.mediaserviceinterfaces.data.MediaGroup.TYPE_SETTINGS, R.string.header_settings},
+        };
+        int size = getResources().getDimensionPixelSize(R.dimen.ddtube_search_rail_item);
+        int pad = getResources().getDimensionPixelSize(R.dimen.ddtube_search_rail_item_pad);
+        int gap = getResources().getDimensionPixelSize(R.dimen.ddtube_space_xs);
+        for (int[] item : items) {
+            android.widget.ImageView icon = new android.widget.ImageView(context);
+            icon.setImageResource(item[0]);
+            icon.setPadding(pad, pad, pad, pad);
+            icon.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+            icon.setBackgroundResource(R.drawable.ddtube_rail_item_bg);
+            icon.setImageTintList(androidx.core.content.ContextCompat.getColorStateList(context, R.color.ddtube_content_on_surface));
+            icon.setContentDescription(getString(item[2]));
+            icon.setFocusable(true);
+            icon.setClickable(true);
+            final int sectionId = item[1];
+            icon.setActivated(sectionId == -1);
+            icon.setOnClickListener(v -> {
+                if (sectionId == -1) {
+                    if (mKeyboard != null) {
+                        mKeyboard.focusKeys();
+                    }
+                    return;
+                }
+                com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter.instance(context).selectSection(sectionId);
+                if (getActivity() != null) {
+                    getActivity().finish();
+                }
+            });
+            // RIGHT from any rail icon goes back to the keyboard.
+            icon.setOnKeyListener((v, keyCode, event) -> event.getAction() == android.view.KeyEvent.ACTION_DOWN
+                    && keyCode == android.view.KeyEvent.KEYCODE_DPAD_RIGHT && mKeyboard != null && mKeyboard.focusKeys());
+            android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(size, size);
+            lp.bottomMargin = gap;
+            rail.addView(icon, lp);
+        }
+        mSearchRail = rail;
+        ((android.widget.FrameLayout) root).addView(rail, new android.widget.FrameLayout.LayoutParams(
+                getResources().getDimensionPixelSize(R.dimen.ddtube_nav_rail_collapsed_width),
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT));
+    }
+
+    private android.widget.LinearLayout mSearchRail;
+    private androidx.leanback.widget.ArrayObjectAdapter mSearchShortsAdapter;
+
+    /** LEFT from the first column of the screen enters the rail (its Search icon). */
+    private boolean focusSearchRail() {
+        return mSearchRail != null && mSearchRail.getChildCount() > 0 && mSearchRail.getChildAt(0).requestFocus();
+    }
+
     private void setupDDTubeSearch(View root) {
+        addSearchRail(root.findViewById(R.id.lb_search_frame));
         mTopPanel = root.findViewById(R.id.ddtube_search_top);
+        View mic = root.findViewById(R.id.lb_search_bar_speech_orb);
+        if (mic != null) {
+            mic.setOnKeyListener((v, keyCode, event) -> event.getAction() == android.view.KeyEvent.ACTION_DOWN
+                    && keyCode == android.view.KeyEvent.KEYCODE_DPAD_LEFT && focusSearchRail());
+        }
         mResultsFrame = root.findViewById(R.id.lb_results_frame);
         mKeyboard = root.findViewById(R.id.ddtube_search_keyboard);
         mSuggestions = root.findViewById(R.id.ddtube_search_suggestions);
@@ -318,6 +397,10 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
                         && keyCode == android.view.KeyEvent.KEYCODE_DPAD_RIGHT && mKeyboard != null) {
                     return mKeyboard.focusKeys();
                 }
+                if (event.getAction() == android.view.KeyEvent.ACTION_DOWN
+                        && keyCode == android.view.KeyEvent.KEYCODE_DPAD_LEFT) {
+                    return focusSearchRail();
+                }
                 return false;
             });
             mSuggestions.addView(item);
@@ -368,6 +451,7 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
         }
 
         mSearchGroupAdapters.clear();
+        mSearchShortsAdapter = null;
 
         ObjectAdapter resultsAdapter = getResultsAdapter();
 
@@ -620,6 +704,27 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
             return;
         }
 
+        // DDTube: Shorts in a mixed result row get their own row of tall cards. In a
+        // wide card YouTube's Shorts thumbnail is a narrow picture between two colour
+        // bands; as a 9:16 card it fills the frame.
+        if (!group.isShorts() && group.getVideos() != null) {
+            List<Video> shorts = new java.util.ArrayList<>();
+            for (Video video : group.getVideos()) {
+                if (video.isShorts || looksLikeShort(video)) {
+                    video.isShorts = true;
+                    shorts.add(video);
+                }
+            }
+            for (Video video : shorts) {
+                group.remove(video);
+            }
+            if (group.isEmpty()) {
+                addSearchShorts(shorts);
+                return;
+            }
+            mPendingSearchShorts = shorts;
+        }
+
         HeaderItem rowHeader = new HeaderItem(group.getTitle());
         int mediaGroupId = group.getId(); // Create unique int from category.
 
@@ -636,6 +741,35 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
 
             existingAdapter.add(group); // continue row
         }
+
+        if (mPendingSearchShorts != null) {
+            addSearchShorts(mPendingSearchShorts);
+            mPendingSearchShorts = null;
+        }
+    }
+
+    private List<Video> mPendingSearchShorts;
+
+    /**
+     * Search results do not flag Shorts. A playable video with no length, that is not
+     * live or upcoming, is a Short there (every regular result carries its duration).
+     */
+    private static boolean looksLikeShort(Video video) {
+        return video.videoId != null && !video.isLive && !video.isUpcoming && video.playlistId == null
+                && android.text.TextUtils.isEmpty(video.badge) && video.getDurationMs() <= 0;
+    }
+
+    /** The Shorts row sits second, after the first row of regular results. */
+    private void addSearchShorts(List<Video> shorts) {
+        if (shorts.isEmpty() || getResultsAdapter() == null) {
+            return;
+        }
+        if (mSearchShortsAdapter == null) {
+            mSearchShortsAdapter = new androidx.leanback.widget.ArrayObjectAdapter(mShortsPresenter);
+            attachAdapter(Math.min(1, getResultsAdapter().size()),
+                    new HeaderItem(getString(R.string.header_shorts)), mSearchShortsAdapter);
+        }
+        mSearchShortsAdapter.addAll(mSearchShortsAdapter.size(), shorts);
     }
 
     private void loadSearchResult(String searchQuery) {

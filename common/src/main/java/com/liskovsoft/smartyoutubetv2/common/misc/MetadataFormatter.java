@@ -22,6 +22,8 @@ import java.util.regex.Pattern;
 public final class MetadataFormatter {
     public static final String SEPARATOR = " \u2022 ";
     private static final Pattern FULL_VIEWS = Pattern.compile("^([\\d.,\\u00a0 ]+)\\s+(views?|watching)$", Pattern.CASE_INSENSITIVE);
+    private static final Pattern BARE_COUNT = Pattern.compile("^\\d+(?:[.,]\\d+)?[KMB]$");
+    private static final Pattern SHORT_AGE = Pattern.compile("^(\\d+)\\s*(y|yr|mo|w|d|h|min|m|s)\\s+ago$", Pattern.CASE_INSENSITIVE);
     private static final String[] DATE_FORMATS = {"MMM d, yyyy", "MMMM d, yyyy", "d MMM yyyy"};
 
     private MetadataFormatter() {
@@ -32,10 +34,12 @@ public final class MetadataFormatter {
         if (line == null || line.isEmpty()) {
             return line;
         }
-        String[] parts = line.split("\\s*\u2022\\s*");
+        // Bullets, middle dots and wide gaps (music cards use spaces) all separate parts.
+        // Music cards separate parts with " \u00a0 " (space, no-break space, space).
+        String[] parts = line.split("[\\s\u00a0]*[\u2022\u00b7][\\s\u00a0]*|[\\s\u00a0]{2,}");
         List<String> out = new ArrayList<>();
         for (String part : parts) {
-            String p = part.trim();
+            String p = part.replace('\u00a0', ' ').trim();
             if (p.isEmpty()) {
                 continue;
             }
@@ -45,7 +49,21 @@ public final class MetadataFormatter {
                 continue;
             }
             String age = relativeAge(p, nowMs);
-            out.add(age != null ? age : p);
+            if (age != null) {
+                out.add(age);
+                continue;
+            }
+            String shortAge = expandShortAge(p);
+            if (shortAge != null) {
+                out.add(shortAge);
+                continue;
+            }
+            // A bare compact count after the channel name is a view count: "101K".
+            if (!out.isEmpty() && (BARE_COUNT.matcher(p).matches() || isPlainCountBeforeAge(parts, part))) {
+                out.add(p + " views");
+                continue;
+            }
+            out.add(p);
         }
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < out.size(); i++) {
@@ -55,6 +73,40 @@ public final class MetadataFormatter {
             sb.append(out.get(i));
         }
         return sb.toString();
+    }
+
+    /** "756" followed by an age ("1 hour ago") is a view count too. */
+    private static boolean isPlainCountBeforeAge(String[] parts, String part) {
+        if (!part.trim().matches("\\d{1,3}")) {
+            return false;
+        }
+        for (int i = 0; i < parts.length - 1; i++) {
+            if (parts[i] == part) {
+                String next = parts[i + 1].replace('\u00a0', ' ').trim();
+                return next.endsWith(" ago") || next.endsWith("ago");
+            }
+        }
+        return false;
+    }
+
+    /** "6y ago" -> "6 years ago", "2mo ago" -> "2 months ago"; null if not that form. */
+    public static String expandShortAge(String text) {
+        Matcher m = SHORT_AGE.matcher(text.trim());
+        if (!m.matches()) {
+            return null;
+        }
+        long n = Long.parseLong(m.group(1));
+        String unit;
+        switch (m.group(2).toLowerCase(java.util.Locale.ROOT)) {
+            case "y": case "yr": unit = "year"; break;
+            case "mo": unit = "month"; break;
+            case "w": unit = "week"; break;
+            case "d": unit = "day"; break;
+            case "h": unit = "hour"; break;
+            case "min": case "m": unit = "minute"; break;
+            default: unit = "second"; break;
+        }
+        return n + " " + unit + (n == 1 ? "" : "s") + " ago";
     }
 
     /** "5,011,901 views" to "5M views"; null when the text is not a full count. */

@@ -47,6 +47,8 @@
     <LinearLayout
             android:id="@+id/ddtube_search_top"
             android:layout_width="match_parent"
+            android:layout_marginStart="@dimen/ddtube_nav_rail_collapsed_width"
+            android:layout_marginLeft="@dimen/ddtube_nav_rail_collapsed_width"
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:background="@color/ddtube_background"
