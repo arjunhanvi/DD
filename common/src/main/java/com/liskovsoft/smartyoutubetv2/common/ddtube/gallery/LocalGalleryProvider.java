@@ -6,6 +6,7 @@ import android.content.Context;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.net.Uri;
+import android.os.Build;
 import android.provider.MediaStore;
 import androidx.core.content.ContextCompat;
 
@@ -18,7 +19,6 @@ import java.util.List;
  */
 public final class LocalGalleryProvider implements GalleryStorageProvider {
     public static final String ID = "local";
-    public static final String PERMISSION = Manifest.permission.READ_EXTERNAL_STORAGE;
     private final Context mContext;
 
     public LocalGalleryProvider(Context context) {
@@ -40,10 +40,25 @@ public final class LocalGalleryProvider implements GalleryStorageProvider {
         return Kind.LOCAL;
     }
 
-    /** Available once the user has allowed access. */
+    /**
+     * What to ask the user for. Android 13 split storage access into photos and videos, and
+     * refuses the old permission there without showing its question.
+     */
+    public static String[] permissions(int sdk) {
+        return sdk >= 33
+                ? new String[]{"android.permission.READ_MEDIA_IMAGES", "android.permission.READ_MEDIA_VIDEO"}
+                : new String[]{Manifest.permission.READ_EXTERNAL_STORAGE};
+    }
+
+    /** Available once the user has allowed photos, videos or both; the index hides the rest. */
     @Override
     public boolean isAvailable() {
-        return ContextCompat.checkSelfPermission(mContext, PERMISSION) == PackageManager.PERMISSION_GRANTED;
+        for (String permission : permissions(Build.VERSION.SDK_INT)) {
+            if (ContextCompat.checkSelfPermission(mContext, permission) == PackageManager.PERMISSION_GRANTED) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override

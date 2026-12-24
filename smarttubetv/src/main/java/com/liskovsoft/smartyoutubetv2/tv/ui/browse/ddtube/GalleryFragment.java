@@ -1,12 +1,17 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.browse.ddtube;
 
+import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
+import android.os.Build;
+import android.provider.Settings;
 import android.text.format.DateUtils;
 import android.text.format.Formatter;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.leanback.widget.Presenter;
+import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.DDTubeData;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
@@ -62,7 +67,7 @@ public class GalleryFragment extends DDTubePageFragment {
         } else {
             showState(R.drawable.ddtube_nav_gallery, getString(R.string.ddtube_gallery_access),
                     getString(R.string.ddtube_gallery_allow),
-                    v -> requestPermissions(new String[]{LocalGalleryProvider.PERMISSION}, REQUEST_ACCESS));
+                    v -> requestPermissions(LocalGalleryProvider.permissions(Build.VERSION.SDK_INT), REQUEST_ACCESS));
         }
     }
 
@@ -78,8 +83,23 @@ public class GalleryFragment extends DDTubePageFragment {
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] results) {
         super.onRequestPermissionsResult(requestCode, permissions, results);
-        if (requestCode == REQUEST_ACCESS && !mHadAccess) {
-            load();
+        if (requestCode != REQUEST_ACCESS || mHadAccess) {
+            return;
+        }
+        load();
+        // Refused for good: Android no longer asks, so the button would do nothing.
+        if (!mHadAccess && permissions.length > 0 && !shouldShowRequestPermissionRationale(permissions[0])) {
+            showState(R.drawable.ddtube_nav_gallery, getString(R.string.ddtube_gallery_refused),
+                    getString(R.string.ddtube_gallery_open_settings), v -> openAppSettings());
+        }
+    }
+
+    private void openAppSettings() {
+        try {
+            startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.fromParts("package", requireContext().getPackageName(), null)));
+        } catch (ActivityNotFoundException e) {
+            MessageHelpers.showMessage(getContext(), R.string.ddtube_gallery_refused);
         }
     }
 

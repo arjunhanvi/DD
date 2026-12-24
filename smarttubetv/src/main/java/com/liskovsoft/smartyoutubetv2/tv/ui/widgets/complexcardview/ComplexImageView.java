@@ -72,6 +72,18 @@ public class ComplexImageView extends RelativeLayout {
         if (android.os.Build.VERSION.SDK_INT >= 23) {
             setForeground(androidx.core.content.ContextCompat.getDrawable(getContext(), R.drawable.ddtube_surface_card));
         }
+        // The same rounded picture on every page, all four corners. Leanback rounds only
+        // the cards inside its own rows, and only at the top.
+        if (android.os.Build.VERSION.SDK_INT >= 21) {
+            float radius = getResources().getDimension(R.dimen.ddtube_radius_m);
+            setOutlineProvider(new android.view.ViewOutlineProvider() {
+                @Override
+                public void getOutline(android.view.View view, android.graphics.Outline outline) {
+                    outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), radius);
+                }
+            });
+            setClipToOutline(true);
+        }
     }
 
     /**

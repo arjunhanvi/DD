@@ -46,6 +46,10 @@ public final class MetadataFormatter {
             if (p.isEmpty()) {
                 continue;
             }
+            // The channel is already named: its handle only repeats it.
+            if (!out.isEmpty() && p.startsWith("@") && p.indexOf(' ') < 0) {
+                continue;
+            }
             String views = compactViews(p);
             if (views != null) {
                 out.add(views);

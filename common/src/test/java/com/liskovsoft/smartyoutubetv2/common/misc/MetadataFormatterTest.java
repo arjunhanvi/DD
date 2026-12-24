@@ -10,6 +10,13 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 
 public class MetadataFormatterTest {
+    @Test
+    public void handleAfterTheChannelNameIsDropped() {
+        assertEquals("KhoslaRaghu", MetadataFormatter.normalize("KhoslaRaghu \u2022 @khoslaraghu2280", 0));
+        assertEquals("MK \u2022 5M views", MetadataFormatter.normalize("MK \u2022 @mk \u2022 5M views", 0));
+        assertEquals("@mk", MetadataFormatter.normalize("@mk", 0));
+    }
+
     private static long day(String date) throws Exception {
         SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH);
         f.setTimeZone(TimeZone.getTimeZone("UTC"));

@@ -405,6 +405,11 @@ public abstract class DDTubePageFragment extends Fragment implements BrowseSuppo
     }
 
     private void hideState() {
+        // Access just given, or a retry that worked: the button with focus goes away. Hand
+        // focus on first, or Android would move it to the sidebar and open that.
+        if (mState.hasFocus() && mSelector.getVisibility() == View.VISIBLE) {
+            mSelector.requestFocus();
+        }
         mState.setVisibility(View.GONE);
     }
 
