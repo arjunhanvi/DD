@@ -33,4 +33,13 @@ public class RetryBudgetTest {
         budget.reset();
         assertTrue(budget.tryAgain("b", 0));
     }
+
+    @Test
+    public void aLoadThatNeverAnswersIsRetriedOnce() {
+        RetryBudget budget = new RetryBudget();
+        assertTrue(budget.tryAgainAfterTimeout("a", 0));
+        assertFalse(budget.tryAgainAfterTimeout("a", 0));
+        budget.reset();
+        assertTrue(budget.tryAgainAfterTimeout("a", 0));
+    }
 }

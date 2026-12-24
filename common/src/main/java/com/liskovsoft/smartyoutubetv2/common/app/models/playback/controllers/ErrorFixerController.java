@@ -35,6 +35,11 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     private final com.liskovsoft.smartyoutubetv2.common.misc.RetryBudget mRetryBudget =
             new com.liskovsoft.smartyoutubetv2.common.misc.RetryBudget();
     private boolean mGaveUp;
+    private final Runnable mKeepErrorVisible = () -> {
+        if (mGaveUp && getPlayer() != null && !getPlayer().isOverlayShown()) {
+            getPlayer().showOverlay(true);
+        }
+    };
     private final Runnable mWaitForNetwork = this::retryWhenOnline;
     private static final long NETWORK_CHECK_MS = 3_000;
 
@@ -158,13 +163,19 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
     /** True (and the error is shown) when this video has used up its automatic recoveries. */
     private boolean giveUpIfExhausted() {
+        return giveUpIfExhausted(false);
+    }
+
+    private boolean giveUpIfExhausted(boolean timedOut) {
         if (getPlayer() == null || getVideo() == null) {
             return false;
         }
         if (mGaveUp) {
             return true;
         }
-        if (mRetryBudget.tryAgain(getVideo().videoId, getPlayer().getPositionMs())) {
+        String videoId = getVideo().videoId;
+        long positionMs = getPlayer().getPositionMs();
+        if (timedOut ? mRetryBudget.tryAgainAfterTimeout(videoId, positionMs) : mRetryBudget.tryAgain(videoId, positionMs)) {
             return false;
         }
         mGaveUp = true;
@@ -209,6 +220,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     private void clearGaveUp() {
         mGaveUp = false;
         mRetryBudget.reset();
+        Utils.removeCallbacks(mKeepErrorVisible);
         Utils.removeCallbacks(mWaitForNetwork);
     }
 
@@ -222,7 +234,15 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     /** OK while the error is on screen tries again. */
     @Override
     public boolean onKeyDown(int keyCode) {
-        return com.liskovsoft.sharedutils.helpers.KeyHelpers.isConfirmKey(keyCode) && retryNow();
+        if (com.liskovsoft.sharedutils.helpers.KeyHelpers.isConfirmKey(keyCode)) {
+            return retryNow();
+        }
+        if (mGaveUp && !com.liskovsoft.sharedutils.helpers.KeyHelpers.isBackKey(keyCode)) {
+            // The controls carry the message: hiding them would leave a plain black screen.
+            Utils.removeCallbacks(mKeepErrorVisible);
+            Utils.postDelayed(mKeepErrorVisible, 300);
+        }
+        return false;
     }
 
     @Override
@@ -509,7 +529,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             return;
         }
 
-        if (giveUpIfExhausted()) {
+        if (giveUpIfExhausted(error instanceof java.util.concurrent.TimeoutException)) {
             return;
         }
 

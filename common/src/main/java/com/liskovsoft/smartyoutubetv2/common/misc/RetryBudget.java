@@ -9,6 +9,8 @@ public final class RetryBudget {
     public static final int MAX_ATTEMPTS = 6;
     /** Playing this far past the last failure means the recovery worked. */
     static final long PROGRESS_MS = 10_000;
+    /** A load that never answered already cost the viewer this many ordinary failures of waiting. */
+    static final int TIMEOUT_COST = 3;
 
     private String mVideoId;
     private long mFailedAtMs;
@@ -23,6 +25,13 @@ public final class RetryBudget {
         mVideoId = videoId;
         mFailedAtMs = positionMs;
         return ++mAttempts <= MAX_ATTEMPTS;
+    }
+
+    /** Same as {@link #tryAgain}, for a load that ran into its time limit: two of those are enough. */
+    public boolean tryAgainAfterTimeout(String videoId, long positionMs) {
+        boolean allowed = tryAgain(videoId, positionMs);
+        mAttempts += TIMEOUT_COST;
+        return allowed && mAttempts <= MAX_ATTEMPTS + 1;
     }
 
     /** The user asked to try again. */

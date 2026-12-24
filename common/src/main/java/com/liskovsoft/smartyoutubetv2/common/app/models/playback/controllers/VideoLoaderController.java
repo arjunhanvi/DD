@@ -26,11 +26,15 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 
+import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.Disposable;
+import java.util.concurrent.TimeUnit;
 
 public class VideoLoaderController extends BasePlayerController {
     private static final String TAG = VideoLoaderController.class.getSimpleName();
     private static final int MIN_SHUFFLE_SIZE = 30;
+    /** Longer than any single wait inside the request (20 s), so a slow TV is not cut off. */
+    private static final int LOAD_TIMEOUT_SEC = 40;
     /**
      * DDTube: start preloading the next video's stream info this far before the end of
      * a regular video. Only metadata/stream URLs are fetched, not media data.
@@ -276,6 +280,9 @@ public class VideoLoaderController extends BasePlayerController {
         service.allowRestrictedVideos(!getGeneralData().isChildModeEnabled());
         MediaItemService mediaItemManager = service.getMediaItemService();
         mFormatInfoAction = mediaItemManager.getFormatInfoObserve(video.videoId)
+                // DDTube: the request can wait for ever (a WebView that never finishes), with
+                // no error and nothing on screen. A limit turns that into a normal failure.
+                .timeout(LOAD_TIMEOUT_SEC, TimeUnit.SECONDS, AndroidSchedulers.mainThread())
                 .subscribe(this::processFormatInfo,
                            error -> {
                                getPlayer().showProgressBar(false);

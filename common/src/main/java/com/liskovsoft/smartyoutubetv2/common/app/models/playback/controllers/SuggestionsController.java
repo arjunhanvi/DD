@@ -201,7 +201,9 @@ public class SuggestionsController extends BasePlayerController {
         Disposable continueAction = mContentService.continueGroupObserve(mediaGroup)
                 .subscribe(
                         continueMediaGroup -> {
-                            getPlayer().showProgressBar(false);
+                            if (showLoading) { // DDTube: or it hides the video's own spinner
+                                getPlayer().showProgressBar(false);
+                            }
 
                             VideoGroup videoGroup = VideoGroup.from(group, continueMediaGroup);
                             getPlayer().updateSuggestions(videoGroup);
@@ -217,12 +219,12 @@ public class SuggestionsController extends BasePlayerController {
                         },
                         error -> {
                             Log.e(TAG, "continueGroup error: %s", error.getMessage());
-                            if (getPlayer() != null) {
+                            if (showLoading && getPlayer() != null) {
                                 getPlayer().showProgressBar(false);
                             }
                         },
                         () -> {
-                            if (getPlayer() != null) {
+                            if (showLoading && getPlayer() != null) {
                                 getPlayer().showProgressBar(false);
                             }
                         }
