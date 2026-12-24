@@ -71,6 +71,10 @@ public class MotherActivity extends FragmentActivity {
         //}
         super.onCreate(savedInstanceState);
 
+        // DDTube: no screen timeout. While DDTube is in front, neither the app nor the
+        // TV's own screensaver dims or blanks the screen.
+        getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+
         Log.d(TAG, "Starting %s...", this.getClass().getSimpleName());
 
         mIsOculusQuestFixEnabled = PlayerTweaksData.instance(this).isOculusQuestFixEnabled();

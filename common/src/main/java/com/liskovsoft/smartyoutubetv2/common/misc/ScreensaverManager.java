@@ -241,6 +241,12 @@ public class ScreensaverManager {
             enableTimeout();
         }
 
+        // DDTube: the idle screensaver (timed dimming) is removed. Only an explicit
+        // "Screen off" from the player menu still dims.
+        if (show && mMode == MODE_SCREENSAVER) {
+            return;
+        }
+
         // Disable dimming on certain circumstances
         if (show && mMode == MODE_SCREENSAVER &&
                 (       isPlaying() ||

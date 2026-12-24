@@ -260,6 +260,9 @@ public class SponsorBlockData {
         // DDTube: music videos play as they are. The non-music section is never skipped unless the user turns it on.
         boolean musicMigrated = Helpers.parseBoolean(split, 12, false);
         mMusicMigrated = musicMigrated;
+        // DDTube 2.4.5: original video experience - no automatic skipping of any kind.
+        boolean noSkipMigrated = Helpers.parseBoolean(split, 13, false);
+        mNoSkipMigrated = noSkipMigrated;
 
         if (colorCategories != null) {
             String[] categoriesArr = Helpers.splitArray(colorCategories);
@@ -298,16 +301,21 @@ public class SponsorBlockData {
             if (getAction(segmentCategory) == ACTION_UNDEFINED) {
                 // Disable filler category by default
                 // This category is very extreme and is recommended to be disabled by default because of that.
-                if (SponsorSegment.CATEGORY_FILLER.equals(segmentCategory)
-                        || SponsorSegment.CATEGORY_MUSIC_OFF_TOPIC.equals(segmentCategory)) {
-                    mActions.add(SegmentAction.from(segmentCategory, ACTION_DO_NOTHING));
-                } else {
-                    mActions.add(SegmentAction.from(segmentCategory, ACTION_SKIP_WITH_TOAST));
-                }
+                // DDTube: nothing is skipped unless the user turns a category on.
+                mActions.add(SegmentAction.from(segmentCategory, ACTION_DO_NOTHING));
             }
         }
 
-        if (!musicMigrated) {
+        if (!noSkipMigrated) {
+            for (SegmentAction action : mActions) {
+                action.actionType = ACTION_DO_NOTHING;
+            }
+            mNoSkipMigrated = true;
+            mMusicMigrated = true;
+            persistState();
+        }
+
+        if (!mMusicMigrated) {
             for (SegmentAction action : mActions) {
                 if (SponsorSegment.CATEGORY_MUSIC_OFF_TOPIC.equals(action.segmentCategory)) {
                     action.actionType = ACTION_DO_NOTHING;
@@ -320,6 +328,7 @@ public class SponsorBlockData {
     }
 
     private boolean mMusicMigrated;
+    private boolean mNoSkipMigrated;
 
     private void persistState() {
         String colorCategories = Helpers.mergeArray(mColorCategories.toArray());
@@ -329,7 +338,7 @@ public class SponsorBlockData {
         mAppPrefs.setData(SPONSOR_BLOCK_DATA, Helpers.mergeData(
                 mIsSponsorBlockEnabled, null, null, null,
                 null, null, actions, colorCategories, mIsDontSkipSegmentAgainEnabled,
-                excludedChannels, mIsPaidContentNotificationEnabled, mIgnoredDurationMs, mMusicMigrated
+                excludedChannels, mIsPaidContentNotificationEnabled, mIgnoredDurationMs, mMusicMigrated, mNoSkipMigrated
         ));
     }
 }

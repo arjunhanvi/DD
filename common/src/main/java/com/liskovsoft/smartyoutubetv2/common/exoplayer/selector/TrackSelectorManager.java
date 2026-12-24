@@ -601,6 +601,33 @@ public class TrackSelectorManager implements TrackSelectorCallback {
 
         String audioLanguage = fixLangCode(PlayerData.instance(mContext).getAudioLanguage());
 
+        // DDTube: original audio always. YouTube marks tracks "original", "dubbed",
+        // "dubbed-auto" (AI dubbing) or "descriptive". Unless the user picked a language
+        // for this video from the audio menu, play the creator's original track and
+        // never an automatic dub (the previous video's language used to carry over).
+        boolean userPicked = originTrack.isSaved && !TextUtils.isEmpty(audioLanguage);
+        if (!userPicked) {
+            List<MediaTrack[]> originals = new ArrayList<>();
+            for (MediaTrack[] trackGroup : trackGroupList) {
+                if (trackGroup == null) {
+                    continue;
+                }
+                List<MediaTrack> group = new ArrayList<>();
+                for (MediaTrack mediaTrack : trackGroup) {
+                    if (mediaTrack != null && mediaTrack.format != null
+                            && Helpers.contains(mediaTrack.format.language, DEFAULT_LANGUAGE)) {
+                        group.add(mediaTrack);
+                    }
+                }
+                if (!group.isEmpty()) {
+                    originals.add(group.toArray(new MediaTrack[0]));
+                }
+            }
+            if (!originals.isEmpty()) {
+                return originals.toArray(new MediaTrack[0][]);
+            }
+        }
+
         String resultLanguage = null;
         String originLanguage = null;
 
