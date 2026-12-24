@@ -69,6 +69,10 @@ public abstract class LeanbackActivity extends MotherActivity {
     protected void onResume() {
         super.onResume();
 
+        if (!(this instanceof com.liskovsoft.smartyoutubetv2.tv.ui.browse.BrowseActivity)) {
+            com.liskovsoft.smartyoutubetv2.tv.ui.browse.BrowseFragment.setPlayerClosed(false);
+        }
+
         // PIP fix: While entering/exiting PIP mode only Pause/Resume is called
 
         mGlobalKeyTranslator.apply(); // adapt to state changes (like enter/exit from PIP mode)

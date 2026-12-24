@@ -203,6 +203,8 @@ public class PlaybackActivity extends LeanbackActivity {
     public void finishReally() {
         super.finishReally();
 
+        com.liskovsoft.smartyoutubetv2.tv.ui.browse.BrowseFragment.setPlayerClosed(true);
+
         mPlaybackFragment.onFinish();
     }
 

@@ -1,6 +1,12 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.search.tags;
 
 import android.os.Bundle;
+import com.liskovsoft.smartyoutubetv2.common.misc.DDTubeFlags;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
+import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
+import androidx.core.content.ContextCompat;
+import android.view.ViewGroup;
+import android.view.KeyEvent;
 import android.view.View;
 import android.speech.SpeechRecognizer;
 import android.text.TextUtils;
@@ -130,92 +136,158 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
         setupDDTubeSearch(view);
     }
 
+    /** DDTube: the same sidebar as the main screen, opened with LEFT and gone otherwise. */
+    private void addSidebar(ViewGroup root) {
+        android.content.Context context = getContext();
+        if (context == null) {
+            return;
+        }
+        mSidebar = new android.widget.LinearLayout(context);
+        mSidebar.setOrientation(android.widget.LinearLayout.VERTICAL);
+        mSidebar.setBackgroundColor(ContextCompat.getColor(context, R.color.ddtube_background));
+        int inset = getResources().getDimensionPixelSize(R.dimen.ddtube_space_m);
+        mSidebar.setPadding(inset, getResources().getDimensionPixelSize(R.dimen.ddtube_rail_top_padding), inset, 0);
+        mSidebar.setVisibility(View.GONE);
+        addSidebarRow(R.drawable.ddtube_nav_search, R.string.ddtube_rail_search, 0);
+        addSidebarRow(R.drawable.ddtube_nav_home, R.string.header_home, MediaGroup.TYPE_HOME);
+        addSidebarRow(R.drawable.ddtube_nav_shorts, R.string.header_shorts, MediaGroup.TYPE_SHORTS);
+        addSidebarRow(R.drawable.ddtube_nav_subscriptions, R.string.header_subscriptions, MediaGroup.TYPE_SUBSCRIPTIONS);
+        addSidebarRow(R.drawable.ddtube_nav_library, R.string.ddtube_header_library, DDTubeFlags.SECTION_LIBRARY);
+        addSidebarGap(R.dimen.ddtube_space_s);
+        addSidebarRow(R.drawable.ddtube_nav_music, R.string.header_music, MediaGroup.TYPE_MUSIC);
+        addSidebarRow(R.drawable.ddtube_nav_live, R.string.ddtube_header_live, MediaGroup.TYPE_LIVE);
+        addSidebarRow(R.drawable.ddtube_nav_gallery, R.string.ddtube_header_gallery, DDTubeFlags.SECTION_GALLERY);
+        addSidebarGap(R.dimen.ddtube_space_l);
+        addSidebarRow(R.drawable.ddtube_nav_settings, R.string.header_settings, MediaGroup.TYPE_SETTINGS);
+        root.addView(mSidebar, new ViewGroup.LayoutParams(
+                getResources().getDimensionPixelSize(R.dimen.ddtube_nav_rail_expanded_width), ViewGroup.LayoutParams.MATCH_PARENT));
+    }
+
+    private void addSidebarGap(int heightRes) {
+        mSidebar.addView(new View(getContext()), new android.widget.LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, getResources().getDimensionPixelSize(heightRes)));
+    }
+
+    /** @param sectionId the destination, or 0 for Search itself */
+    private void addSidebarRow(int iconRes, int titleRes, int sectionId) {
+        android.content.Context context = getContext();
+        boolean isSearch = iconRes == R.drawable.ddtube_nav_search;
+        android.content.res.ColorStateList content = ContextCompat.getColorStateList(context, R.color.ddtube_content_on_surface);
+        android.widget.TextView row = new android.widget.TextView(context);
+        android.graphics.drawable.Drawable icon = ContextCompat.getDrawable(context, iconRes).mutate();
+        int size = getResources().getDimensionPixelSize(R.dimen.ddtube_nav_icon);
+        icon.setBounds(0, 0, size, size);
+        row.setCompoundDrawablesRelative(icon, null, null, null);
+        androidx.core.widget.TextViewCompat.setCompoundDrawableTintList(row, content);
+        int padding = getResources().getDimensionPixelSize(R.dimen.ddtube_space_m);
+        row.setCompoundDrawablePadding(padding);
+        row.setPadding(padding, 0, padding, 0);
+        row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        row.setText(titleRes);
+        row.setTextColor(content);
+        row.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, getResources().getDimension(R.dimen.ddtube_text_button));
+        row.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+        row.setBackgroundResource(R.drawable.ddtube_rail_item_bg);
+        row.setFocusable(true);
+        row.setOnClickListener(v -> {
+            closeSidebar();
+            if (!isSearch) {
+                BrowsePresenter.instance(getContext()).selectSection(sectionId);
+                if (getActivity() != null) {
+                    getActivity().finish();
+                }
+            }
+        });
+        row.setOnKeyListener((v, keyCode, event) -> {
+            if (keyCode != KeyEvent.KEYCODE_DPAD_RIGHT) {
+                return false;
+            }
+            if (event.getAction() == KeyEvent.ACTION_DOWN) {
+                closeSidebar();
+            }
+            return true;
+        });
+        mSidebar.addView(row, new android.widget.LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, getResources().getDimensionPixelSize(R.dimen.ddtube_search_rail_row)));
+    }
+
+    private android.widget.LinearLayout mSidebar;
+    /** What had focus when the sidebar opened. */
+    private View mFocusBeforeSidebar;
+
+    private boolean openSidebar() {
+        if (mSidebar == null || getView() == null) {
+            return false;
+        }
+        mFocusBeforeSidebar = getView().findFocus();
+        mSidebar.setVisibility(View.VISIBLE);
+        return mSidebar.getChildAt(0).requestFocus(); // Search: the current destination
+    }
+
+    private void closeSidebar() {
+        View previous = mFocusBeforeSidebar;
+        mFocusBeforeSidebar = null;
+        if (previous == null || !previous.isShown() || !previous.requestFocus()) {
+            showKeyboard();
+        }
+        mSidebar.setVisibility(View.GONE);
+    }
+
+    /** Opens (or returns to) the keyboard. */
+    private boolean showKeyboard() {
+        if (mKeyboard == null) {
+            return false;
+        }
+        mKeyboard.setVisibility(View.VISIBLE);
+        mTopPanel.setVisibility(View.VISIBLE);
+        updateResultsOffset();
+        return mKeyboard.focusKeys();
+    }
+
+    /**
+     * DDTube: BACK closes the sidebar if it is open, then the keyboard (moving on to the
+     * results, if there are any), and only then leaves Search.
+     */
+    public boolean handleBack() {
+        if (mSidebar != null && mSidebar.getVisibility() == View.VISIBLE) {
+            closeSidebar();
+            return true;
+        }
+        if (mKeyboard == null || !mKeyboard.isShown()) {
+            return false;
+        }
+        if (getRowsSupportFragment() != null && getRowsSupportFragment().getVerticalGridView() != null) {
+            androidx.leanback.widget.VerticalGridView grid = getRowsSupportFragment().getVerticalGridView();
+            if (grid.getChildCount() > 0 && grid.requestFocus()) {
+                return true; // the panel with the keyboard folds away with the focus
+            }
+        }
+        View mic = mBar.findViewById(R.id.lb_search_bar_speech_orb);
+        mKeyboard.setVisibility(View.INVISIBLE);
+        return mic != null && mic.requestFocus();
+    }
+
     /**
      * DDTube: Search is one screen whichever entry point opened it. The field never
      * takes focus, so the Android keyboard never opens; DDTube's keyboard types into
      * it. Suggestions and recent searches sit under the field, results below.
      */
-    /**
-     * DDTube: the icon rail stays on the Search screen too. Each icon closes Search and
-     * opens that destination in the main screen.
-     */
-    private void addSearchRail(View root) {
-        if (!(root instanceof android.widget.FrameLayout) || getContext() == null) {
-            return;
-        }
-        android.content.Context context = getContext();
-        android.widget.LinearLayout rail = new android.widget.LinearLayout(context);
-        rail.setOrientation(android.widget.LinearLayout.VERTICAL);
-        rail.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
-        rail.setBackgroundColor(androidx.core.content.ContextCompat.getColor(context, R.color.ddtube_background));
-        rail.setPadding(0, getResources().getDimensionPixelSize(R.dimen.ddtube_search_rail_top), 0, 0);
-        int[][] items = {
-                {R.drawable.ddtube_nav_search, -1, com.liskovsoft.smartyoutubetv2.common.R.string.ddtube_rail_search},
-                {R.drawable.ddtube_nav_home, com.liskovsoft.mediaserviceinterfaces.data.MediaGroup.TYPE_HOME, R.string.header_home},
-                {R.drawable.ddtube_nav_shorts, com.liskovsoft.mediaserviceinterfaces.data.MediaGroup.TYPE_SHORTS, R.string.header_shorts},
-                {R.drawable.ddtube_nav_subscriptions, com.liskovsoft.mediaserviceinterfaces.data.MediaGroup.TYPE_SUBSCRIPTIONS, R.string.header_subscriptions},
-                {R.drawable.ddtube_nav_library, com.liskovsoft.smartyoutubetv2.common.misc.DDTubeFlags.SECTION_LIBRARY, R.string.ddtube_header_library},
-                {R.drawable.ddtube_nav_gallery, com.liskovsoft.smartyoutubetv2.common.misc.DDTubeFlags.SECTION_GALLERY, R.string.ddtube_header_gallery},
-                {R.drawable.ddtube_nav_music, com.liskovsoft.mediaserviceinterfaces.data.MediaGroup.TYPE_MUSIC, R.string.header_music},
-                {R.drawable.ddtube_nav_live, com.liskovsoft.mediaserviceinterfaces.data.MediaGroup.TYPE_LIVE, R.string.ddtube_header_live},
-                {R.drawable.ddtube_nav_settings, com.liskovsoft.mediaserviceinterfaces.data.MediaGroup.TYPE_SETTINGS, R.string.header_settings},
-        };
-        int size = getResources().getDimensionPixelSize(R.dimen.ddtube_search_rail_item);
-        int pad = getResources().getDimensionPixelSize(R.dimen.ddtube_search_rail_item_pad);
-        int gap = getResources().getDimensionPixelSize(R.dimen.ddtube_space_xs);
-        for (int[] item : items) {
-            android.widget.ImageView icon = new android.widget.ImageView(context);
-            icon.setImageResource(item[0]);
-            icon.setPadding(pad, pad, pad, pad);
-            icon.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
-            icon.setBackgroundResource(R.drawable.ddtube_rail_item_bg);
-            icon.setImageTintList(androidx.core.content.ContextCompat.getColorStateList(context, R.color.ddtube_content_on_surface));
-            icon.setContentDescription(getString(item[2]));
-            icon.setFocusable(true);
-            icon.setClickable(true);
-            final int sectionId = item[1];
-            icon.setActivated(sectionId == -1);
-            icon.setOnClickListener(v -> {
-                if (sectionId == -1) {
-                    if (mKeyboard != null) {
-                        mKeyboard.focusKeys();
-                    }
-                    return;
-                }
-                com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter.instance(context).selectSection(sectionId);
-                if (getActivity() != null) {
-                    getActivity().finish();
-                }
-            });
-            // RIGHT from any rail icon goes back to the keyboard.
-            icon.setOnKeyListener((v, keyCode, event) -> event.getAction() == android.view.KeyEvent.ACTION_DOWN
-                    && keyCode == android.view.KeyEvent.KEYCODE_DPAD_RIGHT && mKeyboard != null && mKeyboard.focusKeys());
-            android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(size, size);
-            lp.bottomMargin = gap;
-            rail.addView(icon, lp);
-        }
-        mSearchRail = rail;
-        ((android.widget.FrameLayout) root).addView(rail, new android.widget.FrameLayout.LayoutParams(
-                getResources().getDimensionPixelSize(R.dimen.ddtube_nav_rail_collapsed_width),
-                android.view.ViewGroup.LayoutParams.MATCH_PARENT));
-    }
-
-    private android.widget.LinearLayout mSearchRail;
-    private androidx.leanback.widget.ArrayObjectAdapter mSearchShortsAdapter;
-
-    /** LEFT from the first column of the screen enters the rail (its Search icon). */
-    private boolean focusSearchRail() {
-        return mSearchRail != null && mSearchRail.getChildCount() > 0 && mSearchRail.getChildAt(0).requestFocus();
-    }
-
     private void setupDDTubeSearch(View root) {
-        addSearchRail(root.findViewById(R.id.lb_search_frame));
         mTopPanel = root.findViewById(R.id.ddtube_search_top);
         View mic = root.findViewById(R.id.lb_search_bar_speech_orb);
         if (mic != null) {
-            mic.setOnKeyListener((v, keyCode, event) -> event.getAction() == android.view.KeyEvent.ACTION_DOWN
-                    && keyCode == android.view.KeyEvent.KEYCODE_DPAD_LEFT && focusSearchRail());
+            mic.setOnKeyListener((v, keyCode, event) -> {
+                if (event.getAction() != KeyEvent.ACTION_DOWN) {
+                    return false;
+                }
+                if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) {
+                    return openSidebar();
+                }
+                // The keyboard was closed with BACK: DOWN opens it again.
+                return keyCode == KeyEvent.KEYCODE_DPAD_DOWN && !mKeyboard.isShown() && showKeyboard();
+            });
         }
+        addSidebar(root.findViewById(R.id.lb_search_frame));
         mResultsFrame = root.findViewById(R.id.lb_results_frame);
         mKeyboard = root.findViewById(R.id.ddtube_search_keyboard);
         mSuggestions = root.findViewById(R.id.ddtube_search_suggestions);
@@ -330,21 +402,32 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
             }
             // UP from the first row of results brings back the field and the keyboard.
             grid.setOnKeyInterceptListener(event -> {
+                if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0
+                        && event.getKeyCode() == KeyEvent.KEYCODE_DPAD_LEFT && isOnFirstCard(grid)) {
+                    return openSidebar();
+                }
                 if (event.getAction() == android.view.KeyEvent.ACTION_DOWN
                         && event.getKeyCode() == android.view.KeyEvent.KEYCODE_DPAD_UP
                         && grid.getSelectedPosition() <= 0 && mKeyboard != null) {
-                    mTopPanel.setVisibility(View.VISIBLE);
-                    updateResultsOffset();
-                    return mKeyboard.focusKeys();
+                    return showKeyboard();
                 }
                 return false;
             });
         }
     }
 
+    private static boolean isOnFirstCard(androidx.leanback.widget.VerticalGridView grid) {
+        View focused = grid.findFocus();
+        while (focused != null && !(focused.getParent() instanceof androidx.leanback.widget.HorizontalGridView)) {
+            focused = focused.getParent() instanceof View ? (View) focused.getParent() : null;
+        }
+        return focused != null
+                && ((androidx.leanback.widget.HorizontalGridView) focused.getParent()).getChildAdapterPosition(focused) == 0;
+    }
+
     @Override
     public void focusOnSearchField() {
-        if (mKeyboard != null && mKeyboard.focusKeys()) {
+        if (showKeyboard()) {
             return;
         }
         super.focusOnSearchField();
@@ -399,7 +482,7 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
                 }
                 if (event.getAction() == android.view.KeyEvent.ACTION_DOWN
                         && keyCode == android.view.KeyEvent.KEYCODE_DPAD_LEFT) {
-                    return focusSearchRail();
+                    return openSidebar();
                 }
                 return false;
             });
@@ -424,6 +507,17 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
 
         if (!mIsFragmentCreated) {
             mSearchPresenter.onViewResumed();
+        }
+
+        // Search opens on the keyboard. Without recent searches nothing else moved focus
+        // there, and Android picked the microphone.
+        if (mIsFragmentCreated && mKeyboard != null) {
+            mKeyboard.post(() -> {
+                View focused = getView() != null ? getView().findFocus() : null;
+                if (focused == null || focused.getId() == R.id.lb_search_bar_speech_orb) {
+                    showKeyboard();
+                }
+            });
         }
 
         mIsFragmentCreated = false;
@@ -451,7 +545,6 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
         }
 
         mSearchGroupAdapters.clear();
-        mSearchShortsAdapter = null;
 
         ObjectAdapter resultsAdapter = getResultsAdapter();
 
@@ -748,11 +841,13 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
         }
     }
 
+    private static final int SHORTS_ROW_ID = R.id.ddtube_shorts_panel; // any id no real group has
     private List<Video> mPendingSearchShorts;
 
     /**
      * Search results do not flag Shorts. A playable video with no length, that is not
      * live or upcoming, is a Short there (every regular result carries its duration).
+     * This only picks the row; the player goes by the stream itself (ShortsPolicy).
      */
     private static boolean looksLikeShort(Video video) {
         return video.videoId != null && !video.isLive && !video.isUpcoming && video.playlistId == null
@@ -764,12 +859,23 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
         if (shorts.isEmpty() || getResultsAdapter() == null) {
             return;
         }
-        if (mSearchShortsAdapter == null) {
-            mSearchShortsAdapter = new androidx.leanback.widget.ArrayObjectAdapter(mShortsPresenter);
-            attachAdapter(Math.min(1, getResultsAdapter().size()),
-                    new HeaderItem(getString(R.string.header_shorts)), mSearchShortsAdapter);
+        // One group for the whole row: UP/DOWN in the Shorts viewer walk it, and a new
+        // query clears it like any other row.
+        VideoGroupObjectAdapter adapter = mSearchGroupAdapters.get(SHORTS_ROW_ID);
+        VideoGroup row = adapter != null ? adapter.getAllGroups().get(0) : VideoGroup.from(new java.util.ArrayList<>());
+        row.setId(SHORTS_ROW_ID);
+        row.setTitle(getString(R.string.header_shorts));
+        for (Video video : shorts) {
+            row.add(video);
+            video.setGroup(row);
         }
-        mSearchShortsAdapter.addAll(mSearchShortsAdapter.size(), shorts);
+        if (adapter != null) {
+            adapter.add(row);
+        } else {
+            adapter = new VideoGroupObjectAdapter(row, mShortsPresenter);
+            mSearchGroupAdapters.put(SHORTS_ROW_ID, adapter);
+            attachAdapter(Math.min(1, getResultsAdapter().size()), new HeaderItem(row.getTitle()), adapter);
+        }
     }
 
     private void loadSearchResult(String searchQuery) {

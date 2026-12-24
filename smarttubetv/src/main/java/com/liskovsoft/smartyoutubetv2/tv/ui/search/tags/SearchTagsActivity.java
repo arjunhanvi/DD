@@ -27,6 +27,14 @@ public class SearchTagsActivity extends LeanbackActivity {
     }
 
     @Override
+    public void onBackPressed() {
+        if (mFragment.handleBack()) {
+            return;
+        }
+        super.onBackPressed();
+    }
+
+    @Override
     public void finishReally() {
         super.finishReally();
 
