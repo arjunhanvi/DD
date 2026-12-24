@@ -33,3 +33,25 @@ Working tree clean. MediaServiceCore and SharedModules are upstream submodules a
 | Player input | 2.4.5's change to `PlayerInputCoordinator` has no effect | - | `INPUT_STATE_MACHINE_ENABLED` is false; OK-to-pause comes from the older handler | Documented, left off | - |
 
 Known limits before starting: the emulator is signed out, so account data cannot be exercised there, and the TCL TV is not reachable from this machine.
+
+# Results (build of 2026-12-25, commit `01999480c`, not published)
+
+Checked on a signed-out Android TV emulator (1080p, API 34, x86). Unit tests: 103 of 103 passed.
+`SuggestionsControllerTest` and `ScreensaverManagerTest` fail in their own setup, as before this work, and are not in that set.
+Screenshots: `preview/evolution/`, all taken from this build. The Gallery pictures are test images.
+
+Passed on the emulator, on this or a slightly earlier build of this work: sidebar order and BACK steps, Search (keyboard,
+suggestions, Shorts row, return to results), Shorts (actions, comments, next), player controls, Settings and Subtitles
+menus over the picture, seeking, resume point, outage and reconnect, Home shelves and "Hide from Home", Gallery
+(permission, photos, videos, albums, folders), the updater page, and an upgrade from the published 2.4.5 with history kept.
+
+Not tested: anything that needs a signed-in account (Subscriptions with channels, Liked, Watch later, Playlists), the TCL TV,
+a removed or blocked video, SponsorBlock on this build, subtitles drawn on the picture, "Reset" in Home settings.
+
+Open:
+- The app froze ("not responding") four times on the emulator during this work; 2.4.3 and 2.4.4 did it there too.
+  The two readable traces show normal card layout and key handling, not a lock or network wait. 24 measured cold starts did not repeat it.
+  The cause is not proven; a slow, memory-starved PC is likely but unconfirmed. Check on the TV.
+- One of three fast-seek runs stalled for 23 s before the player recovered by itself.
+- BACK from the second Short opened from Search returns to the first Short's card.
+- Without an account, YouTube sometimes sends no recommendations, so Home shows only local shelves.
