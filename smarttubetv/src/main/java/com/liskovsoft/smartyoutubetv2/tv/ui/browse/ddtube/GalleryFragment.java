@@ -130,7 +130,7 @@ public class GalleryFragment extends DDTubePageFragment {
         }
         Map<String, List<GalleryItem>> groups = new LinkedHashMap<>(); // newest group first
         for (GalleryItem item : repository.getRecentlyAdded(MAX_ITEMS)) {
-            String name = category == ALBUMS ? item.album : item.folder;
+            String name = category == ALBUMS ? item.album : folderTitle(item.folder);
             if (name == null) {
                 continue;
             }
@@ -146,6 +146,12 @@ public class GalleryFragment extends DDTubePageFragment {
                     cards(context, group.getValue())));
         }
         return shelves;
+    }
+
+    /** "/storage/emulated/0/Movies/Trip" is "Movies/Trip" to a person; a USB drive keeps its name. */
+    private static String folderTitle(String folder) {
+        return folder == null ? null
+                : folder.replaceFirst("^/storage/emulated/\\d+/", "").replaceFirst("^/storage/", "");
     }
 
     private List<Video> cards(Context context, List<GalleryItem> items) {

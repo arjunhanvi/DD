@@ -73,11 +73,7 @@ public class VideoLoaderController extends BasePlayerController {
             applyPlaybackMode(getPlaybackMode());
         }
     };
-    private final Runnable mShowProgressBar = () -> {
-        if (getPlayer() != null) {
-            getPlayer().showProgressBar(true);
-        }
-    };
+    private final Runnable mShowProgressBar = this::showLoading;
 
     public VideoLoaderController() {
         mPlaylist = Playlist.instance();
@@ -266,6 +262,20 @@ public class VideoLoaderController extends BasePlayerController {
         }
     }
 
+    /**
+     * DDTube: the spinner stays for as long as the video's address is being fetched. A new
+     * engine or the end of another request can hide it, which left a black screen.
+     */
+    private void showLoading() {
+        if (getPlayer() == null) {
+            return;
+        }
+        getPlayer().showProgressBar(true);
+        if (mFormatInfoAction != null && !mFormatInfoAction.isDisposed()) {
+            Utils.postDelayed(mShowProgressBar, 1_000);
+        }
+    }
+
     private void loadFormatInfo(Video video) {
         if (getPlayer() == null) {
             return;
@@ -273,8 +283,8 @@ public class VideoLoaderController extends BasePlayerController {
 
         // Fix no progress on next video (the engine may still buffering a bit)
         //getPlayer().showProgressBar(true);
-        Utils.post(mShowProgressBar);
         disposeActions();
+        Utils.post(mShowProgressBar);
 
         ServiceManager service = YouTubeServiceManager.instance();
         service.allowRestrictedVideos(!getGeneralData().isChildModeEnabled());
@@ -285,12 +295,14 @@ public class VideoLoaderController extends BasePlayerController {
                 .timeout(LOAD_TIMEOUT_SEC, TimeUnit.SECONDS, AndroidSchedulers.mainThread())
                 .subscribe(this::processFormatInfo,
                            error -> {
+                               Utils.removeCallbacks(mShowProgressBar);
                                getPlayer().showProgressBar(false);
                                mErrorFixerController.runFormatErrorAction(error);
                            });
     }
 
     private void processFormatInfo(MediaItemFormatInfo formatInfo) {
+        Utils.removeCallbacks(mShowProgressBar); // from here the player shows its own buffering
         PlaybackView player = getPlayer();
 
         if (player == null || getVideo() == null) {
@@ -364,6 +376,7 @@ public class VideoLoaderController extends BasePlayerController {
 
         if (getPlayer().isEngineInitialized()) {
             Log.d(TAG, "Reloading the video...");
+            showLoadingUntil(delayMs);
             Utils.postDelayed(mReloadVideo, delayMs);
         }
     }
@@ -382,7 +395,15 @@ public class VideoLoaderController extends BasePlayerController {
     private void restartEngine(int delayMs) {
         if (getPlayer() != null) {
             Log.d(TAG, "Restarting the engine...");
+            showLoadingUntil(delayMs);
             Utils.postDelayed(mRestartEngine, delayMs);
+        }
+    }
+
+    /** A quick retry is part of loading; a stream that starts later (30 s checks) is not. */
+    private void showLoadingUntil(int delayMs) {
+        if (delayMs <= 1_000) {
+            Utils.post(mShowProgressBar);
         }
     }
 
@@ -410,7 +431,7 @@ public class VideoLoaderController extends BasePlayerController {
     private void disposeActions() {
         MediaServiceManager.instance().disposeActions();
         RxHelper.disposeActions(mFormatInfoAction);
-        Utils.removeCallbacks(mReloadVideo, mLoadNext, mRestartEngine, mMetadataSync);
+        Utils.removeCallbacks(mReloadVideo, mLoadNext, mRestartEngine, mMetadataSync, mShowProgressBar);
     }
 
     public void restartEngine() {
