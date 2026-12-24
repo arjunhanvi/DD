@@ -605,7 +605,8 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         // "dubbed-auto" (AI dubbing) or "descriptive". Unless the user picked a language
         // for this video from the audio menu, play the creator's original track and
         // never an automatic dub (the previous video's language used to carry over).
-        boolean userPicked = originTrack.isSaved && !TextUtils.isEmpty(audioLanguage);
+        boolean userPicked = originTrack.isSaved
+                && com.liskovsoft.smartyoutubetv2.common.misc.AudioTrackPolicy.isLanguageChosen(audioLanguage);
         if (!userPicked) {
             List<MediaTrack[]> originals = new ArrayList<>();
             for (MediaTrack[] trackGroup : trackGroupList) {

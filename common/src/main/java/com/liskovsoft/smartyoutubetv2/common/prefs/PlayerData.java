@@ -847,7 +847,10 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mRotationAngle = Helpers.parseInt(split, 49, 0);
         mZoomPercents = Helpers.parseInt(split, 50, -1);
         mPlaybackMode = Helpers.parseInt(split, 51, PlayerConstants.PLAYBACK_MODE_ALL);
-        mAudioLanguage = Helpers.parseStr(split, 52, LocaleUtility.getCurrentLanguage(mPrefs.getContext()));
+        // DDTube: original audio by default, not the device language (AudioTrackPolicy).
+        mAudioLanguage = com.liskovsoft.smartyoutubetv2.common.misc.AudioTrackPolicy.resolve(Helpers.parseStr(split, 52),
+                LocaleUtility.getCurrentLanguage(mPrefs.getContext()), migrations.getBoolean("original_audio_v1", false));
+        migrations.edit().putBoolean("original_audio_v1", true).apply();
         mSubtitleLanguage = Helpers.parseStr(split, 53, LocaleUtility.getCurrentLanguage(mPrefs.getContext()));
         mEnabledSubtitlesPerChannel = Helpers.parseStrList(split, 54);
         mIsSubtitlesPerChannelEnabled = Helpers.parseBoolean(split, 55, true);
