@@ -159,6 +159,9 @@ public class VideoStateController extends BasePlayerController {
         if (getPlayer().containsMedia()) {
             setPlayEnabled(getPlayer().getPlayWhenReady());
             saveState();
+            // DDTube: written now, not 10 s later. A TV switched off right after a video
+            // forgot the resume point and left the video out of Continue watching.
+            getStateService().persistNow();
         }
     }
 
