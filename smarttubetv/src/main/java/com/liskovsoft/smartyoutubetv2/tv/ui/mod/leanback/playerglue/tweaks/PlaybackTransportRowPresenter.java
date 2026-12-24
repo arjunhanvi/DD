@@ -283,25 +283,39 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
             double ratio = (double) newPos / mTotalTimeInMs;     // Range: [0, 1]
             mProgressBar.setProgress((int) (ratio * Integer.MAX_VALUE)); // Could safely cast to int
             mSeekClient.onSeekPositionChanged(newPos);
+            if (mSeekLabel != null) {
+                mSeekLabel.setText(com.liskovsoft.smartyoutubetv2.common.misc.SeekStepper.label(mSeekFromMs, newPos));
+                mSeekLabel.removeCallbacks(mHideSeekLabel);
+                mSeekLabel.setVisibility(View.VISIBLE);
+            }
         }
+
+        /** DDTube: "0:33 → 0:58 (+0:25)" above the timeline while seeking. */
+        TextView mSeekLabel;
+        long mSeekFromMs;
+        boolean mSeekKeyHeld;
+        private static final int SEEK_LABEL_MS = 1_500;
+        /** The seek is over: the buttons come back in place of the preview. */
+        private final Runnable mHideSeekLabel = () -> {
+            mSeekLabel.setVisibility(View.GONE);
+            if (!mInSeek) {
+                setControlsMode(CONTROLS_MODE_FULL);
+            }
+        };
 
         void resetSeekIncrement() {
             mSeekIncrementMs = -1;
             mSeekStepper.reset();
         }
 
-        /**
-         * Implement non-linear seek speed<br/>
-         * By increasing seek speed by 1.5 every 1 second.
-         */
-        /** DDTube: 5 s per press, accelerating only while the key is held (SeekStepper). */
+        /** DDTube: 5 s per press; holding scrubs at a controlled rate (SeekStepper). */
         final com.liskovsoft.smartyoutubetv2.common.misc.SeekStepper mSeekStepper =
                 new com.liskovsoft.smartyoutubetv2.common.misc.SeekStepper();
 
         long calculateSeekIncrement() {
             mSeekIncrementMs = mSeekStepper.nextStep(
                     com.liskovsoft.smartyoutubetv2.common.misc.SeekStepper.baseFromSetting(mPlayerData.getSeekIncrementMs()),
-                    android.os.SystemClock.uptimeMillis());
+                    android.os.SystemClock.uptimeMillis(), mTotalTimeInMs, mSeekKeyHeld);
             return mSeekIncrementMs;
         }
 
@@ -436,6 +450,7 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
             mDescriptionDock = (ViewGroup) rootView.findViewById(R.id.description_dock);
             mCurrentTime = (TextView) rootView.findViewById(R.id.current_time);
             mTotalTime = (TextView) rootView.findViewById(R.id.total_time);
+            mSeekLabel = (TextView) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.ddtube_seek_label);
             mQualityInfo = (TextView) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.quality_info);
             mDateTime = (TextView) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.date_time);
             mEndingTime = (TextView) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.ending_time);
@@ -464,12 +479,21 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
 
                 @Override
                 public boolean onKey(View view, int keyCode, KeyEvent keyEvent) {
+                    mSeekKeyHeld = keyEvent.getRepeatCount() > 0;
                     // when in seek only allow this keys
                     switch (keyCode) {
                         case KeyEvent.KEYCODE_DPAD_UP:
                         case KeyEvent.KEYCODE_DPAD_DOWN:
                             if (!mInSeek) {
                                 setControlsMode(CONTROLS_MODE_FULL);
+                                if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
+                                    // DOWN goes to Play/Pause, not to the nearest button (the
+                                    // avatar). Posted: after a seek the buttons have no size yet.
+                                    if (keyEvent.getAction() == KeyEvent.ACTION_DOWN) {
+                                        view.post(() -> mControlsVh.view.requestFocus());
+                                    }
+                                    return true;
+                                }
                             }
 
                             // eat DPAD UP/DOWN in seek mode
@@ -588,6 +612,7 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
                 return false;
             }
             mInSeek = true;
+            mSeekFromMs = mCurrentTimeInMs;
             mSeekClient.onSeekStarted();
             mSeekDataProvider = mSeekClient.getPlaybackSeekDataProvider();
             mPositions = mSeekDataProvider != null ? mSeekDataProvider.getSeekPositions() : null;
@@ -613,6 +638,10 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
                 return;
             }
             mInSeek = false;
+            if (mSeekLabel != null) {
+                // Stays readable for a moment; a new seek keeps it.
+                mSeekLabel.postDelayed(mHideSeekLabel, SEEK_LABEL_MS);
+            }
             mSeekClient.onSeekFinished(cancelled);
             if (mSeekDataProvider != null) {
                 mSeekDataProvider.reset();

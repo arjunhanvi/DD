@@ -135,6 +135,18 @@
                 style="?attr/playbackControlsTimeStyle" />
         </RelativeLayout>
 
+        <!-- DDTube: where a seek started and where it will land. -->
+        <TextView
+            android:id="@+id/ddtube_seek_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="@dimen/ddtube_space_xs"
+            android:fontFamily="sans-serif-medium"
+            android:textColor="@color/ddtube_on_surface"
+            android:textSize="@dimen/ddtube_text_button"
+            android:visibility="gone" />
+
         <!-- DDTube: timeline with the elapsed time at the far left and the total
              duration at the far right, as in the reference. -->
         <RelativeLayout

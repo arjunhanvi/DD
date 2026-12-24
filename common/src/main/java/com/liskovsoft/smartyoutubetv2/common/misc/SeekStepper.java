@@ -4,42 +4,60 @@ package com.liskovsoft.smartyoutubetv2.common.misc;
  * DDTube: the size of each LEFT/RIGHT seek step on the timeline.
  *
  * <ul>
- *     <li>Separate presses always move one base step (5 s by default), however many
- *         are made and however quickly a person can press.</li>
- *     <li>Holding the key (Android repeats it every ~50 ms) accelerates gradually:
- *         every {@link #REPEATS_PER_LEVEL} repeats add one base step, up to
- *         {@link #MAX_MULTIPLIER} times the base.</li>
+ *     <li>A press moves one base step (5 s by default), however many are made.</li>
+ *     <li>Holding the key scrubs at a rate, in seconds of video per second held. It
+ *         starts at {@link #MIN_RATE} and eases up over {@link #RAMP_MS} to a top rate
+ *         that depends on the video's length, so a clip and a film both stay
+ *         controllable. Steps come from the time between key repeats, so a remote that
+ *         repeats twice as fast does not seek twice as fast.</li>
  * </ul>
- * The upstream rule multiplied the step by 1.5 for every second since the seek
- * started, so ordinary repeated presses grew to 30-60 s jumps. Plain Java; unit-tested.
+ * The previous rule multiplied the step per repeat and reached 60 s per repeat, about
+ * twenty minutes of video per second held. Plain Java; unit-tested.
  */
 public final class SeekStepper {
     public static final long DEFAULT_BASE_MS = 5_000;
-    /** Gaps up to this are key repeats from a held key, not separate presses. */
-    public static final long HOLD_GAP_MS = 120;
-    public static final int REPEATS_PER_LEVEL = 10;
-    public static final int MAX_MULTIPLIER = 12;
+    /** A longer pause between repeats (the first one, or a stutter) counts as this much. */
+    static final long MAX_GAP_MS = 150;
+    /** Seconds of video per second held, when the hold begins. */
+    public static final double MIN_RATE = 10;
+    /** The top rate never leaves this range. */
+    static final double LOWEST_TOP_RATE = 20;
+    static final double HIGHEST_TOP_RATE = 240;
+    /** At the top rate, crossing the whole video takes about this long. */
+    static final double SECONDS_TO_CROSS = 20;
+    static final long RAMP_MS = 3_000;
 
     private long mLastStepMs = -1;
-    private int mRepeats;
+    private long mHeldMs;
 
-    /** The step for a key event at {@code nowMs}. */
-    public long nextStep(long baseMs, long nowMs) {
-        long base = baseMs > 0 ? baseMs : DEFAULT_BASE_MS;
-        if (mLastStepMs >= 0 && nowMs - mLastStepMs <= HOLD_GAP_MS) {
-            mRepeats++;
-        } else {
-            mRepeats = 0;
-        }
+    /**
+     * The step for a key event at {@code nowMs} in a video of {@code durationMs}.
+     *
+     * @param held Android reports the key as repeating (it is being held)
+     */
+    public long nextStep(long baseMs, long nowMs, long durationMs, boolean held) {
+        long gap = mLastStepMs >= 0 ? Math.max(0, Math.min(MAX_GAP_MS, nowMs - mLastStepMs)) : 0;
         mLastStepMs = nowMs;
-        int multiplier = Math.min(MAX_MULTIPLIER, 1 + mRepeats / REPEATS_PER_LEVEL);
-        return base * multiplier;
+        if (!held) {
+            mHeldMs = 0;
+            return baseMs > 0 ? baseMs : DEFAULT_BASE_MS;
+        }
+        mHeldMs += gap;
+        double progress = Math.min(1d, mHeldMs / (double) RAMP_MS);
+        double rate = MIN_RATE + (topRate(durationMs) - MIN_RATE) * progress * progress; // eases in
+        return Math.round(gap * rate);
+    }
+
+    /** Fastest scrubbing for a video of this length, in seconds of video per second. */
+    static double topRate(long durationMs) {
+        double rate = durationMs > 0 ? durationMs / 1000d / SECONDS_TO_CROSS : LOWEST_TOP_RATE;
+        return Math.max(LOWEST_TOP_RATE, Math.min(HIGHEST_TOP_RATE, rate));
     }
 
     /** Call when a seek ends (committed or cancelled). */
     public void reset() {
         mLastStepMs = -1;
-        mRepeats = 0;
+        mHeldMs = 0;
     }
 
     /**
@@ -60,5 +78,20 @@ public final class SeekStepper {
             return 0;
         }
         return duration > 0 && next > duration ? duration : next;
+    }
+
+    /** The seek readout, for example "0:33 → 0:58 (+0:25)". */
+    public static String label(long fromMs, long toMs) {
+        long delta = Math.round((toMs - fromMs) / 1000d);
+        return time(fromMs / 1000) + " \u2192 " + time(toMs / 1000)
+                + " (" + (delta < 0 ? "\u2212" : "+") + time(Math.abs(delta)) + ")";
+    }
+
+    private static String time(long seconds) {
+        long h = seconds / 3600;
+        long m = seconds / 60 % 60;
+        long s = seconds % 60;
+        return h > 0 ? String.format(java.util.Locale.US, "%d:%02d:%02d", h, m, s)
+                : String.format(java.util.Locale.US, "%d:%02d", m, s);
     }
 }

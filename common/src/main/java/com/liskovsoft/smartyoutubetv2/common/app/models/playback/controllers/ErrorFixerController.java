@@ -31,6 +31,12 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     private VideoLoaderController mVideoLoaderController;
     private String mSabrErrorFixVideoId;
     private int mSabrErrorFixAttempts;
+    /** DDTube: automatic recoveries are limited; after that the viewer decides. */
+    private final com.liskovsoft.smartyoutubetv2.common.misc.RetryBudget mRetryBudget =
+            new com.liskovsoft.smartyoutubetv2.common.misc.RetryBudget();
+    private boolean mGaveUp;
+    private final Runnable mWaitForNetwork = this::retryWhenOnline;
+    private static final long NETWORK_CHECK_MS = 3_000;
 
     @Override
     public void onInit() {
@@ -68,6 +74,8 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
         if (error != null) {
             runEngineErrorAction(PlayerEventListener.ERROR_TYPE_UNEXPECTED, PlayerEventListener.RENDERER_INDEX_UNKNOWN, error);
+        } else if (!isStreamEnded() && !isVideoNearEnd() && giveUpIfExhausted()) {
+            Log.e(TAG, "Automatic recovery exhausted");
         } else if (isStreamEnded() || isVideoNearEnd()) {
             // SABR may never deliver the tail of the last segment, so the engine never reaches STATE_ENDED.
             // Reloading here restarts the video from 0 (position near the end is treated as 'watched').
@@ -139,11 +147,96 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
     @Override
     public void onNewVideo(Video item) {
+        // Automatic reloads arrive here too, so a retry that is still being counted is
+        // left alone; opening a video after giving up starts fresh.
+        if (mGaveUp) {
+            clearGaveUp();
+        }
         mBufferingDetector.start();
+    }
+
+    /** True (and the error is shown) when this video has used up its automatic recoveries. */
+    private boolean giveUpIfExhausted() {
+        if (getPlayer() == null || getVideo() == null) {
+            return false;
+        }
+        if (mGaveUp) {
+            return true;
+        }
+        if (mRetryBudget.tryAgain(getVideo().videoId, getPlayer().getPositionMs())) {
+            return false;
+        }
+        mGaveUp = true;
+        mBufferingDetector.reset();
+        boolean online = isOnline();
+        String message = getContext().getString(online ? R.string.ddtube_playback_failed : R.string.ddtube_playback_offline);
+        getPlayer().showProgressBar(false);
+        getPlayer().setTitle(message);
+        getPlayer().showOverlay(true);
+        MessageHelpers.showLongMessage(getContext(), message);
+        if (!online) {
+            Utils.postDelayed(mWaitForNetwork, NETWORK_CHECK_MS);
+        }
+        return true;
+    }
+
+    private void retryWhenOnline() {
+        if (!mGaveUp || getPlayer() == null) {
+            return;
+        }
+        if (isOnline()) {
+            retryNow();
+        } else {
+            Utils.postDelayed(mWaitForNetwork, NETWORK_CHECK_MS);
+        }
+    }
+
+    private boolean retryNow() {
+        if (!mGaveUp) {
+            return false;
+        }
+        clearGaveUp();
+        if (getPlayer() != null && getVideo() != null) {
+            getPlayer().setVideo(getVideo()); // the title again, not the error
+            getPlayer().setPlayWhenReady(true);
+        }
+        YouTubeServiceManager.instance().invalidateFormatCache();
+        mVideoLoaderController.reloadVideo();
+        return true;
+    }
+
+    private void clearGaveUp() {
+        mGaveUp = false;
+        mRetryBudget.reset();
+        Utils.removeCallbacks(mWaitForNetwork);
+    }
+
+    private boolean isOnline() {
+        android.net.ConnectivityManager manager = (android.net.ConnectivityManager)
+                getContext().getSystemService(android.content.Context.CONNECTIVITY_SERVICE);
+        android.net.NetworkInfo network = manager != null ? manager.getActiveNetworkInfo() : null;
+        return network != null && network.isConnected();
+    }
+
+    /** OK while the error is on screen tries again. */
+    @Override
+    public boolean onKeyDown(int keyCode) {
+        return com.liskovsoft.sharedutils.helpers.KeyHelpers.isConfirmKey(keyCode) && retryNow();
+    }
+
+    @Override
+    public void onPlayClicked() {
+        retryNow(); // Shorts: OK arrives as play or pause
+    }
+
+    @Override
+    public void onPauseClicked() {
+        retryNow();
     }
 
     @Override
     public void onFinish() {
+        clearGaveUp();
         mBufferingDetector.reset();
     }
 
@@ -162,6 +255,10 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         // Url no longer works (e.g. live stream ended) or error on the last segment of a regular video.
         if (isStreamEnded() || isVideoNearEnd()) {
             getMainController().onPlayEnd();
+            return;
+        }
+
+        if (giveUpIfExhausted()) {
             return;
         }
 
@@ -412,16 +509,18 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             return;
         }
 
+        if (giveUpIfExhausted()) {
+            return;
+        }
+
         String message = error.getMessage();
         String className = error.getClass().getSimpleName();
         String fullMsg = String.format("loadFormatInfo error: %s: %s", className, Utils.getStackTraceAsString(error));
         Log.e(TAG, fullMsg);
 
         if (!Helpers.containsAny(message, "fromNullable result is null")) {
-            MessageHelpers.showLongMessage(getContext(), fullMsg);
-            if (getPlayer() != null) {
-                getPlayer().setTitle(fullMsg);
-            }
+            // DDTube: the stack trace stays in the log; the viewer sees plain words.
+            MessageHelpers.showMessage(getContext(), R.string.ddtube_playback_retrying);
         }
 
         if (Utils.fixRetrofitErrors(getContext(), error)) {
