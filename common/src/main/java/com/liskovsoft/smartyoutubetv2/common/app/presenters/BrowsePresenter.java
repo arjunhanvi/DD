@@ -229,12 +229,48 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         mRowMapping.put(MediaGroup.TYPE_USER_PLAYLISTS, getContentService().getPlaylistRowsObserve());
         mRowMapping.put(DDTubeFlags.SECTION_LIBRARY, getLibraryObserve());
 
-        mGridMapping.put(MediaGroup.TYPE_SHORTS, getContentService().getShortsObserve());
+        mGridMapping.put(MediaGroup.TYPE_SHORTS, getRecommendedShortsObserve());
         mGridMapping.put(MediaGroup.TYPE_SUBSCRIPTIONS, getContentService().getSubscriptionsObserve());
         mGridMapping.put(MediaGroup.TYPE_HISTORY, getContentService().getHistoryObserve());
         mGridMapping.put(MediaGroup.TYPE_CHANNEL_UPLOADS, getContentService().getSubscribedChannelsByNewContentObserve());
         mGridMapping.put(MediaGroup.TYPE_NOTIFICATIONS, getNotificationsService().getNotificationItemsObserve());
         mGridMapping.put(MediaGroup.TYPE_MY_VIDEOS, getContentService().getMyVideosObserve());
+    }
+
+    /**
+     * DDTube: Shorts come from the recommendation feed, not from subscriptions.
+     * For a signed-in account the service's Shorts call returns subscribed channels'
+     * Shorts first; the Home feed's Shorts shelf is the personalised ("for you") set.
+     * The Shorts player then continues with the next-video suggestions, which are
+     * personalised too. Falls back to the service's Shorts feed when Home has no
+     * Shorts shelf.
+     */
+    private Observable<MediaGroup> getRecommendedShortsObserve() {
+        return getContentService().getHomeObserve()
+                .flatMapIterable(groups -> groups)
+                .filter(BrowsePresenter::isShortsShelf)
+                .take(1)
+                .switchIfEmpty(getContentService().getShortsObserve());
+    }
+
+    private static boolean isWatchTogetherRow(String title) {
+        return title != null && title.toLowerCase(java.util.Locale.ROOT).replace('-', ' ').contains("watch together");
+    }
+
+    private static boolean isShortsShelf(MediaGroup group) {
+        if (group == null || group.getMediaItems() == null || group.getMediaItems().isEmpty()) {
+            return false;
+        }
+        int checked = 0;
+        for (com.liskovsoft.mediaserviceinterfaces.data.MediaItem item : group.getMediaItems()) {
+            if (item == null || !item.isShorts()) {
+                return false;
+            }
+            if (++checked == 6) {
+                break;
+            }
+        }
+        return true;
     }
 
     /**
@@ -458,6 +494,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         }
 
         mCurrentVideo = item;
+        com.liskovsoft.smartyoutubetv2.common.misc.StartPrefetcher.onFocused(item); // DDTube: faster start
     }
 
     @Override
@@ -791,6 +828,11 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                             for (MediaGroup mediaGroup : mediaGroups) {
                                 if (mediaGroup.isEmpty()) {
                                     Log.e(TAG, "loadRowsHeader: MediaGroup is empty. Group Name: " + mediaGroup.getTitle());
+                                    continue;
+                                }
+
+                                // DDTube: the "Watch together" row is not shown anywhere.
+                                if (isWatchTogetherRow(mediaGroup.getTitle())) {
                                     continue;
                                 }
 
