@@ -444,8 +444,8 @@
     <string name="cant_save_playlist">This playlist cannot be added</string>
     <string name="enter_value">Enter any non-empty value</string>
     <string name="dialog_add_remove_from">Add/Remove from %s</string>
-    <string name="lb_playback_controls_skip_next">Skip Next</string>
-    <string name="lb_playback_controls_skip_previous">Skip Previous/Rewind to start position</string>
+    <string name="lb_playback_controls_skip_next">Next</string>
+    <string name="lb_playback_controls_skip_previous">Previous</string>
     <string name="alt_presets_behavior">Alt presets behavior (limit bandwidth)</string>
     <string name="alt_presets_behavior_desc">The app will try to maintain bandwidth corresponding to selected preset instead of matching between resolution, fps and codec.</string>
     <string name="sleep_timer">Sleep timer (if remote isn\'t used for one hour)</string>
@@ -493,7 +493,7 @@
     <string name="sources">Sources</string>
     <string name="releases">Releases</string>
     <string name="prefer_avc_over_vp9">Codec selection: prefer avc over vp9</string>
-    <string name="open_chat">Chat/Comments</string>
+    <string name="open_chat">Comments</string>
     <string name="open_comments">Open comments</string>
     <string name="place_chat_left">Place chat to the left</string>
     <string name="place_comments_left">Place comments to the left</string>
@@ -768,6 +768,7 @@
     <!-- DDTube navigation rail -->
     <string name="ddtube_header_library">Library</string>
     <string name="ddtube_header_gallery">Gallery</string>
+    <string name="ddtube_playback_dns">The network could not find YouTube. DDTube is switching to another way to look it up and may restart.</string>
     <string name="ddtube_playback_failed">This video can\'t be played right now. Press OK to try again.</string>
     <string name="ddtube_playback_offline">No internet connection. Playback continues when it is back, or press OK to try now.</string>
     <string name="ddtube_settings_home">Home</string>

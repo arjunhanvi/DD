@@ -94,7 +94,8 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
                 // Exclude possible PoToken errors. Upon resume there's no 60 sec PoToken attestation window, so a resumed video fails instantly.
                 // Wrong DNS resolving could cause hanging at start
                 // Do switch to only engine that respects custom DNS settings
-                MessageHelpers.showLongMessage(getContext(), "Fixing incorrect DNS resolution. App restart needed...");
+                Log.e(TAG, "Switching DNS; the app may restart");
+                MessageHelpers.showLongMessage(getContext(), R.string.ddtube_playback_dns);
                 getPlayerTweaksData().setPlayerDataSource(requiredEngine);
                 getPlayerTweaksData().setPreferredDnsType(customDns);
                 if (!isCustomDnsEnabled) {
@@ -299,7 +300,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             return false;
         }
 
-        MessageHelpers.showLongMessage(getContext(), "%s. Attempt: %s", reloadError.getMessage(), mSabrErrorFixAttempts);
+        Log.e(TAG, "%s. Attempt: %s", reloadError.getMessage(), mSabrErrorFixAttempts);
 
         YouTubeServiceManager.instance().reloadPlayerResponse(video.videoId, reloadError.reloadPlaybackToken);
         mVideoLoaderController.reloadVideo();
@@ -334,7 +335,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             return false;
         }
 
-        MessageHelpers.showLongMessage(getContext(), "%s. Attempt: %s", backoffError.getMessage(), mSabrErrorFixAttempts);
+        Log.e(TAG, "%s. Attempt: %s", backoffError.getMessage(), mSabrErrorFixAttempts);
 
         // SABR may hang if the server issues a high backoffTime
         YouTubeServiceManager.instance().invalidateFormatCache();
@@ -434,10 +435,9 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         }
 
         if (showMessage) {
-            MessageHelpers.showLongMessage(getContext(), errorMessage);
-            if (getPlayer() != null) {
-                getPlayer().setTitle(errorContent);
-            }
+            // DDTube: details for the log, plain words for the viewer.
+            Log.e(TAG, "Recovering from: %s", errorMessage);
+            MessageHelpers.showMessage(getContext(), R.string.ddtube_playback_retrying);
         }
 
         if (restartEngine) {

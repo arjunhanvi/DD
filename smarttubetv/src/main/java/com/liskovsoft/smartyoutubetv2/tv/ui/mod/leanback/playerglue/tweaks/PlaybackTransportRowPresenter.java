@@ -303,6 +303,15 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
             }
         };
 
+        /** Previous, Play, Next: Play is the middle one. */
+        private void focusPlayButton() {
+            ViewGroup bar = mControlsVh.view.findViewById(R.id.control_bar);
+            View play = bar != null ? bar.getChildAt(bar.getChildCount() / 2) : null;
+            if (play == null || !play.requestFocus()) {
+                mControlsVh.view.requestFocus();
+            }
+        }
+
         void resetSeekIncrement() {
             mSeekIncrementMs = -1;
             mSeekStepper.reset();
@@ -490,7 +499,7 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
                                     // DOWN goes to Play/Pause, not to the nearest button (the
                                     // avatar). Posted: after a seek the buttons have no size yet.
                                     if (keyEvent.getAction() == KeyEvent.ACTION_DOWN) {
-                                        view.post(() -> mControlsVh.view.requestFocus());
+                                        view.post(ViewHolder.this::focusPlayButton);
                                     }
                                     return true;
                                 }

@@ -11,6 +11,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerU
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService.State;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
+import com.liskovsoft.smartyoutubetv2.common.misc.PlaybackProgressPolicy;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.ScreensaverManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
@@ -34,6 +35,7 @@ public class VideoStateController extends BasePlayerController {
     private boolean mIsPlayEnabled;
     private boolean mIsPlayBlocked;
     private int mTickleCount;
+    private boolean mIsLoaded;
     private boolean mIncognito;
     private final Runnable mUpdateHistory = this::saveState;
     private long mNewVideoTimeMs;
@@ -236,6 +238,7 @@ public class VideoStateController extends BasePlayerController {
 
     @Override
     public void onVideoLoaded(Video item) {
+        mIsLoaded = true;
         // Actual video that match currently loaded one.
         //mVideo = item;
 
@@ -312,6 +315,7 @@ public class VideoStateController extends BasePlayerController {
 
     @Override
     public void onSourceChanged(Video item) {
+        mIsLoaded = false;
         // At this stage video isn't loaded yet. So format switch isn't take any resources.
         restoreFormats();
     }
@@ -553,6 +557,11 @@ public class VideoStateController extends BasePlayerController {
         // 3) Watching live stream in real time
         long durationMs = getPlayer().getDurationMs();
         long positionMs = getPlayer().getPositionMs();
+        // DDTube: until the video has loaded, the player's position says nothing about what
+        // was watched. A failed load used to count as "fully viewed" and lose the resume point.
+        if (!PlaybackProgressPolicy.canSave(mIsLoaded, durationMs, getStateService().getByVideoId(video.videoId) != null)) {
+            return;
+        }
         long remainsMs = durationMs - positionMs;
         boolean isPositionActual = remainsMs > 1_000;
         boolean isLiveBroken = video.isLive && durationMs <= 30_000; // live without a history
@@ -611,7 +620,7 @@ public class VideoStateController extends BasePlayerController {
     private void updateHistory() {
         Video video = getVideo();
 
-        if (video == null || mIncognito || getPlayer() == null || !getPlayer().containsMedia()
+        if (video == null || mIncognito || getPlayer() == null || !getPlayer().containsMedia() || !mIsLoaded
                 || (video.isRemote && getRemoteControlData().isRemoteHistoryDisabled())
                 || getGeneralData().getHistoryState() == GeneralData.HISTORY_DISABLED) {
             return;
