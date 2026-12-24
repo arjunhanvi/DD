@@ -56,6 +56,8 @@ public class MetadataFormatterTest {
                 MetadataFormatter.normalize("StrawHatSkull • 5,011,901 views • Oct 25, 2026", now));
         assertEquals("Lofi Girl • 1.2M views • 3 days ago",
                 MetadataFormatter.normalize("Lofi Girl • 1.2M views • 3 days ago", now));
+        assertEquals("12M views \u2022 1 month ago",
+                MetadataFormatter.normalize("12M views \u2022 Published on Oct 25, 2026", now));
         assertEquals("", MetadataFormatter.normalize("", now));
         assertNull(MetadataFormatter.normalize(null, now));
     }
@@ -75,5 +77,13 @@ public class MetadataFormatterTest {
                 MetadataFormatter.normalize("Jitendar Mali 786 \u2022 756 \u2022 1 hour ago", now));
         // A channel name that looks like a count stays a name.
         assertEquals("100K \u2022 5 views", MetadataFormatter.normalize("100K \u2022 5 views", now));
+    }
+
+    @Test
+    public void channelIsNotRepeatedWhereItIsShownSeparately() {
+        assertEquals("8.1M views \u2022 2 weeks ago",
+                MetadataFormatter.withoutChannel("Prox Editz \u2022 8.1M views \u2022 2 weeks ago", "Prox Editz"));
+        assertEquals("", MetadataFormatter.withoutChannel("MK \u2022 @MK_VideoMaker", "MK"));
+        assertNull(MetadataFormatter.withoutChannel(null, "MK"));
     }
 }

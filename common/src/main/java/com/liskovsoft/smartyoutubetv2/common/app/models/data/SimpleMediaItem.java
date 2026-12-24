@@ -25,6 +25,8 @@ public final class SimpleMediaItem implements MediaItem {
     private String mVideoPreviewUrl;
     private int mPlaylistIndex;
     private boolean mIsLive;
+    private boolean mIsShorts;
+    private long mDurationMs;
     private boolean mIsUpcoming;
     private boolean mIsMovie;
     private String mClickTrackingParams;
@@ -73,6 +75,8 @@ public final class SimpleMediaItem implements MediaItem {
         mediaItem.mParams = video.playlistParams;
         mediaItem.mReloadPageKey = video.reloadPageKey;
         mediaItem.mIsLive = video.isLive;
+        mediaItem.mIsShorts = video.isShorts;
+        mediaItem.mDurationMs = video.getDurationMs();
         mediaItem.mIsUpcoming = video.isUpcoming;
         mediaItem.mIsMovie = video.isMovie;
         mediaItem.mClickTrackingParams = video.clickTrackingParams;
@@ -102,7 +106,7 @@ public final class SimpleMediaItem implements MediaItem {
 
     @Override
     public boolean isShorts() {
-        return false;
+        return mIsShorts;
     }
 
     @Override
@@ -192,7 +196,7 @@ public final class SimpleMediaItem implements MediaItem {
 
     @Override
     public long getDurationMs() {
-        return 0;
+        return mDurationMs;
     }
 
     @Override

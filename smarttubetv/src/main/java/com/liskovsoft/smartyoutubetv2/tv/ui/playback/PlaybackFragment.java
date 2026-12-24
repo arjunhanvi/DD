@@ -194,7 +194,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             mTitleView = root.findViewById(R.id.ddtube_player_title);
             mSubtitleView = root.findViewById(R.id.ddtube_player_subtitle);
             mChapterTitleView = root.findViewById(R.id.ddtube_chapter_title);
-            setupShortsPanel(root);
+            setupShorts(root);
         }
 
         return root;
@@ -265,7 +265,9 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
         showHideWidgets(true); // PIP mode fix
         blockEngine(false); // reset bg mode
-        restoreShortsActionFocus(); // DDTube: back from Comments/Save/More
+        if (mShorts != null) {
+            mShorts.restoreFocus(); // DDTube: back from Comments, Save or More
+        }
         //ExoPlayerInitializer.enableAudioFocus(mPlayer, true); // Restore focus after PIP
     }
 
@@ -885,7 +887,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             CharSequence compact = video.getSecondTitle() != null ? video.getSecondTitle() : subtitle;
             updateTitleOverlay(title, compact);
             applyShortsBackdrop(video);
-            updateShortsPanel(video);
+            updateShorts(video);
         }
     }
 
@@ -964,6 +966,10 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
         if (mTitleView != null) {
             mTitleView.setText(title);
+        }
+
+        if (mShorts != null) {
+            mShorts.setMessage(title);
         }
     }
 
@@ -1350,9 +1356,9 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
         // DDTube: Shorts never show leanback's control overlay (no timeline). "Show the
         // controls" means: move focus onto the Shorts panel's actions.
-        if (mShortsMode) {
+        if (isShortsMode()) {
             if (show) {
-                focusShortsActions();
+                mShorts.focusActions();
             } else if (isControlsOverlayVisible()) {
                 hideControlsOverlay(true);
             }
@@ -1408,7 +1414,9 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             mPlayerGlue.setButtonState(buttonId, buttonState);
         }
 
-        updateShortsButtonState(buttonId, buttonState);
+        if (mShorts != null) {
+            mShorts.setButtonState(buttonId, buttonState);
+        }
     }
 
     @Override
@@ -1417,19 +1425,8 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             mPlayerGlue.setChannelIcon(iconUrl);
         }
 
-        if (mShortsAvatar != null && getContext() != null) {
-            if (iconUrl != null) {
-                mShortsAvatar.setImageTintList(null); // a real picture is never tinted
-                com.bumptech.glide.Glide.with(getContext())
-                        .load(iconUrl)
-                        .apply(com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil.glideOptions())
-                        .circleCrop()
-                        .into(mShortsAvatar);
-            } else {
-                mShortsAvatar.setImageResource(R.drawable.ddtube_nav_avatar);
-                // The placeholder glyph inverts with the row's focus fill.
-                mShortsAvatar.setImageTintList(androidx.core.content.ContextCompat.getColorStateList(getContext(), R.color.ddtube_content_on_surface));
-            }
+        if (mShorts != null) {
+            mShorts.setChannelIcon(iconUrl);
         }
     }
 
@@ -1777,498 +1774,95 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
     // ------------------------------------------------------------------ DDTube Shorts
 
-    private boolean mShortsMode;
-    /**
-     * True once the user has brought focus to the panel with OK or LEFT/RIGHT. Until
-     * then OK only moves focus there and never clicks: Android gives the first
-     * focusable view (Subscribe) focus on its own, and an unasked-for OK would have
-     * toggled the subscription (it did, on the emulator).
-     */
-    private boolean mShortsPanelEngaged;
-    private View mShortsPanel;
-    private android.widget.TextView mShortsTitle;
-    private View mShortsAudioRow;
-    private android.widget.TextView mShortsAudio;
-    private android.widget.ImageView mShortsAvatar;
-    private android.widget.TextView mShortsChannel;
-    private android.widget.TextView mShortsSubscribe;
-    private View mShortsChannelRow;
-    private View mShortsDescription;
-    private View mShortsFrame;
-    private final java.util.List<View> mShortsActionButtons = new java.util.ArrayList<>();
-    private int mVideoWidth;
-    private int mVideoHeight;
-    private boolean mShortsBackConsumed;
-    private android.widget.ImageView mShortsLike;
-    private android.widget.ImageView mShortsDislike;
-    private android.widget.TextView mShortsActionLabel;
+    /** The Shorts viewer around this player; null only if the layout lacks it. */
+    private com.liskovsoft.smartyoutubetv2.tv.ui.playback.shorts.ShortsOverlay mShorts;
 
     /**
-     * DDTube: the Shorts viewer. One vertical video, centred, with a compact panel to
-     * its right: title, audio line, channel, Subscribe and a row of round actions.
      * Each control runs the player's own Action through the glue, so likes, the
-     * subscription, comments, saving and the Settings menu behave exactly as their
-     * buttons in the long-form player do.
+     * subscription, comments, saving and the menu behave exactly as in the long-form player.
      */
-    private void setupShortsPanel(View root) {
-        mShortsPanel = root.findViewById(R.id.ddtube_shorts_panel);
-        if (mShortsPanel == null) {
-            return;
-        }
-        mShortsTitle = root.findViewById(R.id.ddtube_shorts_title);
-        mShortsAudioRow = root.findViewById(R.id.ddtube_shorts_audio_row);
-        mShortsAudio = root.findViewById(R.id.ddtube_shorts_audio);
-        mShortsAvatar = root.findViewById(R.id.ddtube_shorts_avatar);
-        mShortsChannel = root.findViewById(R.id.ddtube_shorts_channel);
-        mShortsSubscribe = root.findViewById(R.id.ddtube_shorts_subscribe);
-        mShortsLike = root.findViewById(R.id.ddtube_shorts_like);
-        mShortsDislike = root.findViewById(R.id.ddtube_shorts_dislike);
-        mShortsActionLabel = root.findViewById(R.id.ddtube_shorts_action_label);
+    private void setupShorts(View root) {
+        mShorts = com.liskovsoft.smartyoutubetv2.tv.ui.playback.shorts.ShortsOverlay.create(root,
+                new com.liskovsoft.smartyoutubetv2.tv.ui.playback.shorts.ShortsOverlay.Host() {
+                    @Override
+                    public void runAction(int actionId) {
+                        if (mPlayerGlue != null) {
+                            mPlayerGlue.clickAction(actionId);
+                        }
+                    }
 
-        mShortsDescription = root.findViewById(R.id.ddtube_shorts_description);
-        bindShortsAction(mShortsDescription, R.id.action_info);
-        labelShortsActions(root.findViewById(R.id.ddtube_shorts_actions));
-        addShortsFrame();
-        mShortsChannelRow = root.findViewById(R.id.ddtube_shorts_channel_row);
-        bindShortsAction(mShortsChannelRow, R.id.action_channel);
-        bindShortsAction(mShortsSubscribe, R.id.action_subscribe);
-        bindShortsAction(mShortsLike, R.id.action_thumbs_up);
-        bindShortsAction(mShortsDislike, R.id.action_thumbs_down);
-        bindShortsAction(root.findViewById(R.id.ddtube_shorts_comments), R.id.action_chat);
-        bindShortsAction(root.findViewById(R.id.ddtube_shorts_save), R.id.action_playlist_add);
+                    @Override
+                    public void openMenu() {
+                        if (mPlayerGlue != null) {
+                            mPlayerGlue.openSettingsMenu();
+                        }
+                    }
 
-        View more = root.findViewById(R.id.ddtube_shorts_more);
-        if (more != null) {
-            more.setOnClickListener(v -> {
-                mLastShortsAction = new java.lang.ref.WeakReference<>(v);
-                if (mPlayerGlue != null) {
-                    mPlayerGlue.openSettingsMenu();
-                }
-            });
-            more.setOnFocusChangeListener(this::onShortsActionFocus);
-        }
+                    @Override
+                    public void playPrevious() {
+                        mPlaybackPresenter.onPreviousClicked();
+                    }
+
+                    @Override
+                    public void playNext() {
+                        mPlaybackPresenter.onNextClicked();
+                    }
+
+                    @Override
+                    public void togglePlay() {
+                        if (mPlayerGlue != null) {
+                            if (mPlayerGlue.isPlaying()) {
+                                mPlayerGlue.pause();
+                            } else {
+                                mPlayerGlue.play();
+                            }
+                        }
+                    }
+                });
     }
 
-    private void bindShortsAction(View view, int actionId) {
-        if (view == null) {
-            return;
-        }
-        view.setOnClickListener(v -> {
-            mLastShortsAction = new java.lang.ref.WeakReference<>(v);
-            if (mPlayerGlue != null) {
-                mPlayerGlue.clickAction(actionId);
-            }
-        });
-        view.setOnFocusChangeListener(this::onShortsActionFocus);
+    private boolean isShortsMode() {
+        return mShorts != null && mShorts.isActive();
     }
 
-    /** DDTube: the Shorts action that opened a menu (Comments, Save, More); refocused on return. */
-    private java.lang.ref.WeakReference<View> mLastShortsAction;
+    private void updateShorts(Video video) {
+        if (mShorts == null) {
+            return;
+        }
+        mShorts.setVideo(video);
+        if (mShorts.isActive() && isControlsOverlayVisible()) {
+            hideControlsOverlay(true);
+        }
+    }
 
     /**
-     * DDTube: some entry points (Search results, history, playlists) do not mark a
-     * Short as one. The stream itself does: a vertical video of at most three minutes
-     * is a Short, so it switches to the same Shorts viewer the Shorts page uses -
-     * one shared mode, whichever screen opened it.
+     * DDTube: the picture itself has the last word on Short or regular video (normally
+     * settled earlier from the stream info, see VideoLoaderController.classifyShort).
      */
     @Override
     protected void onVideoSizeChanged(int width, int height) {
         super.onVideoSizeChanged(width, height);
-        mVideoWidth = width;
-        mVideoHeight = height;
-        updateShortsFrame();
         Video video = getVideo();
-        if (video == null || mShortsMode || width <= 0 || height <= width) {
-            return;
-        }
-        long durationMs = mExoPlayerController != null ? mExoPlayerController.getDurationMs() : -1;
-        if (durationMs <= 0) {
-            durationMs = video.getDurationMs();
-        }
-        if (durationMs > 0 && durationMs <= SHORTS_MAX_DURATION_MS) {
-            video.isShorts = true;
-            updateShortsPanel(video);
-            if (mPlayerGlue != null) {
-                mPlayerGlue.setVideo(video);
+        if (video != null && width > 0 && height > 0) {
+            long durationMs = mExoPlayerController != null ? mExoPlayerController.getDurationMs() : -1;
+            boolean isShort = com.liskovsoft.smartyoutubetv2.common.misc.ShortsPolicy.isShort(video.isShorts, width, height,
+                    durationMs > 0 ? durationMs : video.getDurationMs(), video.isLive);
+            if (isShort != video.isShorts) {
+                video.isShorts = isShort;
+                updateShorts(video);
+                if (mPlayerGlue != null) {
+                    mPlayerGlue.setVideo(video);
+                }
             }
         }
-    }
-
-    private static final long SHORTS_MAX_DURATION_MS = 3 * 60 * 1000 + 1000;
-
-    private void restoreShortsActionFocus() {
-        View last = mLastShortsAction != null ? mLastShortsAction.get() : null;
-        if (mShortsMode && mShortsPanelEngaged && last != null && last.isShown()) {
-            last.post(last::requestFocus);
+        if (mShorts != null) {
+            mShorts.setVideoSize(width, height);
         }
     }
 
-    /** The focused round action is named underneath the row; nothing is labelled otherwise. */
-    private void onShortsActionFocus(View view, boolean hasFocus) {
-        // DDTube: every action has its own label underneath now; the shared line stays hidden.
-        if (mShortsActionLabel == null || true) {
-            return;
-        }
-        CharSequence label = hasFocus && view instanceof android.widget.ImageView ? view.getContentDescription() : null;
-        mShortsActionLabel.setText(label);
-        mShortsActionLabel.setVisibility(label != null ? View.VISIBLE : View.INVISIBLE);
-    }
-
-    private void updateShortsPanel(Video video) {
-        boolean shorts = video != null && (video.isShorts || video.belongsToShortsGroup());
-        mShortsMode = shorts;
-
-        if (mShortsPanel == null) {
-            return;
-        }
-
-        mShortsPanel.setVisibility(shorts ? View.VISIBLE : View.GONE);
-        updateShortsFrame();
-
-        if (!shorts) {
-            return;
-        }
-
-        if (isControlsOverlayVisible()) {
-            hideControlsOverlay(true);
-        }
-
-        mShortsPanelEngaged = false;
-        if (mShortsPanel.hasFocus()) {
-            View focused = mShortsPanel.findFocus();
-            if (focused != null) {
-                focused.clearFocus();
-            }
-        }
-        // Until OK engages the panel nothing in it can take focus, so no control shows
-        // a focus state (or reacts to OK) while the Short just plays.
-        setShortsPanelFocusable(mShortsPanel, false);
-        updateShortsFrame();
-
-        mShortsTitle.setText(video.getTitle());
-        mShortsChannel.setText(video.getAuthor());
-        updateShortsSubscribe(video.isSubscribed);
-        // No audio/track name in the data the app receives for a Short; the line stays
-        // hidden rather than showing something invented.
-        mShortsAudioRow.setVisibility(View.GONE);
-    }
-
-    private void updateShortsSubscribe(boolean subscribed) {
-        if (mShortsSubscribe != null) {
-            mShortsSubscribe.setText(subscribed ? R.string.ddtube_shorts_subscribed : R.string.ddtube_shorts_subscribe);
-        }
-    }
-
-    private void updateShortsButtonState(int buttonId, int buttonState) {
-        if (mShortsPanel == null || getContext() == null) {
-            return;
-        }
-        int yellow = androidx.core.content.ContextCompat.getColor(getContext(), R.color.ddtube_brand_yellow);
-        if (buttonId == R.id.action_subscribe) {
-            updateShortsSubscribe(buttonState == com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerUI.BUTTON_ON);
-        } else if (buttonId == R.id.action_thumbs_up && mShortsLike != null) {
-            applyShortsToggle(mShortsLike, buttonState, yellow);
-        } else if (buttonId == R.id.action_thumbs_down && mShortsDislike != null) {
-            applyShortsToggle(mShortsDislike, buttonState, yellow);
-        }
-    }
-
-    /** An active like or dislike is drawn in DDTube yellow (unfocused). */
-    private static void applyShortsToggle(android.widget.ImageView view, int state, int activeColor) {
-        if (state == com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerUI.BUTTON_ON) {
-            view.setImageTintList(new android.content.res.ColorStateList(
-                    new int[][]{{android.R.attr.state_focused}, {}},
-                    new int[]{0xFF000000, activeColor}));
-        } else {
-            view.setImageTintList(androidx.core.content.ContextCompat.getColorStateList(
-                    view.getContext(), R.color.ddtube_content_on_surface));
-        }
-    }
-
-    private static void setShortsPanelFocusable(View view, boolean focusable) {
-        if (view instanceof ViewGroup && view.isClickable()) {
-            view.setFocusable(focusable); // a clickable row (Channel) is one control
-        } else if (view instanceof ViewGroup) {
-            ViewGroup group = (ViewGroup) view;
-            for (int i = 0; i < group.getChildCount(); i++) {
-                setShortsPanelFocusable(group.getChildAt(i), focusable);
-            }
-        } else if (view.isClickable()) {
-            view.setFocusable(focusable);
-        }
-    }
-
-    /**
-     * DDTube: the Shorts panel as two rows of controls: [Channel, Subscribe] and the
-     * round actions. Hidden or unfocusable controls are skipped. A fixed order is used
-     * because Android's focus search was diverted by the hidden leanback controls.
-     */
-    private java.util.List<java.util.List<View>> shortsRows() {
-        java.util.List<java.util.List<View>> rows = new java.util.ArrayList<>();
-        for (View single : new View[]{mShortsDescription, mShortsChannelRow, mShortsSubscribe}) {
-            java.util.List<View> row = new java.util.ArrayList<>();
-            addIfFocusable(row, single);
-            if (!row.isEmpty()) {
-                rows.add(row);
-            }
-        }
-        java.util.List<View> actionsRow = new java.util.ArrayList<>();
-        for (View button : mShortsActionButtons) {
-            if (((View) button.getParent()).getVisibility() == View.VISIBLE) {
-                addIfFocusable(actionsRow, button);
-            }
-        }
-        if (!actionsRow.isEmpty()) {
-            rows.add(actionsRow);
-        }
-        return rows;
-    }
-
-    /**
-     * DDTube: each round action gets its name underneath it, always visible, instead of
-     * one shared label line that changed with focus.
-     */
-    private void labelShortsActions(ViewGroup actions) {
-        if (actions == null || getContext() == null) {
-            return;
-        }
-        java.util.List<View> buttons = new java.util.ArrayList<>();
-        for (int i = 0; i < actions.getChildCount(); i++) {
-            buttons.add(actions.getChildAt(i));
-        }
-        actions.removeAllViews();
-        for (View button : buttons) {
-            android.widget.LinearLayout cell = new android.widget.LinearLayout(getContext());
-            cell.setOrientation(android.widget.LinearLayout.VERTICAL);
-            cell.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
-            cell.setVisibility(button.getVisibility());
-            ViewGroup.MarginLayoutParams blp = (ViewGroup.MarginLayoutParams) button.getLayoutParams();
-            int gap = blp.getMarginEnd();
-            blp.setMarginEnd(0);
-            blp.rightMargin = 0;
-            button.setVisibility(View.VISIBLE);
-            cell.addView(button, new android.widget.LinearLayout.LayoutParams(blp.width, blp.height));
-            android.widget.TextView label = new android.widget.TextView(getContext());
-            label.setText(button.getContentDescription());
-            label.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, getResources().getDimension(R.dimen.ddtube_shorts_action_label_text));
-            label.setTextColor(androidx.core.content.ContextCompat.getColor(getContext(), R.color.ddtube_on_surface));
-            label.setShadowLayer(4, 0, 1, 0xCC000000);
-            label.setSingleLine(true);
-            android.widget.LinearLayout.LayoutParams llp = new android.widget.LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            llp.topMargin = getResources().getDimensionPixelSize(R.dimen.ddtube_space_xs);
-            cell.addView(label, llp);
-            android.widget.LinearLayout.LayoutParams clp = new android.widget.LinearLayout.LayoutParams(
-                    getResources().getDimensionPixelSize(R.dimen.ddtube_shorts_action_cell), ViewGroup.LayoutParams.WRAP_CONTENT);
-            clp.setMarginEnd(Math.max(0, gap - (getResources().getDimensionPixelSize(R.dimen.ddtube_shorts_action_cell) - blp.width)));
-            actions.addView(cell, clp);
-            mShortsActionButtons.add(button);
-        }
-    }
-
-    /** DDTube: the white outline around the selected Short, sized to the picture. */
-    private void addShortsFrame() {
-        if (mShortsPanel == null || !(mShortsPanel.getParent() instanceof android.widget.FrameLayout) || getContext() == null) {
-            return;
-        }
-        android.widget.FrameLayout parent = (android.widget.FrameLayout) mShortsPanel.getParent();
-        mShortsFrame = new View(getContext());
-        mShortsFrame.setBackgroundResource(R.drawable.ddtube_shorts_frame);
-        mShortsFrame.setVisibility(View.GONE);
-        mShortsFrame.setFocusable(false);
-        parent.addView(mShortsFrame, parent.indexOfChild(mShortsPanel),
-                new android.widget.FrameLayout.LayoutParams(0, 0, android.view.Gravity.CENTER));
-        parent.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
-            if (r - l != or - ol || b - t != ob - ot) {
-                v.post(this::updateShortsFrame);
-            }
-        });
-    }
-
-    private void updateShortsFrame() {
-        if (mShortsFrame == null) {
-            return;
-        }
-        boolean show = mShortsMode && !mShortsPanelEngaged && mVideoWidth > 0 && mVideoHeight > 0;
-        View parent = (View) mShortsFrame.getParent();
-        if (show && parent != null && parent.getWidth() > 0) {
-            float scale = Math.min(parent.getWidth() / (float) mVideoWidth, parent.getHeight() / (float) mVideoHeight);
-            int inset = getResources().getDimensionPixelSize(R.dimen.ddtube_shorts_frame_inset);
-            int w = Math.round(mVideoWidth * scale) - inset * 2;
-            int h = Math.round(mVideoHeight * scale) - inset * 2;
-            ViewGroup.LayoutParams lp = mShortsFrame.getLayoutParams();
-            if (lp.width != w || lp.height != h) {
-                lp.width = w;
-                lp.height = h;
-                mShortsFrame.setLayoutParams(lp);
-            }
-        }
-        mShortsFrame.setVisibility(show ? View.VISIBLE : View.GONE);
-    }
-
-    private static void addIfFocusable(java.util.List<View> list, View view) {
-        if (view != null && view.getVisibility() == View.VISIBLE && view.isFocusable()) {
-            list.add(view);
-        }
-    }
-
-    /**
-     * Moves focus inside the panel. dx: -1/+1 along the row, dy: -1/+1 between rows.
-     * Returns false when LEFT is pressed on the first control: focus goes back to the video.
-     */
-    private boolean moveShortsFocus(View focused, int dx, int dy) {
-        java.util.List<java.util.List<View>> rows = shortsRows();
-        int row = -1;
-        int col = -1;
-        for (int r = 0; r < rows.size(); r++) {
-            int c = rows.get(r).indexOf(focused);
-            if (c >= 0) {
-                row = r;
-                col = c;
-                break;
-            }
-        }
-        if (row < 0) {
-            focusShortsActions();
-            return true;
-        }
-        if (dx != 0) {
-            int next = col + dx;
-            if (next < 0) {
-                return false;
-            }
-            java.util.List<View> items = rows.get(row);
-            items.get(Math.min(items.size() - 1, next)).requestFocus();
-            return true;
-        }
-        int nextRow = Math.max(0, Math.min(rows.size() - 1, row + dy));
-        java.util.List<View> items = rows.get(nextRow);
-        items.get(Math.min(items.size() - 1, col)).requestFocus();
-        return true;
-    }
-
-    private void focusShortsActions() {
-        mShortsPanelEngaged = true;
-        updateShortsFrame();
-        setShortsPanelFocusable(mShortsPanel, true);
-        if (mShortsLike != null) {
-            mShortsLike.requestFocus();
-        }
-    }
-
-    /** DDTube: focus leaves the panel and goes back to the video (UP/DOWN scroll again). */
-    private void selectShortsVideo() {
-        mShortsPanelEngaged = false;
-        updateShortsFrame();
-        // Make every control unfocusable first: clearing focus while they are still
-        // focusable only hands focus to the first of them (the channel row).
-        setShortsPanelFocusable(mShortsPanel, false);
-        View focused = mShortsPanel.findFocus();
-        if (focused != null) {
-            focused.clearFocus();
-        }
-        if (getView() != null) {
-            getView().requestFocus();
-        }
-        if (mShortsActionLabel != null) {
-            mShortsActionLabel.setVisibility(View.INVISIBLE);
-        }
-    }
-
-    /**
-     * DDTube: Shorts keys. Two places can be selected.
-     *
-     * <p>The video (default): UP/DOWN = previous/next Short, OK = pause/play,
-     * RIGHT = into the panel.
-     *
-     * <p>The panel: arrows move between Channel, Subscribe and the round actions;
-     * OK clicks; LEFT on the first control or BACK returns to the video.
-     */
     @Override
     protected boolean onDDTubeKey(KeyEvent event) {
-        if (!mShortsMode || mShortsPanel == null || mPlaybackPresenter == null) {
-            return false;
-        }
-
-        int key = event.getKeyCode();
-        boolean down = event.getAction() == KeyEvent.ACTION_DOWN;
-        boolean first = down && event.getRepeatCount() == 0;
-        boolean panelFocused = mShortsPanelEngaged && mShortsPanel.hasFocus();
-
-        // The BACK that returned focus to the video also swallows its key-up, so the
-        // activity does not see a lone release and leave the player.
-        if ((key == KeyEvent.KEYCODE_BACK || key == KeyEvent.KEYCODE_ESCAPE)
-                && event.getAction() == KeyEvent.ACTION_UP && mShortsBackConsumed) {
-            mShortsBackConsumed = false;
-            return true;
-        }
-
-        if (panelFocused) {
-            View focused = mShortsPanel.findFocus();
-            switch (key) {
-                case KeyEvent.KEYCODE_DPAD_UP:
-                case KeyEvent.KEYCODE_DPAD_DOWN:
-                    if (down) {
-                        moveShortsFocus(focused, 0, key == KeyEvent.KEYCODE_DPAD_UP ? -1 : 1);
-                    }
-                    return true;
-                case KeyEvent.KEYCODE_DPAD_LEFT:
-                case KeyEvent.KEYCODE_DPAD_RIGHT:
-                    if (down && !moveShortsFocus(focused, key == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 1, 0)) {
-                        selectShortsVideo();
-                    }
-                    return true;
-                case KeyEvent.KEYCODE_BACK:
-                case KeyEvent.KEYCODE_ESCAPE:
-                    if (first) {
-                        selectShortsVideo();
-                        mShortsBackConsumed = true;
-                    }
-                    return true;
-                case KeyEvent.KEYCODE_DPAD_CENTER:
-                case KeyEvent.KEYCODE_ENTER:
-                case KeyEvent.KEYCODE_NUMPAD_ENTER:
-                    if (first && focused != null) {
-                        focused.performClick();
-                    }
-                    return true;
-                default:
-                    return false;
-            }
-        }
-
-        switch (key) {
-            case KeyEvent.KEYCODE_DPAD_UP:
-                if (first) {
-                    mPlaybackPresenter.onPreviousClicked();
-                }
-                return true;
-            case KeyEvent.KEYCODE_DPAD_DOWN:
-                if (first) {
-                    mPlaybackPresenter.onNextClicked();
-                }
-                return true;
-            case KeyEvent.KEYCODE_DPAD_RIGHT:
-                if (down) {
-                    focusShortsActions();
-                }
-                return true;
-            case KeyEvent.KEYCODE_DPAD_LEFT:
-                return true;
-            case KeyEvent.KEYCODE_DPAD_CENTER:
-            case KeyEvent.KEYCODE_ENTER:
-            case KeyEvent.KEYCODE_NUMPAD_ENTER:
-                if (first && mPlayerGlue != null) {
-                    if (mPlayerGlue.isPlaying()) {
-                        mPlayerGlue.pause();
-                    } else {
-                        mPlayerGlue.play();
-                    }
-                }
-                return true;
-            default:
-                return false;
-        }
+        return mPlaybackPresenter != null && isShortsMode() && mShorts.onKey(event);
     }
 
     /** DDTube: entry point for PlaybackActivity.dispatchKeyEvent; see onDDTubeKey. */

@@ -294,6 +294,8 @@ public class VideoLoaderController extends BasePlayerController {
 
         getVideo().sync(formatInfo);
 
+        classifyShort(formatInfo);
+
         // Fix stretched video for a couple milliseconds (before the onVideoSizeChanged gets called)
         applyAspectRatio(formatInfo);
 
@@ -610,6 +612,30 @@ public class VideoLoaderController extends BasePlayerController {
     /**
      * Fix stretched video for a couple milliseconds (before the onVideoSizeChanged gets called)
      */
+    /**
+     * DDTube: Short or regular video is settled from the stream's own picture size and
+     * length before the first frame, so neither player's controls flash up first.
+     */
+    private void classifyShort(MediaItemFormatInfo formatInfo) {
+        Video video = getVideo();
+        java.util.List<MediaFormat> formats = formatInfo.getAdaptiveFormats();
+        if (formats == null) {
+            return;
+        }
+        for (MediaFormat format : formats) {
+            if (format.getWidth() > 0 && format.getHeight() > 0) {
+                boolean isShort = com.liskovsoft.smartyoutubetv2.common.misc.ShortsPolicy.isShort(video.isShorts,
+                        format.getWidth(), format.getHeight(),
+                        (long) (Helpers.parseFloat(formatInfo.getLengthSeconds()) * 1_000), formatInfo.isLive());
+                if (isShort != video.isShorts) {
+                    video.isShorts = isShort;
+                    getPlayer().setVideo(video);
+                }
+                return;
+            }
+        }
+    }
+
     private void applyAspectRatio(MediaItemFormatInfo formatInfo) {
         if (getPlayer() == null) {
             return;

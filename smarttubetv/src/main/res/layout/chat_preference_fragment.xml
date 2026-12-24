@@ -4,8 +4,6 @@
               xmlns:app="http://schemas.android.com/apk/res-auto"
               android:id="@+id/main_frame"
               android:layout_width="match_parent"
-              android:layout_marginStart="@dimen/ddtube_comments_inset"
-              android:layout_marginLeft="@dimen/ddtube_comments_inset"
               android:layout_height="match_parent"
               android:background="@color/lb_preference_decor_list_background"
               android:elevation="@dimen/lb_preference_decor_elevation"

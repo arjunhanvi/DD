@@ -40,6 +40,9 @@ public final class MetadataFormatter {
         List<String> out = new ArrayList<>();
         for (String part : parts) {
             String p = part.replace('\u00a0', ' ').trim();
+            if (p.startsWith("Published on ")) {
+                p = p.substring("Published on ".length());
+            }
             if (p.isEmpty()) {
                 continue;
             }
@@ -71,6 +74,24 @@ public final class MetadataFormatter {
                 sb.append(SEPARATOR);
             }
             sb.append(out.get(i));
+        }
+        return sb.toString();
+    }
+
+    /** A normalized line without the channel name and handle, where they are shown separately. */
+    public static String withoutChannel(String line, String channel) {
+        if (line == null) {
+            return null;
+        }
+        StringBuilder sb = new StringBuilder();
+        for (String part : line.split(Pattern.quote(SEPARATOR))) {
+            if (part.isEmpty() || part.startsWith("@") || part.equalsIgnoreCase(channel)) {
+                continue;
+            }
+            if (sb.length() > 0) {
+                sb.append(SEPARATOR);
+            }
+            sb.append(part);
         }
         return sb.toString();
     }
