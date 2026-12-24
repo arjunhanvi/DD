@@ -110,6 +110,8 @@ public class BrowseFragment extends DDTubeRailBrowseSupportFragment implements B
 
         mProgressBarManager.setRootView((ViewGroup) root);
         addPersistentLogo(root);
+        offsetTitleForRail();
+        addRailMask(root);
 
         return root;
     }
@@ -316,6 +318,56 @@ public class BrowseFragment extends DDTubeRailBrowseSupportFragment implements B
         super.showTitle(flags);
     }
 
+    /**
+     * DDTube: the icon rail is always on screen now, so the top line (search bar and its
+     * black band) starts right of it instead of over the rail's icons.
+     */
+    private void offsetTitleForRail() {
+        View title = getTitleView();
+        if (title == null || !DDTubeFlags.NAV_RAIL_ENABLED
+                || !(title.getLayoutParams() instanceof ViewGroup.MarginLayoutParams)) {
+            return;
+        }
+        ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) title.getLayoutParams();
+        int rail = getResources().getDimensionPixelSize(R.dimen.ddtube_nav_rail_collapsed_width);
+        lp.leftMargin = rail;
+        lp.setMarginStart(rail);
+        title.setLayoutParams(lp);
+    }
+
+    /**
+     * DDTube: with the rail always on screen, cards scrolled off to the left would show
+     * between the rail and the content edge. A black strip under the rail hides them.
+     */
+    private void addRailMask(View root) {
+        if (!(root instanceof ViewGroup) || !DDTubeFlags.NAV_RAIL_ENABLED || getContext() == null) {
+            return;
+        }
+        ViewGroup frame = (ViewGroup) root;
+        // Just above the rows (so it hides them) and below anything added after them
+        // (the rail, the title). It starts at the rail's edge, so it never covers icons.
+        View rows = frame.findViewById(R.id.browse_container_dock);
+        View child = rows;
+        while (child != null && child.getParent() != frame) {
+            child = child.getParent() instanceof View ? (View) child.getParent() : null;
+        }
+        if (child == null) {
+            return;
+        }
+        int index = frame.indexOfChild(child) + 1;
+        View mask = new View(getContext());
+        mask.setBackgroundColor(androidx.core.content.ContextCompat.getColor(getContext(), R.color.ddtube_background));
+        mask.setFocusable(false);
+        mask.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        int rail = getResources().getDimensionPixelSize(R.dimen.ddtube_nav_rail_collapsed_width);
+        android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(
+                getResources().getDimensionPixelSize(R.dimen.ddtube_rail_mask_width) - rail, ViewGroup.LayoutParams.MATCH_PARENT);
+        lp.leftMargin = rail;
+        frame.addView(mask, index, lp);
+        mRailMask = mask;
+    }
+
+    private View mRailMask;
     private android.widget.ImageView mLogoOverlay;
 
     /**
@@ -902,6 +954,10 @@ public class BrowseFragment extends DDTubeRailBrowseSupportFragment implements B
     }
 
     private void applyNavRailState(boolean expanded, boolean animate) {
+        if (mRailMask != null) {
+            // The strip only hides peeking cards beside the collapsed rail.
+            mRailMask.setVisibility(expanded ? View.GONE : View.VISIBLE);
+        }
         if (mRowsContainer == null || mHeadersPanel == null) {
             return;
         }
