@@ -71,9 +71,8 @@
          and does NOT reflow when the rail expands: the expanded labels are drawn
          over the rows instead, which is how the official TV app behaves and what
          keeps expansion free of any measure/layout pass. -->
-    <!-- DDTube: the rail is a temporary panel. Collapsed it takes no space at all;
-         content gets the whole screen and the rail opens on LEFT or BACK. -->
-    <dimen name="ddtube_nav_rail_collapsed_width">0dp</dimen>
+    <!-- DDTube 2.4.5: the collapsed rail stays on screen as an icon column. -->
+    <dimen name="ddtube_nav_rail_collapsed_width">72dp</dimen>
     <!-- Expanded panel width. Reference: content starts ~8% collapsed and
          ~27% expanded; on a 960dp-wide TV that is ~77dp and ~259dp. -->
     <dimen name="ddtube_nav_rail_expanded_width">240dp</dimen>
@@ -359,4 +358,12 @@
     <dimen name="ddtube_duration_badge_inset">6dp</dimen>
     <dimen name="ddtube_duration_badge_pad_h">5dp</dimen>
     <dimen name="ddtube_duration_badge_pad_v">3dp</dimen>
+    <dimen name="ddtube_search_rail_item">44dp</dimen>
+    <dimen name="ddtube_search_rail_item_pad">11dp</dimen>
+    <dimen name="ddtube_search_rail_top">88dp</dimen>
+    <dimen name="ddtube_shorts_action_label_text">12sp</dimen>
+    <dimen name="ddtube_shorts_action_cell">64dp</dimen>
+    <dimen name="ddtube_shorts_frame_inset">0dp</dimen>
+    <!-- Black strip under the rail: rail 72 + most of the gap to the content edge (120). -->
+    <dimen name="ddtube_rail_mask_width">112dp</dimen>
 </resources>

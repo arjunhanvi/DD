@@ -211,4 +211,6 @@
         <item quantity="one">%s like</item>
         <item quantity="other">%s likes</item>
     </plurals>
+    <string name="ddtube_subscriptions_latest">Latest from your subscriptions</string>
+    <string name="ddtube_shorts_description">Description</string>
 </resources>
