@@ -268,6 +268,92 @@ def gallery_folders():
     i.save('ddtube_gallery_folders.png')
 
 
+def settings_tiles():
+    """The Settings page, in the same family."""
+    i = Icon()  # cast: a screen and waves
+    i.line([(3, 8), (3, 5), (21, 5), (21, 19), (14, 19)])
+    i.arc(3, 20, 5, 270, 360)
+    i.arc(3, 20, 9, 270, 360)
+    i.dot(3.6, 19.4, 1.2)
+    i.save('ddtube_set_cast.png')
+    i = Icon()  # globe
+    i.circle(12, 12, 9.5)
+    i.line([(3, 12), (21, 12)])
+    i.d.ellipse([*P(7.5, 2.5), *P(16.5, 21.5)], outline=WHITE, width=int(i.w))
+    i.save('ddtube_set_language.png')
+    i = Icon()  # sliders
+    for y, x in ((6, 15), (12, 8), (18, 16)):
+        i.line([(3, y), (21, y)])
+        i.dot(x, y, 2.8)
+    i.save('ddtube_set_general.png')
+    i = Icon()  # layout
+    i.rrect(3, 4, 21, 20, 2.5)
+    i.line([(9, 5), (9, 19)])
+    i.line([(9, 11), (20, 11)])
+    i.save('ddtube_set_interface.png')
+    i = Icon()  # player
+    i.rrect(2.5, 5, 21.5, 19, 2.5)
+    i.fill(play(12, 12, 7))
+    i.save('ddtube_set_player.png')
+    i = Icon()  # frame rate: a screen and a refresh arrow
+    i.arc(12, 12, 9, 300, 570)
+    i.fill([(15.4, 2.2), (15.4, 8.0), (20.2, 5.1)])
+    i.line([(9, 9), (9, 15)])
+    i.line([(12, 9), (12, 15)])
+    i.line([(15, 9), (15, 15)])
+    i.save('ddtube_set_framerate.png')
+    i = Icon()  # subtitles
+    i.rrect(2.5, 5, 21.5, 19, 2.5)
+    i.line([(6.5, 11.5), (10, 11.5)])
+    i.line([(13.5, 11.5), (17.5, 11.5)])
+    i.line([(6.5, 15.2), (14, 15.2)])
+    i.save('ddtube_set_subtitles.png')
+    i = Icon()  # shield
+    i.line([(12, 2.5), (20, 5.5), (20, 11), (17.5, 17), (12, 21.5), (6.5, 17), (4, 11), (4, 5.5)], closed=True)
+    i.fill(play(12, 11.5, 6))
+    i.save('ddtube_set_shield.png')
+    i = Icon()  # titles and thumbnails
+    i.rrect(3, 4, 21, 14, 2)
+    i.line([(3, 18), (15, 18)])
+    i.line([(3, 21.5), (10, 21.5)])
+    i.save('ddtube_set_titles.png')
+    i = Icon()  # backup
+    i.line([(12, 4), (12, 15)])
+    i.line([(8, 8), (12, 4), (16, 8)])
+    i.line([(4, 14), (4, 20), (20, 20), (20, 14)])
+    i.save('ddtube_set_backup.png')
+    i = Icon()  # about
+    i.circle(12, 12, 9.5)
+    i.dot(12, 7.6, 1.4)
+    i.line([(12, 11.5), (12, 16.5)])
+    i.save('ddtube_set_about.png')
+
+
+def dislike():
+    i = Icon()
+    i.rrect(2.5, 3, 6.5, 14, 1)
+    i.line([(6.5, 13), (10.5, 20.5), (12.6, 19.5), (12, 15), (19.2, 15), (20.6, 13.4),
+            (18.6, 4.4), (17, 3), (6.5, 3)], closed=False)
+    i.save('ddtube_action_dislike.png')
+
+
+def subscribe():
+    i = Icon()  # a person and a plus
+    i.circle(9.5, 8, 4)
+    i.line([(2.5, 20), (3.5, 16.5), (6.5, 15), (12.5, 15), (15.5, 16.5), (16.5, 20)])
+    i.line([(19, 6), (19, 12)])
+    i.line([(16, 9), (22, 9)])
+    i.save('ddtube_action_subscribe.png')
+
+
+def subscribed():
+    i = Icon()  # a person and a check
+    i.circle(9.5, 8, 4)
+    i.line([(2.5, 20), (3.5, 16.5), (6.5, 15), (12.5, 15), (15.5, 16.5), (16.5, 20)])
+    i.line([(16, 9), (18.2, 11.2), (22, 6.5)])
+    i.save('ddtube_action_subscribed.png')
+
+
 def key_backspace():
     i = Icon()
     i.line([(8, 5), (21, 5), (21, 19), (8, 19), (2.5, 12)], closed=True)
@@ -277,7 +363,7 @@ def key_backspace():
 
 
 print('DDTube navigation icons')
-for f in (key_backspace, home, search, shorts, subscriptions, library, music, live, settings, avatar, history, watch_later, liked, playlists, update, comments, save, more, gallery, gallery_videos, gallery_albums, gallery_folders):
+for f in (key_backspace, settings_tiles, dislike, subscribe, subscribed, home, search, shorts, subscriptions, library, music, live, settings, avatar, history, watch_later, liked, playlists, update, comments, save, more, gallery, gallery_videos, gallery_albums, gallery_folders):
     f()
 
 # Review sheet (not shipped): every icon on black and on the white selected pill.

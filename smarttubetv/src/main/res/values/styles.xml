@@ -498,8 +498,7 @@
     <style name="Widget.DDTube.ShortsAction">
         <item name="android:layout_width">@dimen/ddtube_shorts_action_size</item>
         <item name="android:layout_height">@dimen/ddtube_shorts_action_size</item>
-        <item name="android:layout_marginEnd">@dimen/ddtube_space_s</item>
-        <item name="android:layout_marginRight">@dimen/ddtube_space_s</item>
+        <item name="android:layout_marginBottom">@dimen/ddtube_space_s</item>
         <item name="android:padding">@dimen/ddtube_shorts_action_inset</item>
         <item name="android:scaleType">fitCenter</item>
         <item name="android:focusable">true</item>

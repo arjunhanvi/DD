@@ -29,12 +29,12 @@
     <dimen name="channel_card_height">30dp</dimen>
     <dimen name="channel_card_text_width">140dp</dimen>
 
-    <dimen name="settings_image_size">44dp</dimen>
+    <dimen name="settings_image_size">28dp</dimen>
     <!-- Old value: 15dp -->
     <dimen name="settings_image_padding">20dp</dimen>
     <!-- Old value: 100dp -->
     <dimen name="settings_card_width">128dp</dimen>
-    <dimen name="settings_card_height">100dp</dimen>
+    <dimen name="settings_card_height">88dp</dimen>
 
     <dimen name="pip_title_max_width">370dp</dimen>
     <dimen name="pip_title_size">24sp</dimen>
@@ -71,8 +71,8 @@
          and does NOT reflow when the rail expands: the expanded labels are drawn
          over the rows instead, which is how the official TV app behaves and what
          keeps expansion free of any measure/layout pass. -->
-    <!-- DDTube 2.4.5: the collapsed rail stays on screen as an icon column. -->
-    <dimen name="ddtube_nav_rail_collapsed_width">72dp</dimen>
+    <!-- DDTube: the sidebar is temporary. Closed it takes no space; it opens on LEFT or BACK. -->
+    <dimen name="ddtube_nav_rail_collapsed_width">0dp</dimen>
     <!-- Expanded panel width. Reference: content starts ~8% collapsed and
          ~27% expanded; on a 960dp-wide TV that is ~77dp and ~259dp. -->
     <dimen name="ddtube_nav_rail_expanded_width">240dp</dimen>
@@ -294,12 +294,17 @@
     <dimen name="ddtube_text_empty">17sp</dimen>
     <dimen name="ddtube_empty_button_height">40dp</dimen>
 
-    <!-- DDTube Shorts panel (ddtube_shorts_panel.xml): starts 1320 px, right of the video. -->
-    <dimen name="ddtube_shorts_panel_width">260dp</dimen>
-    <dimen name="ddtube_shorts_panel_margin_end">40dp</dimen>
-    <dimen name="ddtube_shorts_panel_margin_bottom">56dp</dimen>
-    <dimen name="ddtube_shorts_avatar">32dp</dimen>
-    <dimen name="ddtube_shorts_subscribe_height">32dp</dimen>
+    <!-- DDTube Shorts viewer (ddtube_shorts_panel.xml, placed by ShortsOverlay). -->
+    <dimen name="ddtube_shorts_side_gap">16dp</dimen>
+    <dimen name="ddtube_shorts_screen_edge">24dp</dimen>
+    <dimen name="ddtube_shorts_bottom">40dp</dimen>
+    <dimen name="ddtube_shorts_info_width">272dp</dimen>
+    <dimen name="ddtube_shorts_info_min_width">120dp</dimen>
+    <dimen name="ddtube_shorts_info_avatar">32dp</dimen>
+    <dimen name="ddtube_shorts_photo_inset">2dp</dimen>
+    <!-- Menus and comments open beside a centred 9:16 picture (it ends at 632dp of 960),
+         not over it. Overrides leanback-preference's 360dp. -->
+    <dimen name="lb_settings_pane_width">324dp</dimen>
     <dimen name="ddtube_shorts_action_size">40dp</dimen>
     <dimen name="ddtube_shorts_action_inset">10dp</dimen>
     <dimen name="ddtube_text_shorts_title">18sp</dimen>
@@ -343,7 +348,6 @@
     <dimen name="ddtube_logo_top">36dp</dimen>
     <dimen name="ddtube_logo_end">88dp</dimen>
     <!-- DDTube: comments panel. The inset keeps it clear of a centred 9:16 Short. -->
-    <dimen name="ddtube_comments_inset">48dp</dimen>
     <dimen name="ddtube_comments_title_text">18sp</dimen>
     <dimen name="ddtube_comments_text">14sp</dimen>
     <dimen name="ddtube_kb_small_text">13sp</dimen>
@@ -358,12 +362,6 @@
     <dimen name="ddtube_duration_badge_inset">6dp</dimen>
     <dimen name="ddtube_duration_badge_pad_h">5dp</dimen>
     <dimen name="ddtube_duration_badge_pad_v">3dp</dimen>
-    <dimen name="ddtube_search_rail_item">44dp</dimen>
-    <dimen name="ddtube_search_rail_item_pad">11dp</dimen>
-    <dimen name="ddtube_search_rail_top">88dp</dimen>
-    <dimen name="ddtube_shorts_action_label_text">12sp</dimen>
-    <dimen name="ddtube_shorts_action_cell">64dp</dimen>
-    <dimen name="ddtube_shorts_frame_inset">0dp</dimen>
-    <!-- Black strip under the rail: rail 72 + most of the gap to the content edge (120). -->
-    <dimen name="ddtube_rail_mask_width">112dp</dimen>
+    <!-- DDTube: the sidebar panel on the Search screen. -->
+    <dimen name="ddtube_search_rail_row">40dp</dimen>
 </resources>

@@ -205,12 +205,16 @@
     <string name="ddtube_gallery_albums">Albums</string>
     <string name="ddtube_gallery_folders">Folders</string>
     <string name="ddtube_gallery_recent">Recently added</string>
-    <string name="ddtube_gallery_no_source">Recently added\n\nNo Gallery storage source is connected yet. Photos and videos will appear here once a USB drive, a network share (SMB), a NAS or a personal storage server is connected.</string>
-    <string name="ddtube_gallery_category_empty">No %1$s yet. Nothing is stored on the TV itself: %2$s come from a connected storage source, and none is connected.</string>
     <plurals name="ddtube_comment_likes">
         <item quantity="one">%s like</item>
         <item quantity="other">%s likes</item>
     </plurals>
     <string name="ddtube_subscriptions_latest">Latest from your subscriptions</string>
-    <string name="ddtube_shorts_description">Description</string>
+    <string name="ddtube_shorts_full_description">Full description</string>
+    <string name="ddtube_shorts_channel">Channel</string>
+    <string name="ddtube_gallery_access">Gallery shows the photos and videos on this TV and on storage plugged into it. They stay where they are; nothing is copied or uploaded.</string>
+    <string name="ddtube_gallery_allow">Allow access</string>
+    <string name="ddtube_gallery_nothing">Nothing here yet. Photos and videos on this TV or on a USB drive appear here.</string>
+    <string name="ddtube_gallery_cannot_play">This TV can\'t play this file.</string>
+    <string name="ddtube_gallery_position">%1$d of %2$d</string>
 </resources>

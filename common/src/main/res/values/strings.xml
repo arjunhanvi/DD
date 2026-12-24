@@ -768,6 +768,23 @@
     <!-- DDTube navigation rail -->
     <string name="ddtube_header_library">Library</string>
     <string name="ddtube_header_gallery">Gallery</string>
+    <string name="ddtube_playback_failed">This video can\'t be played right now. Press OK to try again.</string>
+    <string name="ddtube_playback_offline">No internet connection. Playback continues when it is back, or press OK to try now.</string>
+    <string name="ddtube_settings_home">Home</string>
+    <string name="ddtube_home_continue">Continue watching</string>
+    <string name="ddtube_home_recent">Recently watched on this TV</string>
+    <string name="ddtube_home_because">Because you watched %s</string>
+    <string name="ddtube_home_channel">More from %s</string>
+    <string name="ddtube_home_subscriptions">Your subscriptions</string>
+    <string name="ddtube_home_playlists">Your playlists</string>
+    <string name="ddtube_home_hide_video">Hide from Home</string>
+    <string name="ddtube_home_hide_channel">Hide this channel from Home</string>
+    <string name="ddtube_home_refresh">Refresh Home</string>
+    <string name="ddtube_home_personal">Show shelves made on this TV</string>
+    <string name="ddtube_home_reset">Reset Home personalization</string>
+    <string name="ddtube_home_reset_done">Home starts fresh. Your watch history was not deleted.</string>
+    <string name="ddtube_home_about_title">How Home is made</string>
+    <string name="ddtube_home_about">Continue watching, Recently watched, Because you watched and More from a channel are made on this TV from what was played here. Everything else on Home comes from YouTube, and from your account when you are signed in. Videos you have finished or hidden are left out, and a video appears on one shelf only.</string>
     <string name="ddtube_playback_retrying">Video was slow to start. Trying again…</string>
     <string name="ddtube_header_live">Live</string>
     <string name="ddtube_rail_search">Search</string>
