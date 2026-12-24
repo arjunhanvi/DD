@@ -61,6 +61,9 @@ public abstract class DDTubePageFragment extends Fragment implements BrowseSuppo
     private HorizontalGridView mSelector;
     private TextView mShelfTitle;
     private HorizontalGridView mShelf;
+    private androidx.leanback.widget.VerticalGridView mMore;
+    private Disposable mMoreAction;
+    private boolean mMoreLoaded;
     private View mState;
     private ImageView mStateIcon;
     private TextView mStateText;
@@ -93,6 +96,8 @@ public abstract class DDTubePageFragment extends Fragment implements BrowseSuppo
         mStateText = root.findViewById(R.id.ddtube_page_state_text);
         mStateAction = root.findViewById(R.id.ddtube_page_state_action);
         mProgress = root.findViewById(R.id.ddtube_page_progress);
+        mMore = root.findViewById(R.id.ddtube_page_more);
+        setupMoreRows(root);
 
         mSelector.setHorizontalSpacing(getResources().getDimensionPixelSize(R.dimen.ddtube_tile_gap));
         mShelf.setHorizontalSpacing(getResources().getDimensionPixelSize(R.dimen.ddtube_shelf_card_gap));
@@ -133,9 +138,16 @@ public abstract class DDTubePageFragment extends Fragment implements BrowseSuppo
             }
             return false;
         });
-        mShelf.setOnKeyInterceptListener(event -> event.getAction() == android.view.KeyEvent.ACTION_DOWN
-                && event.getKeyCode() == android.view.KeyEvent.KEYCODE_DPAD_UP
-                && mSelector.getVisibility() == View.VISIBLE && mSelector.requestFocus());
+        mShelf.setOnKeyInterceptListener(event -> {
+            if (event.getAction() != android.view.KeyEvent.ACTION_DOWN) {
+                return false;
+            }
+            if (event.getKeyCode() == android.view.KeyEvent.KEYCODE_DPAD_DOWN) {
+                return mMore.getVisibility() == View.VISIBLE && mMore.getChildCount() > 0 && mMore.requestFocus();
+            }
+            return event.getKeyCode() == android.view.KeyEvent.KEYCODE_DPAD_UP
+                    && mSelector.getVisibility() == View.VISIBLE && mSelector.requestFocus();
+        });
         mStateAction.setOnKeyListener((v, keyCode, event) -> event.getAction() == android.view.KeyEvent.ACTION_DOWN
                 && keyCode == android.view.KeyEvent.KEYCODE_DPAD_UP
                 && mSelector.getVisibility() == View.VISIBLE && mSelector.requestFocus());
@@ -154,7 +166,7 @@ public abstract class DDTubePageFragment extends Fragment implements BrowseSuppo
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        RxHelper.disposeActions(mSelectorAction, mShelfAction);
+        RxHelper.disposeActions(mSelectorAction, mShelfAction, mMoreAction);
         mHandler.removeCallbacksAndMessages(null);
     }
 
@@ -374,6 +386,149 @@ public abstract class DDTubePageFragment extends Fragment implements BrowseSuppo
 
     private void showProgress(boolean show) {
         mProgress.setVisibility(show ? View.VISIBLE : View.GONE);
+    }
+
+    // ------------------------------------------------------------------ more rows
+
+    /** Optional rows below the shelf, loaded once with the page. */
+    @Nullable
+    protected Observable<List<com.liskovsoft.smartyoutubetv2.common.app.models.data.DDTubeData.Shelf>> moreShelves() {
+        return null;
+    }
+
+    /** Call once the selector is shown; loads moreShelves() a single time. */
+    protected void loadMoreShelves() {
+        Observable<List<com.liskovsoft.smartyoutubetv2.common.app.models.data.DDTubeData.Shelf>> source = moreShelves();
+        if (source == null || mMoreLoaded) {
+            return;
+        }
+        mMoreLoaded = true;
+        RxHelper.disposeActions(mMoreAction);
+        mMoreAction = source.subscribe(shelves -> {
+            if (shelves == null || shelves.isEmpty() || mMore == null) {
+                return;
+            }
+            ArrayObjectAdapter rows = new ArrayObjectAdapter(new ShelfRowPresenter());
+            rows.addAll(0, shelves);
+            mMore.setAdapter(new ItemBridgeAdapter(rows));
+            mMore.setVisibility(View.VISIBLE);
+        }, error -> mMoreLoaded = false);
+    }
+
+    private View[] mUpperViews;
+
+    private void setupMoreRows(View root) {
+        mUpperViews = new View[]{mHeader, mSelector, mShelfTitle, mShelf};
+        mMore.setWindowAlignment(androidx.leanback.widget.VerticalGridView.WINDOW_ALIGN_LOW_EDGE);
+        mMore.setWindowAlignmentOffsetPercent(0);
+        mMore.setWindowAlignmentOffset(0);
+        mMore.setItemAlignmentOffsetPercent(0);
+        mMore.setItemAlignmentOffset(0);
+        // UP from the first row unfolds the page and returns to the main shelf.
+        mMore.setOnKeyInterceptListener(event -> {
+            if (event.getAction() == android.view.KeyEvent.ACTION_DOWN
+                    && event.getKeyCode() == android.view.KeyEvent.KEYCODE_DPAD_UP
+                    && mMore.getSelectedPosition() <= 0) {
+                setUpperVisible(true);
+                return mShelf.getVisibility() == View.VISIBLE ? mShelf.requestFocus() : mSelector.requestFocus();
+            }
+            return false;
+        });
+        root.getViewTreeObserver().addOnGlobalFocusChangeListener((oldFocus, newFocus) -> {
+            if (newFocus != null && isInside(newFocus, mMore)) {
+                setUpperVisible(false);
+            }
+        });
+    }
+
+    private final java.util.Map<View, Integer> mUpperVisibility = new java.util.HashMap<>();
+
+    private void setUpperVisible(boolean visible) {
+        if (!visible) {
+            if (!mUpperVisibility.isEmpty()) {
+                return;
+            }
+            for (View view : mUpperViews) {
+                mUpperVisibility.put(view, view.getVisibility());
+                view.setVisibility(View.GONE);
+            }
+        } else {
+            for (View view : mUpperViews) {
+                Integer old = mUpperVisibility.get(view);
+                if (old != null) {
+                    view.setVisibility(old);
+                }
+            }
+            mUpperVisibility.clear();
+        }
+    }
+
+    private static boolean isInside(View view, View parent) {
+        for (View v = view; v != null; v = v.getParent() instanceof View ? (View) v.getParent() : null) {
+            if (v == parent) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** One titled horizontal row of cards, styled like the main shelf. */
+    private class ShelfRowPresenter extends Presenter {
+        @Override
+        public ViewHolder onCreateViewHolder(ViewGroup parent) {
+            android.content.Context context = parent.getContext();
+            android.widget.LinearLayout row = new android.widget.LinearLayout(context);
+            row.setOrientation(android.widget.LinearLayout.VERTICAL);
+            row.setClipChildren(false);
+            row.setClipToPadding(false);
+            row.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            int start = getResources().getDimensionPixelSize(R.dimen.ddtube_page_start);
+            TextView title = new TextView(context);
+            title.setTextColor(ContextCompat.getColor(context, R.color.ddtube_on_surface));
+            title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, getResources().getDimension(R.dimen.ddtube_text_section));
+            title.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+            title.setSingleLine(true);
+            title.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            android.widget.LinearLayout.LayoutParams tlp = new android.widget.LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            tlp.setMarginStart(start);
+            tlp.topMargin = getResources().getDimensionPixelSize(R.dimen.ddtube_space_m);
+            row.addView(title, tlp);
+            HorizontalGridView grid = new HorizontalGridView(context);
+            grid.setPadding(start, 0, start, 0);
+            grid.setClipChildren(false);
+            grid.setClipToPadding(false);
+            grid.setHorizontalSpacing(getResources().getDimensionPixelSize(R.dimen.ddtube_shelf_card_gap));
+            grid.setRowHeight(ViewGroup.LayoutParams.WRAP_CONTENT);
+            grid.setWindowAlignment(HorizontalGridView.WINDOW_ALIGN_BOTH_EDGE);
+            grid.setWindowAlignmentOffsetPercent(0);
+            grid.setWindowAlignmentOffset(start);
+            grid.setItemAlignmentOffsetPercent(0);
+            grid.setItemAlignmentOffset(0);
+            android.widget.LinearLayout.LayoutParams glp = new android.widget.LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            glp.topMargin = getResources().getDimensionPixelSize(R.dimen.ddtube_space_s);
+            row.addView(grid, glp);
+            return new ViewHolder(row);
+        }
+
+        @Override
+        public void onBindViewHolder(ViewHolder viewHolder, Object item) {
+            com.liskovsoft.smartyoutubetv2.common.app.models.data.DDTubeData.Shelf shelf =
+                    (com.liskovsoft.smartyoutubetv2.common.app.models.data.DDTubeData.Shelf) item;
+            android.widget.LinearLayout row = (android.widget.LinearLayout) viewHolder.view;
+            ((TextView) row.getChildAt(0)).setText(shelf.title);
+            HorizontalGridView grid = (HorizontalGridView) row.getChildAt(1);
+            ArrayObjectAdapter cards = new ArrayObjectAdapter(new VideoCardPresenter().setShelfMode(true));
+            cards.addAll(0, shelf.videos);
+            grid.setAdapter(bridge(cards, DDTubePageFragment.this::onVideoClicked));
+        }
+
+        @Override
+        public void onUnbindViewHolder(ViewHolder viewHolder) {
+            HorizontalGridView grid = (HorizontalGridView) ((android.widget.LinearLayout) viewHolder.view).getChildAt(1);
+            grid.setAdapter(null);
+        }
     }
 
     // ------------------------------------------------------------------ adapter glue

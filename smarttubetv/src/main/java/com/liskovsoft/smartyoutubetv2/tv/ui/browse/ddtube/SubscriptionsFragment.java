@@ -32,8 +32,15 @@ public class SubscriptionsFragment extends DDTubePageFragment {
                 showEmpty(R.drawable.ddtube_nav_subscriptions, getString(R.string.ddtube_subscriptions_empty));
             } else {
                 showSelector(channels, 0);
+                loadMoreShelves();
             }
         });
+    }
+
+    @Nullable
+    @Override
+    protected Observable<List<DDTubeData.Shelf>> moreShelves() {
+        return DDTubeData.subscriptionShelves(getString(R.string.ddtube_subscriptions_latest));
     }
 
     @Nullable

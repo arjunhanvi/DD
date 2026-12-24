@@ -131,6 +131,69 @@ public final class DDTubeData {
         });
     }
 
+    /** A titled horizontal row of videos (DDTube pages). */
+    public static class Shelf {
+        public final String title;
+        public final List<Video> videos;
+
+        public Shelf(String title, List<Video> videos) {
+            this.title = title;
+            this.videos = videos;
+        }
+    }
+
+    private static final int SUBSCRIPTION_FEED_PAGES = 3;
+    private static final int SUBSCRIPTION_CHANNEL_ROWS = 12;
+
+    /**
+     * DDTube: the rows under the channel chips on Subscriptions. The newest uploads
+     * from all subscriptions first, then one row per channel (channels ordered by
+     * their newest upload), built from the subscriptions feed itself - a few pages,
+     * not one request per channel.
+     */
+    public static Observable<List<Shelf>> subscriptionShelves(String latestTitle) {
+        return com.liskovsoft.sharedutils.rx.RxHelper.fromCallable(() -> {
+            MediaGroup page = content().getSubscriptions();
+            List<Video> feed = new ArrayList<>(videosOf(page));
+            for (int i = 1; i < SUBSCRIPTION_FEED_PAGES && page != null && page.getNextPageKey() != null; i++) {
+                MediaGroup next = content().continueGroup(page);
+                if (next == null || next.isEmpty()) {
+                    break;
+                }
+                feed.addAll(videosOf(next));
+                page = next;
+            }
+            List<Shelf> shelves = new ArrayList<>();
+            if (feed.isEmpty()) {
+                return shelves;
+            }
+            shelves.add(new Shelf(latestTitle, feed.size() > 30 ? new ArrayList<>(feed.subList(0, 30)) : feed));
+            java.util.LinkedHashMap<String, List<Video>> byChannel = new java.util.LinkedHashMap<>();
+            for (Video video : feed) {
+                String key = video.channelId != null ? video.channelId : video.getAuthor();
+                if (key == null || video.isShorts) {
+                    continue;
+                }
+                List<Video> row = byChannel.get(key);
+                if (row == null) {
+                    if (byChannel.size() >= SUBSCRIPTION_CHANNEL_ROWS) {
+                        continue;
+                    }
+                    row = new ArrayList<>();
+                    byChannel.put(key, row);
+                }
+                row.add(video);
+            }
+            for (List<Video> row : byChannel.values()) {
+                String author = row.get(0).getAuthor();
+                if (author != null) {
+                    shelves.add(new Shelf(author, row));
+                }
+            }
+            return shelves;
+        });
+    }
+
     /** A channel's videos: the first non-empty row of its channel page (normally Videos). */
     public static Observable<List<Video>> channelVideos(String channelId) {
         return content().getChannelObserve(channelId).map(rows -> {
