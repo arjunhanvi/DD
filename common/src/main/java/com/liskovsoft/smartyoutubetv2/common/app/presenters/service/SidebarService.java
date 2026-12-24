@@ -238,8 +238,8 @@ public class SidebarService implements ProfileChangeListener {
     }
 
     /**
-     * DDTube: the rail order. Home, Shorts, Subscriptions, Library | Music, Live |
-     * Settings. The map's order is the default position of each section; the rest
+     * DDTube: the rail order. Home, Shorts, Subscriptions, Library | Music, Live,
+     * Gallery | Settings. The map's order is the default position of each section; the rest
      * stay available under Settings but start switched off. Podcasts is not listed:
      * the data layer has no podcasts source, and an empty destination would be fake.
      */
@@ -248,9 +248,9 @@ public class SidebarService implements ProfileChangeListener {
         mDefaultSections.put(R.string.header_shorts, MediaGroup.TYPE_SHORTS);
         mDefaultSections.put(R.string.header_subscriptions, MediaGroup.TYPE_SUBSCRIPTIONS);
         mDefaultSections.put(R.string.ddtube_header_library, DDTubeFlags.SECTION_LIBRARY);
-        mDefaultSections.put(R.string.ddtube_header_gallery, DDTubeFlags.SECTION_GALLERY);
         mDefaultSections.put(R.string.header_music, MediaGroup.TYPE_MUSIC);
         mDefaultSections.put(R.string.ddtube_header_live, MediaGroup.TYPE_LIVE);
+        mDefaultSections.put(R.string.ddtube_header_gallery, DDTubeFlags.SECTION_GALLERY);
         mDefaultSections.put(R.string.header_notifications, MediaGroup.TYPE_NOTIFICATIONS);
         mDefaultSections.put(R.string.header_trending, MediaGroup.TYPE_TRENDING);
         mDefaultSections.put(R.string.header_kids_home, MediaGroup.TYPE_KIDS_HOME);
@@ -272,9 +272,9 @@ public class SidebarService implements ProfileChangeListener {
             MediaGroup.TYPE_SHORTS,
             MediaGroup.TYPE_SUBSCRIPTIONS,
             DDTubeFlags.SECTION_LIBRARY,
-            DDTubeFlags.SECTION_GALLERY,
             MediaGroup.TYPE_MUSIC,
             MediaGroup.TYPE_LIVE,
+            DDTubeFlags.SECTION_GALLERY,
             MediaGroup.TYPE_SETTINGS
     };
 
@@ -294,6 +294,7 @@ public class SidebarService implements ProfileChangeListener {
         android.content.SharedPreferences migrations =
                 mContext.getSharedPreferences("ddtube_migrations", Context.MODE_PRIVATE);
         if (migrations.getBoolean("rail_v2", false)) {
+            moveGalleryAfterLive(migrations);
             return;
         }
 
@@ -310,7 +311,22 @@ public class SidebarService implements ProfileChangeListener {
         mBootSectionId = MediaGroup.TYPE_HOME;
         persistState();
 
-        migrations.edit().putBoolean("rail_v1", true).putBoolean("rail_v2", true).apply();
+        migrations.edit().putBoolean("rail_v1", true).putBoolean("rail_v2", true).putBoolean("rail_v3", true).apply();
+    }
+
+    /** Gallery moved below Live. Only that entry moves; everything else stays as the user left it. */
+    private void moveGalleryAfterLive(android.content.SharedPreferences migrations) {
+        if (migrations.getBoolean("rail_v3", false)) {
+            return;
+        }
+        Video gallery = Helpers.findFirst(mPinnedItems, item -> item != null && item.sectionId == DDTubeFlags.SECTION_GALLERY);
+        Video live = Helpers.findFirst(mPinnedItems, item -> item != null && item.sectionId == MediaGroup.TYPE_LIVE);
+        if (gallery != null && live != null) {
+            mPinnedItems.remove(gallery);
+            mPinnedItems.add(mPinnedItems.indexOf(live) + 1, gallery);
+            persistState();
+        }
+        migrations.edit().putBoolean("rail_v3", true).apply();
     }
 
     private void cleanupPinnedItems() {

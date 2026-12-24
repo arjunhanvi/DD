@@ -506,6 +506,11 @@ public class VideoStateController extends BasePlayerController {
 
         savePosition();
 
+        if (getVideo() != null) {
+            // DDTube: after a Home reset, playing something again makes it count again.
+            com.liskovsoft.smartyoutubetv2.common.ddtube.home.HomeSignals.of(getContext()).onPlayed(getVideo().videoId);
+        }
+
         if (!isBeginEmbed()) {
             updateHistory();
             syncWithPlaylists();

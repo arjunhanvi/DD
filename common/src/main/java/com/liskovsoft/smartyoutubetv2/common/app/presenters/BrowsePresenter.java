@@ -217,8 +217,32 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         }
     }
 
+    /** DDTube: the Home load on screen; it keeps videos from appearing twice. */
+    private com.liskovsoft.smartyoutubetv2.common.ddtube.home.HomeFeed mHomeFeed;
+    private boolean mReloadHome;
+
+    /** DDTube: load Home again now (Settings > Home > Refresh). */
+    public void reloadHome() {
+        mReloadHome = false;
+        mSectionLoadedAtMs = 0;
+        if (isHomeSection()) {
+            refresh();
+        } else {
+            selectSection(MediaGroup.TYPE_HOME);
+        }
+    }
+
+    /** DDTube: Home settings changed; apply them the next time Home is opened. */
+    public void reloadHomeWhenShown() {
+        mReloadHome = true;
+    }
+
     private void initRowAndGridMapping() {
-        mRowMapping.put(MediaGroup.TYPE_HOME, getContentService().getHomeObserve());
+        // DDTube: YouTube's Home rows with the personal shelves made on this TV.
+        mRowMapping.put(MediaGroup.TYPE_HOME, Observable.defer(() -> {
+            mHomeFeed = new com.liskovsoft.smartyoutubetv2.common.ddtube.home.HomeFeed(getContext());
+            return mHomeFeed.observe(getContentService().getHomeObserve());
+        }));
         mRowMapping.put(MediaGroup.TYPE_TRENDING, getContentService().getTrendingObserve());
         mRowMapping.put(MediaGroup.TYPE_KIDS_HOME, getContentService().getKidsHomeObserve());
         mRowMapping.put(MediaGroup.TYPE_SPORTS, getContentService().getSportsObserve());
@@ -564,7 +588,11 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         // DOWN from the rail Search pill back onto Home) does not reload it. Upstream
         // reloaded on every header focus; on the emulator the repeat signed-out Home
         // request came back as the sign-in error page and replaced a loaded feed.
-        if (mCurrentSection != null && mCurrentSection.getId() == sectionId
+        boolean reloadHome = mReloadHome && sectionId == MediaGroup.TYPE_HOME;
+        if (reloadHome) {
+            mReloadHome = false;
+        }
+        if (!reloadHome && mCurrentSection != null && mCurrentSection.getId() == sectionId
                 && mSectionLoadedAtMs > 0 && System.currentTimeMillis() - mSectionLoadedAtMs < 30_000) {
             return;
         }
@@ -836,7 +864,15 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                                     continue;
                                 }
 
-                                VideoGroup videoGroup = VideoGroup.from(mediaGroup, section, groupIndex.incrementAndGet());
+                                VideoGroup videoGroup = VideoGroup.from(mediaGroup, section, groupIndex.get() + 1);
+
+                                if (section.getId() == MediaGroup.TYPE_HOME && mHomeFeed != null) {
+                                    mHomeFeed.filter(videoGroup);
+                                    if (videoGroup.isEmpty()) {
+                                        continue;
+                                    }
+                                }
+                                groupIndex.incrementAndGet();
 
                                 if (TextUtils.isEmpty(videoGroup.getTitle())) {
                                     videoGroup.setTitle(getContext().getString(R.string.suggestions));
@@ -951,6 +987,9 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                             getView().showProgressBar(false);
 
                             VideoGroup videoGroup = VideoGroup.from(group, continueGroup);
+                            if (isHomeSection() && mHomeFeed != null) {
+                                mHomeFeed.filter(videoGroup);
+                            }
                             getView().updateSection(videoGroup);
                             mBrowseProcessor.process(videoGroup);
 

@@ -190,6 +190,8 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
             }
         }
 
+        appendHideFromHomeButtons();
+
         if (!mDialogPresenter.isEmpty()) {
             String title = mVideo != null ? mVideo.getTitle() : null;
             // No need to add author because: 1) This could be a channel card. 2) This info isn't so important.
@@ -210,6 +212,8 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
                 menuAction.run();
             }
         }
+
+        appendHideFromHomeButtons();
 
         if (!mDialogPresenter.isEmpty()) {
             String title = mVideo != null ? mVideo.getTitle() : null;
@@ -336,6 +340,30 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
 
         mDialogPresenter.appendSingleButton(
                 UiOptionItem.from(getContext().getString(R.string.open_channel_uploads), optionItem -> ChannelUploadsPresenter.instance(getContext()).openChannel(mVideo)));
+    }
+
+    /**
+     * DDTube: hides a video or its channel from Home on this TV. Works signed out;
+     * "Not interested" additionally tells YouTube.
+     */
+    private void appendHideFromHomeButtons() {
+        if (mVideo == null || !mVideo.belongsToHome()) {
+            return;
+        }
+        com.liskovsoft.smartyoutubetv2.common.ddtube.home.HomeSignals signals =
+                com.liskovsoft.smartyoutubetv2.common.ddtube.home.HomeSignals.of(getContext());
+        if (mVideo.videoId != null) {
+            mDialogPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.ddtube_home_hide_video), option -> {
+                signals.hideVideo(mVideo.videoId);
+                removeSuggestedItemAndClose();
+            }));
+        }
+        if (mVideo.channelId != null) {
+            mDialogPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.ddtube_home_hide_channel), option -> {
+                signals.hideChannel(mVideo.channelId);
+                removeSuggestedItemAndClose();
+            }));
+        }
     }
 
     private void appendNotInterestedButton() {
