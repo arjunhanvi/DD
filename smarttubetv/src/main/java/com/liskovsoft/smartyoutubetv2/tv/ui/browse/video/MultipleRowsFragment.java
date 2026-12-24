@@ -152,6 +152,38 @@ public abstract class MultipleRowsFragment extends RowsSupportFragment implement
         }
     }
 
+    /**
+     * DDTube: when the last card of a shelf is removed the whole shelf goes, not only its
+     * cards, and focus moves to the shelf next to it instead of the sidebar.
+     */
+    private boolean removeRowIfLast(VideoGroupObjectAdapter adapter, VideoGroup removed) {
+        for (int i = 0; i < adapter.size(); i++) {
+            if (!removed.getVideos().contains(adapter.get(i))) {
+                return false;
+            }
+        }
+        int position = findPositionById(removed.getId());
+        boolean hasNext = position != -1 && position + 1 < mRowsAdapter.size();
+        boolean hasPrevious = position > 0 && mRowsAdapter.get(position - 1) instanceof ListRow;
+        if (!hasNext && !hasPrevious) {
+            return false; // the only shelf
+        }
+        boolean hadFocus = getVerticalGridView() != null && getVerticalGridView().hasFocus();
+        setSelectedPosition(hasNext ? position + 1 : position - 1, false);
+        if (hadFocus) {
+            getVerticalGridView().requestFocus();
+        }
+        removeById(removed.getId());
+        if (hadFocus) {
+            getVerticalGridView().post(() -> {
+                if (getVerticalGridView() != null && !getVerticalGridView().hasFocus()) {
+                    getVerticalGridView().requestFocus();
+                }
+            });
+        }
+        return true;
+    }
+
     private int findPositionById(int id) {
         if (mRowsAdapter != null) {
             VideoGroupObjectAdapter needed = mVideoGroupAdapters.get(id);
@@ -229,7 +261,7 @@ public abstract class MultipleRowsFragment extends RowsSupportFragment implement
             }
         } else if (action == VideoGroup.ACTION_REMOVE) {
             VideoGroupObjectAdapter adapter = mVideoGroupAdapters.get(group.getId());
-            if (adapter != null) {
+            if (adapter != null && !removeRowIfLast(adapter, group)) {
                 adapter.remove(group);
             }
             return;
