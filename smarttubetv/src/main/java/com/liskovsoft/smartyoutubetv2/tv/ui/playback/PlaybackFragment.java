@@ -1793,6 +1793,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     private android.widget.TextView mShortsChannel;
     private android.widget.TextView mShortsSubscribe;
     private View mShortsChannelRow;
+    private View mShortsDescription;
+    private View mShortsFrame;
+    private final java.util.List<View> mShortsActionButtons = new java.util.ArrayList<>();
+    private int mVideoWidth;
+    private int mVideoHeight;
     private boolean mShortsBackConsumed;
     private android.widget.ImageView mShortsLike;
     private android.widget.ImageView mShortsDislike;
@@ -1820,6 +1825,10 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         mShortsDislike = root.findViewById(R.id.ddtube_shorts_dislike);
         mShortsActionLabel = root.findViewById(R.id.ddtube_shorts_action_label);
 
+        mShortsDescription = root.findViewById(R.id.ddtube_shorts_description);
+        bindShortsAction(mShortsDescription, R.id.action_info);
+        labelShortsActions(root.findViewById(R.id.ddtube_shorts_actions));
+        addShortsFrame();
         mShortsChannelRow = root.findViewById(R.id.ddtube_shorts_channel_row);
         bindShortsAction(mShortsChannelRow, R.id.action_channel);
         bindShortsAction(mShortsSubscribe, R.id.action_subscribe);
@@ -1865,6 +1874,9 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     @Override
     protected void onVideoSizeChanged(int width, int height) {
         super.onVideoSizeChanged(width, height);
+        mVideoWidth = width;
+        mVideoHeight = height;
+        updateShortsFrame();
         Video video = getVideo();
         if (video == null || mShortsMode || width <= 0 || height <= width) {
             return;
@@ -1893,7 +1905,8 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
     /** The focused round action is named underneath the row; nothing is labelled otherwise. */
     private void onShortsActionFocus(View view, boolean hasFocus) {
-        if (mShortsActionLabel == null) {
+        // DDTube: every action has its own label underneath now; the shared line stays hidden.
+        if (mShortsActionLabel == null || true) {
             return;
         }
         CharSequence label = hasFocus && view instanceof android.widget.ImageView ? view.getContentDescription() : null;
@@ -1910,6 +1923,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         }
 
         mShortsPanel.setVisibility(shorts ? View.VISIBLE : View.GONE);
+        updateShortsFrame();
 
         if (!shorts) {
             return;
@@ -1929,6 +1943,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         // Until OK engages the panel nothing in it can take focus, so no control shows
         // a focus state (or reacts to OK) while the Short just plays.
         setShortsPanelFocusable(mShortsPanel, false);
+        updateShortsFrame();
 
         mShortsTitle.setText(video.getTitle());
         mShortsChannel.setText(video.getAuthor());
@@ -1990,23 +2005,105 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
      */
     private java.util.List<java.util.List<View>> shortsRows() {
         java.util.List<java.util.List<View>> rows = new java.util.ArrayList<>();
-        java.util.List<View> top = new java.util.ArrayList<>();
-        addIfFocusable(top, mShortsChannelRow);
-        addIfFocusable(top, mShortsSubscribe);
-        java.util.List<View> actionsRow = new java.util.ArrayList<>();
-        ViewGroup actions = mShortsPanel.findViewById(R.id.ddtube_shorts_actions);
-        if (actions != null) {
-            for (int i = 0; i < actions.getChildCount(); i++) {
-                addIfFocusable(actionsRow, actions.getChildAt(i));
+        for (View single : new View[]{mShortsDescription, mShortsChannelRow, mShortsSubscribe}) {
+            java.util.List<View> row = new java.util.ArrayList<>();
+            addIfFocusable(row, single);
+            if (!row.isEmpty()) {
+                rows.add(row);
             }
         }
-        if (!top.isEmpty()) {
-            rows.add(top);
+        java.util.List<View> actionsRow = new java.util.ArrayList<>();
+        for (View button : mShortsActionButtons) {
+            if (((View) button.getParent()).getVisibility() == View.VISIBLE) {
+                addIfFocusable(actionsRow, button);
+            }
         }
         if (!actionsRow.isEmpty()) {
             rows.add(actionsRow);
         }
         return rows;
+    }
+
+    /**
+     * DDTube: each round action gets its name underneath it, always visible, instead of
+     * one shared label line that changed with focus.
+     */
+    private void labelShortsActions(ViewGroup actions) {
+        if (actions == null || getContext() == null) {
+            return;
+        }
+        java.util.List<View> buttons = new java.util.ArrayList<>();
+        for (int i = 0; i < actions.getChildCount(); i++) {
+            buttons.add(actions.getChildAt(i));
+        }
+        actions.removeAllViews();
+        for (View button : buttons) {
+            android.widget.LinearLayout cell = new android.widget.LinearLayout(getContext());
+            cell.setOrientation(android.widget.LinearLayout.VERTICAL);
+            cell.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
+            cell.setVisibility(button.getVisibility());
+            ViewGroup.MarginLayoutParams blp = (ViewGroup.MarginLayoutParams) button.getLayoutParams();
+            int gap = blp.getMarginEnd();
+            blp.setMarginEnd(0);
+            blp.rightMargin = 0;
+            button.setVisibility(View.VISIBLE);
+            cell.addView(button, new android.widget.LinearLayout.LayoutParams(blp.width, blp.height));
+            android.widget.TextView label = new android.widget.TextView(getContext());
+            label.setText(button.getContentDescription());
+            label.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, getResources().getDimension(R.dimen.ddtube_shorts_action_label_text));
+            label.setTextColor(androidx.core.content.ContextCompat.getColor(getContext(), R.color.ddtube_on_surface));
+            label.setShadowLayer(4, 0, 1, 0xCC000000);
+            label.setSingleLine(true);
+            android.widget.LinearLayout.LayoutParams llp = new android.widget.LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            llp.topMargin = getResources().getDimensionPixelSize(R.dimen.ddtube_space_xs);
+            cell.addView(label, llp);
+            android.widget.LinearLayout.LayoutParams clp = new android.widget.LinearLayout.LayoutParams(
+                    getResources().getDimensionPixelSize(R.dimen.ddtube_shorts_action_cell), ViewGroup.LayoutParams.WRAP_CONTENT);
+            clp.setMarginEnd(Math.max(0, gap - (getResources().getDimensionPixelSize(R.dimen.ddtube_shorts_action_cell) - blp.width)));
+            actions.addView(cell, clp);
+            mShortsActionButtons.add(button);
+        }
+    }
+
+    /** DDTube: the white outline around the selected Short, sized to the picture. */
+    private void addShortsFrame() {
+        if (mShortsPanel == null || !(mShortsPanel.getParent() instanceof android.widget.FrameLayout) || getContext() == null) {
+            return;
+        }
+        android.widget.FrameLayout parent = (android.widget.FrameLayout) mShortsPanel.getParent();
+        mShortsFrame = new View(getContext());
+        mShortsFrame.setBackgroundResource(R.drawable.ddtube_shorts_frame);
+        mShortsFrame.setVisibility(View.GONE);
+        mShortsFrame.setFocusable(false);
+        parent.addView(mShortsFrame, parent.indexOfChild(mShortsPanel),
+                new android.widget.FrameLayout.LayoutParams(0, 0, android.view.Gravity.CENTER));
+        parent.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            if (r - l != or - ol || b - t != ob - ot) {
+                v.post(this::updateShortsFrame);
+            }
+        });
+    }
+
+    private void updateShortsFrame() {
+        if (mShortsFrame == null) {
+            return;
+        }
+        boolean show = mShortsMode && !mShortsPanelEngaged && mVideoWidth > 0 && mVideoHeight > 0;
+        View parent = (View) mShortsFrame.getParent();
+        if (show && parent != null && parent.getWidth() > 0) {
+            float scale = Math.min(parent.getWidth() / (float) mVideoWidth, parent.getHeight() / (float) mVideoHeight);
+            int inset = getResources().getDimensionPixelSize(R.dimen.ddtube_shorts_frame_inset);
+            int w = Math.round(mVideoWidth * scale) - inset * 2;
+            int h = Math.round(mVideoHeight * scale) - inset * 2;
+            ViewGroup.LayoutParams lp = mShortsFrame.getLayoutParams();
+            if (lp.width != w || lp.height != h) {
+                lp.width = w;
+                lp.height = h;
+                mShortsFrame.setLayoutParams(lp);
+            }
+        }
+        mShortsFrame.setVisibility(show ? View.VISIBLE : View.GONE);
     }
 
     private static void addIfFocusable(java.util.List<View> list, View view) {
@@ -2052,6 +2149,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
     private void focusShortsActions() {
         mShortsPanelEngaged = true;
+        updateShortsFrame();
         setShortsPanelFocusable(mShortsPanel, true);
         if (mShortsLike != null) {
             mShortsLike.requestFocus();
@@ -2061,6 +2159,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     /** DDTube: focus leaves the panel and goes back to the video (UP/DOWN scroll again). */
     private void selectShortsVideo() {
         mShortsPanelEngaged = false;
+        updateShortsFrame();
         // Make every control unfocusable first: clearing focus while they are still
         // focusable only hands focus to the first of them (the channel row).
         setShortsPanelFocusable(mShortsPanel, false);
@@ -2183,6 +2282,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         }
 
         if (mSubtitleView != null) {
+            // DDTube: the same "Channel • 67M views • 1 year ago" style as the cards.
+            if (subtitle != null && (!(subtitle instanceof android.text.Spanned)
+                    || ((android.text.Spanned) subtitle).getSpans(0, subtitle.length(), Object.class).length == 0)) {
+                subtitle = com.liskovsoft.smartyoutubetv2.common.misc.MetadataFormatter.normalize(subtitle.toString(), System.currentTimeMillis());
+            }
             mSubtitleView.setText(subtitle);
             mSubtitleView.setVisibility(TextUtils.isEmpty(subtitle) ? View.GONE : View.VISIBLE);
         }
