@@ -57,6 +57,7 @@ import com.liskovsoft.sharedutils.misc.RoundedBackgroundSpan;
   // Styled dimensions.
   private final float outlineWidth;
   private final float shadowRadius;
+  private static final float TALL_SCRIPT_SPACING = 1.25f;
   private final float shadowOffset;
   private final float spacingMult;
   private final float spacingAdd;
@@ -294,8 +295,7 @@ import com.liskovsoft.sharedutils.misc.RoundedBackgroundSpan;
     }
 
     Alignment textAlignment = cueTextAlignment == null ? Alignment.ALIGN_CENTER : cueTextAlignment;
-    textLayout = new StaticLayout(cueText, textPaint, availableWidth, textAlignment, spacingMult,
-        spacingAdd, true);
+    textLayout = createLayout(cueText, availableWidth, textAlignment);
     // MOD: same height for multiline and single line subs (use 3 lines height)
     //int textHeight = textLayout.getLineBaseline(0) * 3; // base line has same height across single and multi line
     int textHeight = textLayout.getHeight();
@@ -356,11 +356,38 @@ import com.liskovsoft.sharedutils.misc.RoundedBackgroundSpan;
     }
 
     // Update the derived drawing variables.
-    this.textLayout = new StaticLayout(cueText, textPaint, textWidth, textAlignment, spacingMult,
-        spacingAdd, true);
+    this.textLayout = createLayout(cueText, textWidth, textAlignment);
     this.textLeft = textLeft;
     this.textTop = textTop;
     this.textPaddingX = textPaddingX;
+  }
+
+  /**
+   * MOD: Indic scripts are drawn with a fallback font that is taller than Roboto and stacks letters
+   * below the line. The lines are spaced for the font actually used, so that nothing overlaps.
+   */
+  private StaticLayout createLayout(CharSequence text, int width, Alignment alignment) {
+    if (Util.SDK_INT >= 28) {
+      return StaticLayout.Builder.obtain(text, 0, text.length(), textPaint, width)
+          .setAlignment(alignment)
+          .setLineSpacing(spacingAdd, spacingMult)
+          .setIncludePad(true)
+          .setUseLineSpacingFromFallbacks(true)
+          .build();
+    }
+    float spacing = hasTallScript(text) ? spacingMult * TALL_SCRIPT_SPACING : spacingMult;
+    return new StaticLayout(text, textPaint, width, alignment, spacing, spacingAdd, true);
+  }
+
+  /** Whether the text has letters of an Indic script (Devanagari to Malayalam and Sinhala). */
+  private static boolean hasTallScript(CharSequence text) {
+    for (int i = 0; i < text.length(); i++) {
+      char c = text.charAt(i);
+      if (c >= 0x0900 && c <= 0x0DFF) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private void setupBitmapLayout() {

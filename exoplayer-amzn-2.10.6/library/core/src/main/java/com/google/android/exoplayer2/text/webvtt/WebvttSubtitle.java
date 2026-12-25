@@ -17,6 +17,7 @@ package com.google.android.exoplayer2.text.webvtt;
 
 import android.text.SpannableStringBuilder;
 import com.google.android.exoplayer2.C;
+import com.google.android.exoplayer2.text.CaptionLines;
 import com.google.android.exoplayer2.text.Cue;
 import com.google.android.exoplayer2.text.Subtitle;
 import com.google.android.exoplayer2.util.Assertions;
@@ -51,9 +52,10 @@ import java.util.List;
       long endTime = cue.endTime;
       long length = endTime - startTime;
       cueTimesUs[arrayIndex] = startTime;
-      // MOD: fix long lasting subs
-      //cueTimesUs[arrayIndex + 1] = cue.endTime;
-      cueTimesUs[arrayIndex + 1] = length <= MAX_CUE_LENGTH_US ? endTime : startTime + MAX_CUE_LENGTH_US;
+      // MOD: automatic captions (YouTube puts them at position 0%) can hang on long after the
+      // words were spoken. A caption written by a person stays as long as its author set it.
+      boolean isAutomatic = cue.position == 0f;
+      cueTimesUs[arrayIndex + 1] = !isAutomatic || length <= MAX_CUE_LENGTH_US ? endTime : startTime + MAX_CUE_LENGTH_US;
     }
     sortedCueTimesUs = Arrays.copyOf(cueTimesUs, cueTimesUs.length);
     Arrays.sort(sortedCueTimesUs);
@@ -96,10 +98,10 @@ import java.util.List;
           if (firstNormalCue == null) {
             firstNormalCue = cue;
           } else if (normalCueTextBuilder == null) {
-            normalCueTextBuilder = new SpannableStringBuilder();
-            normalCueTextBuilder.append(firstNormalCue.text).append("\n").append(cue.text);
+            // MOD: a line repeated by the next cue is shown once
+            normalCueTextBuilder = new SpannableStringBuilder(CaptionLines.join(firstNormalCue.text, cue.text));
           } else {
-            normalCueTextBuilder.append("\n").append(cue.text);
+            normalCueTextBuilder = new SpannableStringBuilder(CaptionLines.join(normalCueTextBuilder, cue.text));
           }
         } else {
           list.add(cue);

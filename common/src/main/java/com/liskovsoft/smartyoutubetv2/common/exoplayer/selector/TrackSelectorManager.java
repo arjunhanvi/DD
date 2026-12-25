@@ -18,9 +18,11 @@ import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.AudioTrack;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.SubtitleTrack;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.VideoTrack;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.selector.RestoreTrackSelector;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.selector.RestoreTrackSelector.TrackSelectorCallback;
+import com.liskovsoft.smartyoutubetv2.common.misc.CaptionTrackPolicy;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
@@ -470,6 +472,10 @@ public class TrackSelectorManager implements TrackSelectorCallback {
 
         MediaTrack result = createAutoSelection(originTrack.rendererIndex);
 
+        if (originTrack instanceof SubtitleTrack) {
+            return originTrack.format != null ? findBestSubtitle(renderer.mediaTracks, originTrack, result) : result;
+        }
+
         if (originTrack.format != null) { // not auto selection
             MediaTrack prevResult;
             MediaTrack tmpResult = null;
@@ -558,6 +564,34 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         Log.d(TAG, "findBestMatch: Found: " + result.format);
 
         return result;
+    }
+
+    /**
+     * DDTube: the very track if the user has just picked it, else the best one of its language.
+     */
+    private static MediaTrack findBestSubtitle(MediaTrack[][] mediaTracks, MediaTrack originTrack, MediaTrack none) {
+        List<MediaTrack> tracks = new ArrayList<>();
+        List<String> names = new ArrayList<>();
+
+        for (MediaTrack[] group : mediaTracks) {
+            if (group == null) {
+                continue;
+            }
+            for (MediaTrack track : group) {
+                if (track == null || track.format == null) {
+                    continue;
+                }
+                if (track.format == originTrack.format) {
+                    return track;
+                }
+                tracks.add(track);
+                names.add(track.format.language);
+            }
+        }
+
+        int best = CaptionTrackPolicy.findBest(names, originTrack.format.language);
+
+        return best != -1 ? tracks.get(best) : none;
     }
 
     private void applyOverride(int rendererIndex) {

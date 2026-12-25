@@ -7,6 +7,7 @@ import androidx.annotation.Nullable;
 import com.google.android.exoplayer2.Format;
 import com.google.android.exoplayer2.util.MimeTypes;
 import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.smartyoutubetv2.common.misc.CaptionTrackPolicy;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.SubtitleTrack;
 
@@ -165,8 +166,7 @@ public class ExoFormatItem implements FormatItem {
                             && Helpers.equals(mCodecs, formatItem.mCodecs)
                             && Helpers.contains(SubtitleTrack.trim(mLanguage), SubtitleTrack.trim(formatItem.mLanguage));
                 case TYPE_SUBTITLE:
-                    return mType == formatItem.mType &&
-                            Helpers.contains(SubtitleTrack.trim(mLanguage), SubtitleTrack.trim(formatItem.mLanguage));
+                    return mType == formatItem.mType && CaptionTrackPolicy.isSameLanguage(mLanguage, formatItem.mLanguage);
             }
         }
 

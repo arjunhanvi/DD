@@ -47,8 +47,15 @@ public class SabrManifestParser {
     private Map<String, Set<MediaFormat>> mMP4Audios;
     private Map<String, Set<MediaFormat>> mWEBMAudios;
     private List<MediaSubtitle> mSubs;
+    private List<MediaSubtitle> mSubtitles;
 
     public SabrManifest parse(@NonNull MediaItemFormatInfo formatInfo) {
+        return parse(formatInfo, formatInfo.getSubtitles());
+    }
+
+    /** @param subtitles the caption tracks to offer, in place of the ones of formatInfo */
+    public SabrManifest parse(@NonNull MediaItemFormatInfo formatInfo, List<MediaSubtitle> subtitles) {
+        mSubtitles = subtitles;
         mFormatInfo = formatInfo;
         MediaFormatComparator comp = new MediaFormatComparator();
         mMP4Videos = new TreeSet<>(comp);
@@ -110,8 +117,8 @@ public class SabrManifestParser {
             append(format);
         }
 
-        if (formatInfo.getSubtitles() != null) {
-            append(formatInfo.getSubtitles());
+        if (mSubtitles != null) {
+            append(mSubtitles);
         }
 
         // MXPlayer fix: write high quality formats first

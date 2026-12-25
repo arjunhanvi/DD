@@ -324,7 +324,10 @@ public class ExoPlayerController implements Player.EventListener, LiveStateProvi
     public void selectFormat(FormatItem formatItem) {
         if (formatItem != null && formatItem.getTrack() != null) {
             FormatItem selectedFormatItem = getSelectedFormat(formatItem.getTrack().rendererIndex);
-            if (!formatItem.equals(selectedFormatItem)) {
+            // DDTube: "Tamil" and the automatic "Tamil*" are one language but two different captions
+            boolean isOtherCaption = formatItem.getType() == FormatItem.TYPE_SUBTITLE && selectedFormatItem != null
+                    && selectedFormatItem.getTrack() != null && formatItem.getTrack().format != selectedFormatItem.getTrack().format;
+            if (isOtherCaption || !formatItem.equals(selectedFormatItem)) {
                 mTrackSelectorManager.selectTrack(formatItem.getTrack());
                 mEventListener.onTrackSelected(formatItem);
             }

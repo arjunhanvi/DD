@@ -40,6 +40,7 @@ import com.liskovsoft.sharedutils.cronet.CronetManager;
 import com.liskovsoft.sharedutils.helpers.FileHelpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
+import com.liskovsoft.smartyoutubetv2.common.misc.CaptionSources;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.errors.DashDefaultLoadErrorHandlingPolicy;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.errors.SabrDefaultLoadErrorHandlingPolicy;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.errors.TrackErrorFixer;
@@ -252,12 +253,12 @@ public class ExoMediaSourceFactory {
 
     private SabrManifest getSabrManifest(MediaItemFormatInfo formatInfo) {
         SabrManifestParser parser = new SabrManifestParser();
-        return parser.parse(formatInfo);
+        return parser.parse(formatInfo, CaptionSources.prepare(formatInfo.getSubtitles()));
     }
 
     private DashManifest getManifest(MediaItemFormatInfo formatInfo) {
         DashManifestParser2 parser = new DashManifestParser2();
-        return parser.parse(formatInfo);
+        return parser.parse(formatInfo, CaptionSources.prepare(formatInfo.getSubtitles()));
     }
 
     private DashManifest getManifest(Uri uri, InputStream mpdContent) {

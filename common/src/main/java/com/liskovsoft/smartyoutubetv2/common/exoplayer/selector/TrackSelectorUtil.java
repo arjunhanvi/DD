@@ -57,11 +57,16 @@ public class TrackSelectorUtil {
             trackName = joinWithSeparator(joinWithSeparator(joinWithSeparator(joinWithSeparator(joinWithSeparator(buildLanguageString(format),
                     buildAudioPropertyString(format)), buildBitrateString(format)), extractCodec(format)), buildChannels(format)), buildDrcMark(format));
         } else if (MimeTypes.isText(format.sampleMimeType)) {
-            trackName = buildLanguageString(format);
+            trackName = capitalize(buildLanguageString(format));
         } else {
             trackName = joinWithSeparator(joinWithSeparator(buildLanguageString(format), buildBitrateString(format)), extractCodec(format));
         }
         return trackName.length() == 0 ? "unknown" : trackName;
+    }
+
+    /** DDTube: ExoPlayer keeps track languages in lower case; the menu shows names */
+    private static String capitalize(String name) {
+        return name.isEmpty() ? name : name.substring(0, 1).toUpperCase() + name.substring(1);
     }
 
     /**

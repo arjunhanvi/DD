@@ -55,10 +55,11 @@ public final class WebvttCueParserTest {
   }
 
   @Test
-  public void testParseStrictValidUnsupportedTagsStrippedOut() throws Exception {
+  public void testParseUnknownTagsAreText() throws Exception {
     Spanned text = parseCueText("<v.first.loud Esme>This <unsupported>is</unsupported> text with "
         + "<notsupp><invalid>html</invalid></notsupp> tags");
-    assertThat(text.toString()).isEqualTo("This is text with html tags");
+    assertThat(text.toString()).isEqualTo("This <unsupported>is</unsupported> text with "
+        + "<notsupp><invalid>html</invalid></notsupp> tags");
     assertThat(getSpans(text, UnderlineSpan.class)).hasLength(0);
     assertThat(getSpans(text, StyleSpan.class)).hasLength(0);
   }
@@ -142,7 +143,7 @@ public final class WebvttCueParserTest {
   @Test
   public void testParseEmptyTagName() throws Exception {
     Spanned text = parseCueText("An unclosed u tag with <>italic inside");
-    assertThat(text.toString()).isEqualTo("An unclosed u tag with italic inside");
+    assertThat(text.toString()).isEqualTo("An unclosed u tag with <>italic inside");
   }
 
   @Test
@@ -154,19 +155,19 @@ public final class WebvttCueParserTest {
   @Test
   public void testParseEntitiesUnsupported() throws Exception {
     Spanned text = parseCueText("&noway; &sure;");
-    assertThat(text.toString()).isEqualTo(" ");
+    assertThat(text.toString()).isEqualTo("&noway; &sure;");
   }
 
   @Test
   public void testParseEntitiesNotTerminated() throws Exception {
     Spanned text = parseCueText("&amp here comes text");
-    assertThat(text.toString()).isEqualTo("& here comes text");
+    assertThat(text.toString()).isEqualTo("&amp here comes text");
   }
 
   @Test
   public void testParseEntitiesNotTerminatedUnsupported() throws Exception {
     Spanned text = parseCueText("&surenot here comes text");
-    assertThat(text.toString()).isEqualTo(" here comes text");
+    assertThat(text.toString()).isEqualTo("&surenot here comes text");
   }
 
   @Test
@@ -178,7 +179,7 @@ public final class WebvttCueParserTest {
   @Test
   public void testParseVoidTag() throws Exception {
     Spanned text = parseCueText("here comes<br/> text<br/>");
-    assertThat(text.toString()).isEqualTo("here comes text");
+    assertThat(text.toString()).isEqualTo("here comes\n text\n");
   }
 
   @Test
@@ -200,7 +201,7 @@ public final class WebvttCueParserTest {
   public void testParseInvalidVoidSlash() {
     Spanned text = parseCueText("blah <b/.st1.st2 trailing stuff> blah");
 
-    assertThat(text.toString()).isEqualTo("blah  blah");
+    assertThat(text.toString()).isEqualTo("blah <b/.st1.st2 trailing stuff> blah");
     StyleSpan[] spans = getSpans(text, StyleSpan.class);
     assertThat(spans).hasLength(0);
   }
@@ -209,10 +210,10 @@ public final class WebvttCueParserTest {
   public void testParseMonkey() throws Exception {
     Spanned text = parseCueText("< u>An unclosed u tag with <<<<< i>italic</u></u></u></u    >"
         + "</i><u><u> inside");
-    assertThat(text.toString()).isEqualTo("An unclosed u tag with italic inside");
+    assertThat(text.toString()).isEqualTo("< u>An unclosed u tag with <<<<< i>italic inside");
     text = parseCueText(">>>>>>>>>An unclosed u tag with <<<<< italic</u></u></u>"
         + "</u  ></i><u><u> inside");
-    assertThat(text.toString()).isEqualTo(">>>>>>>>>An unclosed u tag with  inside");
+    assertThat(text.toString()).isEqualTo(">>>>>>>>>An unclosed u tag with <<<<< italic inside");
   }
 
   @Test
@@ -221,19 +222,19 @@ public final class WebvttCueParserTest {
     assertThat(text.toString()).isEqualTo(">");
 
     text = parseCueText("<");
-    assertThat(text.toString()).isEmpty();
+    assertThat(text.toString()).isEqualTo("<");
 
     text = parseCueText("<b.st1.st2 annotation");
-    assertThat(text.toString()).isEmpty();
+    assertThat(text.toString()).isEqualTo("<b.st1.st2 annotation");
 
     text = parseCueText("<<<<<<<<<<<<<<<<");
-    assertThat(text.toString()).isEmpty();
+    assertThat(text.toString()).isEqualTo("<<<<<<<<<<<<<<<<");
 
     text = parseCueText("<<<<<<>><<<<<<<<<<");
-    assertThat(text.toString()).isEqualTo(">");
+    assertThat(text.toString()).isEqualTo("<<<<<<>><<<<<<<<<<");
 
     text = parseCueText("<>");
-    assertThat(text.toString()).isEmpty();
+    assertThat(text.toString()).isEqualTo("<>");
 
     text = parseCueText("&");
     assertThat(text.toString()).isEqualTo("&");

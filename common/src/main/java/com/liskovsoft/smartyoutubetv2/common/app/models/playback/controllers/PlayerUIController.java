@@ -34,6 +34,8 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.VideoMe
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.AutoFrameRateSettingsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.SubtitleTrack;
+import com.liskovsoft.smartyoutubetv2.common.misc.CaptionSources;
+import com.liskovsoft.smartyoutubetv2.common.misc.CaptionTrackPolicy;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.ScreensaverManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.DDTubeFlags;
@@ -48,7 +50,9 @@ import io.reactivex.Observable;
 import io.reactivex.disposables.Disposable;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 public class PlayerUIController extends BasePlayerController {
     private static final String TAG = PlayerUIController.class.getSimpleName();
@@ -1156,6 +1160,16 @@ public class PlayerUIController extends BasePlayerController {
         if (subtitleFormats == null || subtitleFormats.isEmpty()) {
             return;
         }
+
+        // DDTube: the transcript of the spoken language, then the languages used here, then the rest
+        List<String> languages = new ArrayList<>();
+        for (Locale nameLocale : new Locale[]{Locale.getDefault(), Locale.ENGLISH}) {
+            for (String code : CaptionSources.LANGUAGES) {
+                languages.add(new Locale(code).getDisplayLanguage(nameLocale).toLowerCase(Locale.ROOT));
+            }
+        }
+        Collections.sort(subtitleFormats, (item1, item2) -> Integer.compare(
+                CaptionTrackPolicy.menuRank(item1.getLanguage(), languages), CaptionTrackPolicy.menuRank(item2.getLanguage(), languages)));
 
         // Move last format to the top
         int begin = subtitleFormats.get(0).isDefault() ? 1 : 0;
