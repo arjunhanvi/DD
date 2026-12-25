@@ -2,13 +2,9 @@
 
 Phase 4 of the ownership review.
 
-**Read this first: no performance number has ever been measured for DDTube.** Not one.
-There is no television attached to this environment and no emulator — the Android TV
-system image requires an SDK licence that has to be accepted interactively on this
-machine. The harness below is written and syntax-checked; it has never been run.
-
-So this document is a method, not a result. Nothing in it should be quoted as a
-DDTube measurement, and no comparison with the official YouTube app has been made.
+**Read this first:** the measured numbers are in [PERFORMANCE.md](PERFORMANCE.md). They come from an Android TV
+emulator on a busy PC, not from a television. The harness described below was written for a real TV and has not been
+run on one, so this document is a method, and no comparison with the official YouTube app has been made.
 
 ---
 

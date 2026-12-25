@@ -1,4 +1,7 @@
-# Installing DDTube on a TCL Google TV
+# Installing DDTube on Android TV or Google TV
+
+The easiest way is the download page: <https://arjunhanvi.github.io/DD/>. Samsung TVs cannot install this app; see
+[docs/SAMSUNG.md](docs/SAMSUNG.md).
 
 ## Option 1 — Downloader by AFTVnews (recommended, no PC needed)
 

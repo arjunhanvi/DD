@@ -7,7 +7,7 @@ is built and signed, and what has to change next.
 Companion documents:
 - `AUDIT.md` — what is actually in the shipped APK, verified from the APK.
 - `YOUTUBE-SERVICE-REALITY.md` — what Google's official interfaces can and cannot do.
-- `RELIABILITY.md` — the measurement programme and why no numbers exist yet.
+- `RELIABILITY.md` — the measurement programme. Emulator numbers: `PERFORMANCE.md`.
 - `SIGNING.md` — keystore handling and backup.
 
 ---
@@ -245,7 +245,7 @@ submodules is the right call for now**; revisit it if upstream goes quiet. Recor
 decision either way rather than drifting into it.
 
 **3. Take the baseline. (see `RELIABILITY.md`)**
-No performance number has ever been measured for DDTube. `tools/benchmark/` is written
+Emulator measurements are in `PERFORMANCE.md`; none exist from a television. `tools/benchmark/` is written
 and syntax-checked but has never been run against a device. Until it has, every
 performance claim — including any comparison with the official YouTube app — is
 unfounded.

@@ -3,126 +3,126 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DDTube — ad-free YouTube for Android TV</title>
-<meta name="description" content="DDTube: an ad-free YouTube client for Android TV and Google TV. Sideload via Downloader by AFTVnews.">
+<title>Get DDTube</title>
+<meta name="description" content="Install DDTube on your Android TV or Google TV. Shows the current version, checksums and which TVs work.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="assets/star.png">
 <style>
-  :root {
-    --bg: #0f0f0f;
-    --surface: #1c1c1c;
-    --border: #2f2f2f;
-    --text: #ffffff;
-    --muted: #aaaaaa;
-    --accent: #ff0000;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: Roboto, "Helvetica Neue", Arial, sans-serif;
-    line-height: 1.6;
-    -webkit-font-smoothing: antialiased;
-  }
-  .wrap { max-width: 640px; margin: 0 auto; padding: 56px 20px 72px; }
-  header { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; }
-  .mark {
-    width: 64px; height: 64px; border-radius: 16px;
-    background: var(--accent);
-    display: flex; align-items: center; justify-content: center;
-    flex: 0 0 auto;
-  }
-  .mark svg { width: 38px; height: 38px; display: block; }
-  h1 { font-size: 2.4rem; margin: 0; letter-spacing: -0.02em; font-weight: 700; }
-  h1 .dd { color: var(--accent); }
-  .tagline { color: var(--muted); margin: 0 0 36px; font-size: 1.05rem; }
-  .btn {
-    display: block; text-align: center; text-decoration: none;
-    background: var(--accent); color: #fff; font-weight: 700;
-    font-size: 1.15rem; padding: 18px 24px; border-radius: 10px;
-    margin-bottom: 14px;
-  }
-  .btn:hover { background: #d40000; }
-  .btn small { display: block; font-weight: 400; font-size: 0.85rem; opacity: 0.9; margin-top: 4px; }
-  .urlbox {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 10px; padding: 16px 18px; margin: 28px 0;
-  }
-  .urlbox p { margin: 0 0 10px; color: var(--muted); font-size: 0.95rem; }
-  code {
-    display: block; word-break: break-all; font-size: 0.95rem;
-    background: #000; border-radius: 6px; padding: 12px 14px; color: #fff;
-    font-family: "SF Mono", Consolas, Menlo, monospace;
-  }
-  h2 { font-size: 1.15rem; margin: 32px 0 10px; }
-  ol, ul { padding-left: 22px; color: var(--muted); }
-  li { margin-bottom: 7px; }
-  li strong { color: var(--text); }
-  .note {
-    border-left: 3px solid var(--accent); padding: 2px 0 2px 16px;
-    color: var(--muted); margin: 28px 0; font-size: 0.95rem;
-  }
-  a { color: #8ab4f8; }
-  footer {
-    margin-top: 44px; padding-top: 22px; border-top: 1px solid var(--border);
-    color: #777; font-size: 0.85rem;
-  }
+/* Plain CSS on purpose: this page is opened in old TV browsers. */
+@font-face{font-family:"League Gothic";src:url(assets/LeagueGothic-Regular.ttf);font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:#fff;font:20px/1.5 Roboto,Arial,sans-serif}
+a{color:#fc0}
+.in{max-width:1160px;margin:0 auto;padding:0 24px}
+header{padding:40px 0 36px}
+.brand{font:84px/1 "League Gothic",Impact,sans-serif;margin:0 0 20px}
+.brand img{height:64px;margin-right:16px;vertical-align:-3px}
+h1{font-size:40px;line-height:1.15;font-weight:500;margin:0 0 24px}
+h2{font-size:30px;line-height:1.2;font-weight:500;margin:0 0 14px}
+h3{font-size:22px;font-weight:500;margin:28px 0 8px}
+p{margin:0 0 14px}
+.pick a,.go{display:inline-block;border-radius:40px;text-decoration:none;font-weight:500;font-size:24px;line-height:1.25;padding:18px 34px;margin:0 12px 14px 0;border:4px solid transparent}
+.pick a{background:#262626;color:#fff}
+.go{background:#fc0;color:#000}
+.pick a:focus,.pick a:hover,.go:focus,.go:hover{background:#fff;color:#000;border-color:#fc0;outline:none}
+.pick a.you{border-color:#fc0}
+section{padding:44px 0;border-top:1px solid #333}
+section:target,section.you{background:#161616}
+.soft{color:#b5b5b5}
+ol,ul{margin:0 0 14px;padding-left:28px}li{margin-bottom:8px}
+code{font-family:Consolas,Menlo,monospace;font-size:17px;word-break:break-all;color:#fff}
+.addr{display:block;background:#262626;border-radius:10px;padding:14px 18px;margin:0 0 14px}
+.state{display:inline-block;background:#fff;color:#000;border-radius:6px;padding:2px 12px;font-weight:500;margin-bottom:14px}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;vertical-align:top;padding:12px 16px 12px 0;border-bottom:1px solid #333;font-weight:400}th{color:#b5b5b5}
+footer{padding:32px 0 60px;color:#b5b5b5;font-size:17px;border-top:1px solid #333}
+@media(max-width:640px){body{font-size:17px}h1{font-size:30px}.brand{font-size:60px}.brand img{height:46px}.pick a,.go{display:block;margin-right:0;text-align:center;font-size:20px}td,th{padding-right:10px;font-size:15px}code{font-size:14px}}
 </style>
 </head>
 <body>
-<div class="wrap">
-
-  <header>
-    <div class="mark">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <polygon fill="#fff" points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/>
-      </svg>
-    </div>
-    <h1><span class="dd">DD</span>Tube</h1>
-  </header>
-
-  <p class="tagline">An ad-free YouTube client for Android TV and Google TV.</p>
-
-  <a class="btn" id="dl" href="https://github.com/arjunhanvi/DD/releases/latest/download/DDTube-universal.apk">
-    Download DDTube
-    <small>universal APK · arm64-v8a + armeabi-v7a</small>
-  </a>
-
-  <div class="urlbox">
-    <p><strong>Installing on a TV?</strong> Open <strong>Downloader by AFTVnews</strong> and type this URL:</p>
-    <code>https://github.com/arjunhanvi/DD/releases/latest/download/DDTube-universal.apk</code>
+<header><div class="in">
+  <p class="brand"><img src="assets/star.png" alt="">DDTube</p>
+  <h1>Which TV do you have?</h1>
+  <div class="pick">
+    <a id="p-android" href="#android">Android TV or Google TV</a>
+    <a id="p-samsung" href="#samsung">Samsung TV</a>
+    <a id="p-other" href="#other">Another TV</a>
   </div>
+  <p class="soft" id="found">Not sure? TCL, Sony, Philips, Xiaomi and Chromecast with Google TV usually run Android TV or Google TV.</p>
+</div></header>
 
-  <h2>Install steps</h2>
+<section id="android"><div class="in">
+  <h2>Android TV and Google TV</h2>
+  <p>Version <strong id="ver">2.6.0</strong>, released <span id="date">25 December 2026</span>.</p>
+  <a class="go" href="https://github.com/arjunhanvi/DD/releases/latest/download/DDTube-universal.apk">Download DDTube for Android TV</a>
+  <h3>Install it</h3>
   <ol>
-    <li>Open <strong>Downloader by AFTVnews</strong> on the TV.</li>
-    <li>Enter the URL above and press <strong>Go</strong>.</li>
-    <li>When the download finishes, press <strong>Install</strong>.</li>
-    <li>If asked, allow Downloader to install unknown apps, then press Install again.</li>
-    <li>Launch <strong>DDTube</strong> from the TV home screen.</li>
+    <li>On the TV, install <strong>Downloader by AFTVnews</strong> from the Play Store and open it.</li>
+    <li>Enter this address and press Go: <code class="addr">arjunhanvi.github.io/DD</code> Then choose “Download DDTube for Android TV”.</li>
+    <li>If Android asks, allow Downloader to install unknown apps, then choose Install.</li>
   </ol>
+  <h3>Already have DDTube?</h3>
+  <p>Install over it, or use Settings, then the update entry, in the app. Your sign-in, history and settings stay.</p>
+  <h3>Check the file</h3>
+  <p class="soft">SHA-256 of DDTube-universal.apk, version <span id="shaver">2.6.0</span>. The one file fits every Android TV.</p>
+  <code class="addr" id="sha">66ae30433d46ebcd31b1b316be9f28341927ddb95923e0c92c59b58e09b7fe21</code>
+  <p class="soft"><a id="rel" href="https://github.com/arjunhanvi/DD/releases/latest">Release notes and other files</a></p>
+</div></section>
 
-  <h2>What it does</h2>
+<section id="samsung"><div class="in">
+  <h2>Samsung TV</h2>
+  <p class="state">In development, not ready to use</p>
+  <p>Samsung TVs run Tizen, not Android, so the Android app cannot be installed on them. A separate web version for the TV's own browser is being built.</p>
   <ul>
-    <li>Signs in with <strong>your own</strong> Google / YouTube account</li>
-    <li>Your home feed, subscriptions, playlists and watch history</li>
-    <li>Ad-free playback, plus SponsorBlock and ContentBlock</li>
-    <li>Search, Shorts, chapters, captions, quality and speed controls</li>
-    <li>Installs <strong>alongside</strong> official YouTube — it replaces nothing</li>
+    <li>It has not been tested on a real Samsung TV yet.</li>
+    <li>It cannot list or search videos yet.</li>
+    <li>It plays videos in YouTube's own player, so YouTube may show ads.</li>
+    <li>It has no sign-in. History would stay on the TV.</li>
   </ul>
+  <p>Until it is ready, use the YouTube app on your Samsung TV, or plug in an Android TV or Google TV stick and install DDTube on that.</p>
+  <p class="soft">Helping to test? <a href="tv/">Open the development version</a> in the TV's Internet app and play its test video. It is a web page, not an installed app.</p>
+</div></section>
 
-  <div class="note">
-    <strong>Honest status:</strong> DDTube has not yet been tested on a television by its
-    author. The build is verified and signed, but sign-in, playback, ad blocking and
-    SponsorBlock are unverified at runtime. Please report anything that misbehaves.
-  </div>
+<section id="other"><div class="in">
+  <h2>Other TVs</h2>
+  <p>DDTube does not run on LG (webOS), Roku, Apple TV or older TVs without apps. An Android TV or Google TV stick plugged into the TV is the way to use it there.</p>
+  <table>
+    <tr><th>Device</th><th>State</th></tr>
+    <tr><td>Android TV and Google TV</td><td>Available. The app accepts Android 4.2 and later; this version was checked on an Android 14 TV emulator.</td></tr>
+    <tr><td>Amazon Fire TV (Fire OS)</td><td>Based on Android, so it should install. Not tested.</td></tr>
+    <tr><td>Samsung (Tizen)</td><td>In development.</td></tr>
+    <tr><td>LG, Roku, Apple TV</td><td>Not supported.</td></tr>
+  </table>
+</div></section>
 
-  <footer>
-    DDTube is unofficial and is not affiliated with, endorsed by, or produced by Google LLC
-    or YouTube. Built on <a href="https://github.com/yuliskov/SmartTube">SmartTube</a> (MIT).
-    &middot; <a href="https://github.com/arjunhanvi/DD">Source</a>
-    &middot; <a href="https://github.com/arjunhanvi/DD/releases">All releases</a>
-  </footer>
-
-</div>
+<footer><div class="in">
+  DDTube is based on SmartTube. It is unofficial and not affiliated with Google, YouTube or Samsung.
+  <a href="https://github.com/arjunhanvi/DD/tree/ddtube">Source code</a>
+</div></footer>
+<script>
+(function () {
+  var ua = navigator.userAgent, $ = function (i) { return document.getElementById(i); };
+  var no = /Web0S|webOS|Roku|AppleTV/i.test(ua), tizen = !no && /Tizen|SMART-TV/i.test(ua) && !/Android/i.test(ua), android = /Android/i.test(ua) && !/Mobile/i.test(ua);
+  var mine = tizen ? 'samsung' : android ? 'android' : no ? 'other' : '';
+  if (mine) {
+    $('p-' + mine).className = $(mine).className = 'you';
+    $('found').textContent = {samsung: 'This looks like a Samsung TV.', android: 'This looks like an Android device.', other: 'This looks like a TV that DDTube does not run on.'}[mine];
+    $('p-' + mine).focus();
+  }
+  // The newest release, if GitHub answers; otherwise the version written in this page stays.
+  var x = new XMLHttpRequest();
+  x.open('GET', 'https://api.github.com/repos/arjunhanvi/DD/releases/latest');
+  x.onload = function () {
+    try {
+      var r = JSON.parse(x.responseText), a = r.assets.filter(function (f) { return f.name === 'DDTube-universal.apk'; })[0];
+      if (!a || !/^sha256:[0-9a-f]{64}$/.test(a.digest)) { return; }
+      var d = new Date(r.published_at), v = r.tag_name.replace(/^v/, '');
+      $('ver').textContent = $('shaver').textContent = v;
+      $('date').textContent = d.getUTCDate() + ' ' + 'January February March April May June July August September October November December'.split(' ')[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
+      $('sha').textContent = a.digest.slice(7);
+    } catch (e) { /* keep what the page says */ }
+  };
+  x.send();
+})();
+</script>
 </body>
 </html>

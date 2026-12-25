@@ -12,6 +12,9 @@ estimates.
 
 ## 1. Why there is no local baseline yet
 
+> Written at Stage 0. Since December 2026 there is an emulator; see [PERFORMANCE.md](../../docs/PERFORMANCE.md)
+> and `cpu-time.sh` / `video-start.sh` in this folder. The harness below still waits for a real TV.
+
 As of the Stage 0 commit, **no runtime metric has been measured.** The development
 machine has:
 
