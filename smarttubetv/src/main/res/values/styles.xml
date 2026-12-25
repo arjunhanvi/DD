@@ -27,6 +27,9 @@
 
     <!-- Color scheme: Teal (Default) -->
     <style name="App.Theme.Leanback.Player" parent="Theme.Leanback">
+        <!-- DDTube: circular loading indicators are a turning star. -->
+        <item name="android:progressBarStyle">@style/Widget.DDTube.Spinner</item>
+        <item name="android:progressBarStyleLarge">@style/Widget.DDTube.Spinner</item>
         <!-- <item name="android:windowBackground">@null</item> -->
         <!-- NOTE: don't use transparency because the BackgroundManager won't work (BackgroundManager:778) -->
         <item name="android:windowBackground">@android:color/black</item>
@@ -48,6 +51,9 @@
         <item name="android:windowContentOverlay">@null</item>
     </style>
     <style name="App.Theme.Leanback.Browse" parent="Theme.Leanback.Browse">
+        <!-- DDTube: circular loading indicators are a turning star. -->
+        <item name="android:progressBarStyle">@style/Widget.DDTube.Spinner</item>
+        <item name="android:progressBarStyleLarge">@style/Widget.DDTube.Spinner</item>
         <item name="android:windowBackground">@color/shelf_background_dark</item>
         <item name="brandColor">@color/fastlane_background_dark</item>
         <item name="brandAccentColor">@color/fastlane_background</item>
@@ -71,6 +77,9 @@
         <item name="android:windowContentOverlay">@null</item>
     </style>
     <style name="App.Theme.Leanback.GuidedStep" parent="Theme.Leanback.GuidedStep">
+        <!-- DDTube: circular loading indicators are a turning star. -->
+        <item name="android:progressBarStyle">@style/Widget.DDTube.Spinner</item>
+        <item name="android:progressBarStyleLarge">@style/Widget.DDTube.Spinner</item>
         <item name="android:windowBackground">@color/shelf_background_dark</item>
         <item name="shelfBackground">@color/shelf_background_dark</item>
         <!-- Disable activity transition animations -->
@@ -82,6 +91,9 @@
     </style>
     <!-- AppDialogFragment style -->
     <style name="App.Theme.Leanback.Preferences.Base" parent="Theme.Leanback">
+        <!-- DDTube: circular loading indicators are a turning star. -->
+        <item name="android:progressBarStyle">@style/Widget.DDTube.Spinner</item>
+        <item name="android:progressBarStyleLarge">@style/Widget.DDTube.Spinner</item>
         <item name="preferenceTheme">@style/PreferenceThemeOverlay.v14.Leanback</item>
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>
@@ -363,6 +375,16 @@
         <item name="android:textSize">@dimen/ddtube_text_meta</item>
     </style>
 
+    <style name="Widget.DDTube.Spinner" parent="@android:style/Widget.ProgressBar">
+        <item name="android:indeterminateDrawable">@drawable/ddtube_spinner</item>
+        <item name="android:indeterminateOnly">true</item>
+        <item name="android:indeterminateDuration">1400</item>
+        <item name="android:interpolator">@android:anim/linear_interpolator</item>
+        <item name="android:minWidth">@dimen/ddtube_spinner_small</item>
+        <item name="android:maxWidth">@dimen/ddtube_spinner_large</item>
+        <item name="android:minHeight">@dimen/ddtube_spinner_small</item>
+        <item name="android:maxHeight">@dimen/ddtube_spinner_large</item>
+    </style>
     <style name="ProgressBarHorizontal.DDTube" parent="@android:style/Widget.ProgressBar.Horizontal">
         <item name="android:progressDrawable">@drawable/ddtube_card_progress</item>
     </style>

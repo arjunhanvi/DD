@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DDTube: the page and player loading indicator (ProgressBarManager). -->
+<ProgressBar xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Widget.DDTube.Spinner"
+    android:layout_width="@dimen/ddtube_spinner_large"
+    android:layout_height="@dimen/ddtube_spinner_large" />
