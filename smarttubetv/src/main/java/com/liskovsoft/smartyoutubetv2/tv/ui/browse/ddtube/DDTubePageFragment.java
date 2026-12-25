@@ -516,6 +516,11 @@ public abstract class DDTubePageFragment extends Fragment implements BrowseSuppo
 
     /** One titled horizontal row of cards, styled like the main shelf. */
     private class ShelfRowPresenter extends Presenter {
+        // The rows share their cards: a new row reuses the views of the one that scrolled away.
+        private final RecyclerView.RecycledViewPool mCardPool = new RecyclerView.RecycledViewPool();
+        private final Presenter mCardPresenter = new VideoCardPresenter().setShelfMode(true);
+        private static final int CARDS_KEPT = 12;
+
         @Override
         public ViewHolder onCreateViewHolder(ViewGroup parent) {
             android.content.Context context = parent.getContext();
@@ -545,6 +550,8 @@ public abstract class DDTubePageFragment extends Fragment implements BrowseSuppo
             header.addView(title);
             row.addView(header, tlp);
             HorizontalGridView grid = new HorizontalGridView(context);
+            mCardPool.setMaxRecycledViews(0, CARDS_KEPT); // one presenter, so one view type: 0
+            grid.setRecycledViewPool(mCardPool);
             grid.setPadding(start, 0, start, 0);
             grid.setClipChildren(false);
             grid.setClipToPadding(false);
@@ -577,7 +584,7 @@ public abstract class DDTubePageFragment extends Fragment implements BrowseSuppo
                         .apply(com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil.glideOptions()).circleCrop().into(icon);
             }
             HorizontalGridView grid = (HorizontalGridView) row.getChildAt(1);
-            ArrayObjectAdapter cards = new ArrayObjectAdapter(new VideoCardPresenter().setShelfMode(true));
+            ArrayObjectAdapter cards = new ArrayObjectAdapter(mCardPresenter);
             cards.addAll(0, shelf.videos);
             grid.setAdapter(bridge(cards, DDTubePageFragment.this::onVideoClicked));
         }

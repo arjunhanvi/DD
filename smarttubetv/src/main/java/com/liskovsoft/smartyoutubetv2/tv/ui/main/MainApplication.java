@@ -6,6 +6,7 @@ import androidx.annotation.NonNull;
 import androidx.multidex.MultiDexApplication;
 import androidx.work.Configuration;
 
+import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection;
@@ -38,6 +39,8 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.webbrowser.WebBrowserActivity;
 import org.conscrypt.Conscrypt;
 
 import java.lang.Thread.UncaughtExceptionHandler;
+import java.io.File;
+import java.io.IOException;
 import java.security.Provider;
 import java.security.Security;
 
@@ -68,14 +71,19 @@ public class MainApplication extends MultiDexApplication implements Configuratio
 
         // Important: Initialize the native Conscrypt provider BEFORE reading any configs/SharedPreferences.
         // Otherwise, early disk I/O shifts the ClassLoader on some Android TV devices, causing silent JNI linking errors.
-        Provider conscryptProvider = null;
-        try {
-            conscryptProvider = Conscrypt.newProvider();
-        } catch (Throwable e) {
-            // UnsatisfiedLinkError
-        }
+        // DDTube: loading it took 11% of the main thread's start time on every launch, while the
+        // setting is off by default on Android 5+. A marker file tells whether it was on last
+        // time, which needs no config read, so the order above still holds for those who use it.
+        File conscryptMarker = new File(getFilesDir(), "conscrypt_enabled");
+        Provider conscryptProvider = conscryptMarker.exists() ? newConscryptProvider() : null;
+        boolean conscryptEnabled = NetworkData.instance(this).isConscryptEnabled();
 
-        if (conscryptProvider != null && NetworkData.instance(this).isConscryptEnabled()) {
+        if (conscryptEnabled && conscryptProvider == null) {
+            conscryptProvider = newConscryptProvider(); // the first start since it was turned on
+        }
+        updateMarker(conscryptMarker, conscryptEnabled);
+
+        if (conscryptProvider != null && conscryptEnabled) {
             try {
                 Security.insertProviderAt(conscryptProvider, 1);
             } catch (Throwable e) {
@@ -85,6 +93,29 @@ public class MainApplication extends MultiDexApplication implements Configuratio
 
         setupGlobalExceptionHandler();
         setupViewManager();
+    }
+
+    private static Provider newConscryptProvider() {
+        try {
+            return Conscrypt.newProvider();
+        } catch (Throwable e) {
+            return null; // UnsatisfiedLinkError
+        }
+    }
+
+    private static void updateMarker(File marker, boolean enabled) {
+        if (marker.exists() == enabled) {
+            return;
+        }
+        try {
+            if (enabled) {
+                marker.createNewFile();
+            } else {
+                marker.delete();
+            }
+        } catch (IOException | SecurityException e) {
+            Log.e("MainApplication", "Conscrypt marker: %s", e);
+        }
     }
 
     /**

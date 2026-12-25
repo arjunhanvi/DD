@@ -78,6 +78,7 @@ public class MarqueeTextViewCompat extends TextView {
     private boolean mAttached;
     private boolean mLaidOut;
     private boolean mIsMarqueeEnabled;
+    private int mHeightMeasureSpec;
 
     public MarqueeTextViewCompat(Context context) {
         super(context);
@@ -161,7 +162,10 @@ public class MarqueeTextViewCompat extends TextView {
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);
-        if (mTextView != null) {
+        // DDTube: the scrolling copy is measured only while the text may scroll. Measuring every
+        // title and subtitle twice was a visible part of building a row of cards.
+        mHeightMeasureSpec = heightMeasureSpec;
+        if (mTextView != null && mIsMarqueeEnabled) {
             mTextView.measure(MeasureSpec.UNSPECIFIED, heightMeasureSpec);
         }
     }
@@ -170,11 +174,13 @@ public class MarqueeTextViewCompat extends TextView {
     protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
         super.onLayout(changed, left, top, right, bottom);
         if (mTextView != null) {
-            mTextView.layout(left, top, left + mTextView.getMeasuredWidth(), bottom);
+            if (mIsMarqueeEnabled) {
+                mTextView.layout(left, top, left + mTextView.getMeasuredWidth(), bottom);
+                updateFps();
+            }
 
             mLaidOut = true;
 
-            updateFps();
             updateTextFullyVisible();
             updateMarquee();
         }
@@ -351,7 +357,14 @@ public class MarqueeTextViewCompat extends TextView {
         if (Build.VERSION.SDK_INT <= 19)
             return;
 
+        boolean wasEnabled = mIsMarqueeEnabled;
         mIsMarqueeEnabled = where == TruncateAt.MARQUEE;
+
+        if (mIsMarqueeEnabled && !wasEnabled && mTextView != null && mLaidOut) {
+            mTextView.measure(MeasureSpec.UNSPECIFIED, mHeightMeasureSpec);
+            mTextView.layout(getLeft(), getTop(), getLeft() + mTextView.getMeasuredWidth(), getBottom());
+            updateFps();
+        }
 
         updateMarquee();
     }

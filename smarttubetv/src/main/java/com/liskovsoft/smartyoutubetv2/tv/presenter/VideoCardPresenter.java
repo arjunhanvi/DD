@@ -178,6 +178,9 @@ public class VideoCardPresenter extends LongClickPresenter {
                 // com.liskovsoft.smartyoutubetv2.tv.util.CacheGlideModule
                 // Cache makes app crashing on old android versions
                 .diskCacheStrategy(VERSION.SDK_INT > 21 ? DiskCacheStrategy.ALL : DiskCacheStrategy.NONE)
+                // DDTube: a card scrolled back into view shows its picture at once instead of reading
+                // and decoding it again. Glide sizes this cache by the device's memory.
+                .skipMemoryCache(false)
                 .listener(mErrorListener)
                 .error(
                     // Updated thumbnail url not found

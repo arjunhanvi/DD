@@ -12,9 +12,15 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
  * for it while a card rests under the focus makes the click start from the cache.
  * The lookup fires only after the focus has rested for {@link #DWELL_MS}, so moving
  * across a row does not send a request per card, and each video is asked once.
+ *
+ * <p>The first lookup of a session is the heavy one: it starts a WebView on the main
+ * thread and solves YouTube's playback challenge. Measured, that was a fifth of all work
+ * done while browsing, so it waits for a longer rest ({@link #FIRST_DWELL_MS}).
+ * Not much longer: it is also what saves about ten seconds when the first video opens.
  */
 public final class StartPrefetcher {
-    static final long DWELL_MS = 700;
+    static final long DWELL_MS = 1_000;
+    static final long FIRST_DWELL_MS = 2_000;
     private static Handler sHandler;
     private static Runnable sPending;
     private static String sLastVideoId;
@@ -40,7 +46,12 @@ public final class StartPrefetcher {
             sLastVideoId = target.videoId;
             MediaServiceManager.instance().loadFormatInfo(target, formatInfo -> {});
         };
-        sHandler.postDelayed(sPending, DWELL_MS);
+        sHandler.postDelayed(sPending, dwellMs(sLastVideoId));
+    }
+
+    /** Pure decision, unit-tested. */
+    static long dwellMs(String lastVideoId) {
+        return lastVideoId == null ? FIRST_DWELL_MS : DWELL_MS;
     }
 
     /** Pure decision, unit-tested. */

@@ -5,7 +5,9 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Locale;
 import java.util.TimeZone;
 import java.util.regex.Matcher;
@@ -26,6 +28,18 @@ public final class MetadataFormatter {
     private static final Pattern SHORT_AGE = Pattern.compile("^(\\d+)\\s*(y|yr|mo|w|d|h|min|m|s)\\s+ago$", Pattern.CASE_INSENSITIVE);
     private static final String[] DATE_FORMATS = {"MMM d, yyyy", "MMMM d, yyyy", "d MMM yyyy"};
 
+    private static final long DAY_MS = 86_400_000L;
+    private static final int MAX_CACHED = 300;
+    /** Lines already rewritten today: a card is bound again each time it scrolls into view. */
+    private static final Map<String, String> sCache = new LinkedHashMap<String, String>(64, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, String> eldest) {
+            return size() > MAX_CACHED;
+        }
+    };
+    private static long sCacheDay = -1;
+    private static SimpleDateFormat[] sDateParsers;
+
     private MetadataFormatter() {
     }
 
@@ -34,6 +48,21 @@ public final class MetadataFormatter {
         if (line == null || line.isEmpty()) {
             return line;
         }
+        synchronized (sCache) {
+            if (sCacheDay != nowMs / DAY_MS) { // ages count in whole days
+                sCacheDay = nowMs / DAY_MS;
+                sCache.clear();
+            }
+            String result = sCache.get(line);
+            if (result == null) {
+                result = normalizeUncached(line, nowMs);
+                sCache.put(line, result);
+            }
+            return result;
+        }
+    }
+
+    private static String normalizeUncached(String line, long nowMs) {
         // Bullets, middle dots and wide gaps (music cards use spaces) all separate parts.
         // Music cards separate parts with " \u00a0 " (space, no-break space, space).
         String[] parts = line.split("[\\s\u00a0]*[\u2022\u00b7][\\s\u00a0]*|[\\s\u00a0]{2,}");
@@ -203,11 +232,45 @@ public final class MetadataFormatter {
         return n + " " + unit + (n == 1 ? "" : "s") + " ago";
     }
 
+    /** Every accepted date ends in a four-digit year; a parser is slow to build. */
+    private static boolean mayBeDate(String text) {
+        int length = text.length();
+        if (length < 10 || length > 18) { // "1 May 2026" to "September 30, 2026"
+            return false;
+        }
+        for (int i = length - 4; i < length; i++) {
+            if (text.charAt(i) < '0' || text.charAt(i) > '9') {
+                return false;
+            }
+        }
+        return text.charAt(length - 5) == ' ';
+    }
+
+    /** Kept, because building one costs far more than using it. Not thread-safe: see {@link #parseDate}. */
+    private static SimpleDateFormat[] dateParsers() {
+        if (sDateParsers == null) {
+            SimpleDateFormat[] parsers = new SimpleDateFormat[DATE_FORMATS.length];
+            for (int i = 0; i < parsers.length; i++) {
+                parsers[i] = new SimpleDateFormat(DATE_FORMATS[i], Locale.ENGLISH);
+                parsers[i].setLenient(false);
+                parsers[i].setTimeZone(TimeZone.getTimeZone("UTC"));
+            }
+            sDateParsers = parsers;
+        }
+        return sDateParsers;
+    }
+
     private static Date parseDate(String text) {
-        for (String format : DATE_FORMATS) {
-            SimpleDateFormat parser = new SimpleDateFormat(format, Locale.ENGLISH);
-            parser.setLenient(false);
-            parser.setTimeZone(TimeZone.getTimeZone("UTC"));
+        if (!mayBeDate(text)) {
+            return null;
+        }
+        synchronized (sCache) {
+            return parseWithKeptParsers(text);
+        }
+    }
+
+    private static Date parseWithKeptParsers(String text) {
+        for (SimpleDateFormat parser : dateParsers()) {
             try {
                 Date date = parser.parse(text);
                 if (date != null && parser.format(date).equalsIgnoreCase(text)) {
