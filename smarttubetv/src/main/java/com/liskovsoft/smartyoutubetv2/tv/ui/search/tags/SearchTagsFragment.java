@@ -136,7 +136,7 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
         setupDDTubeSearch(view);
     }
 
-    /** DDTube: the same sidebar as the main screen, opened with LEFT and gone otherwise. */
+    /** DDTube: the same sidebar as the main screen: icons always, names too while it has focus. */
     private void addSidebar(ViewGroup root) {
         android.content.Context context = getContext();
         if (context == null) {
@@ -144,23 +144,39 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
         }
         mSidebar = new android.widget.LinearLayout(context);
         mSidebar.setOrientation(android.widget.LinearLayout.VERTICAL);
-        mSidebar.setBackgroundColor(ContextCompat.getColor(context, R.color.ddtube_background));
         int inset = getResources().getDimensionPixelSize(R.dimen.ddtube_space_m);
-        mSidebar.setPadding(inset, getResources().getDimensionPixelSize(R.dimen.ddtube_rail_top_padding), inset, 0);
-        mSidebar.setVisibility(View.GONE);
+        mSidebar.setPadding(inset, getResources().getDimensionPixelSize(R.dimen.ddtube_search_rail_top), inset, 0);
         addSidebarRow(R.drawable.ddtube_nav_search, R.string.ddtube_rail_search, 0);
+        addSidebarGap(R.dimen.ddtube_space_s);
         addSidebarRow(R.drawable.ddtube_nav_home, R.string.header_home, MediaGroup.TYPE_HOME);
         addSidebarRow(R.drawable.ddtube_nav_shorts, R.string.header_shorts, MediaGroup.TYPE_SHORTS);
         addSidebarRow(R.drawable.ddtube_nav_subscriptions, R.string.header_subscriptions, MediaGroup.TYPE_SUBSCRIPTIONS);
         addSidebarRow(R.drawable.ddtube_nav_library, R.string.ddtube_header_library, DDTubeFlags.SECTION_LIBRARY);
-        addSidebarGap(R.dimen.ddtube_space_s);
+        addSidebarSeparator();
         addSidebarRow(R.drawable.ddtube_nav_music, R.string.header_music, MediaGroup.TYPE_MUSIC);
         addSidebarRow(R.drawable.ddtube_nav_live, R.string.ddtube_header_live, MediaGroup.TYPE_LIVE);
         addSidebarRow(R.drawable.ddtube_nav_gallery, R.string.ddtube_header_gallery, DDTubeFlags.SECTION_GALLERY);
-        addSidebarGap(R.dimen.ddtube_space_l);
+        addSidebarGap(R.dimen.ddtube_nav_settings_gap);
         addSidebarRow(R.drawable.ddtube_nav_settings, R.string.header_settings, MediaGroup.TYPE_SETTINGS);
-        root.addView(mSidebar, new ViewGroup.LayoutParams(
+        // The column keeps its full width; closed, the panel around it is as wide as the icons.
+        mSidebarPanel = new android.widget.FrameLayout(context);
+        mSidebarPanel.setBackgroundColor(ContextCompat.getColor(context, R.color.ddtube_background));
+        mSidebarPanel.addView(mSidebar, new ViewGroup.LayoutParams(
                 getResources().getDimensionPixelSize(R.dimen.ddtube_nav_rail_expanded_width), ViewGroup.LayoutParams.MATCH_PARENT));
+        root.addView(mSidebarPanel, new ViewGroup.LayoutParams(
+                getResources().getDimensionPixelSize(R.dimen.ddtube_nav_rail_collapsed_width), ViewGroup.LayoutParams.MATCH_PARENT));
+        setSidebarOpen(false);
+    }
+
+    private void addSidebarSeparator() {
+        View line = new View(getContext());
+        line.setBackgroundColor(ContextCompat.getColor(getContext(), R.color.ddtube_divider));
+        android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, Math.round(getResources().getDisplayMetrics().density)));
+        int margin = getResources().getDimensionPixelSize(R.dimen.ddtube_nav_divider_margin);
+        lp.setMargins(getResources().getDimensionPixelSize(R.dimen.ddtube_space_m), margin, 0, margin);
+        mSidebar.addView(line, lp);
+        mSidebarLine = line;
     }
 
     private void addSidebarGap(int heightRes) {
@@ -183,7 +199,8 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
         row.setCompoundDrawablePadding(padding);
         row.setPadding(padding, 0, padding, 0);
         row.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        row.setText(titleRes);
+        row.setTag(titleRes);
+        row.setContentDescription(getString(titleRes));
         row.setTextColor(content);
         row.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, getResources().getDimension(R.dimen.ddtube_text_button));
         row.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
@@ -212,6 +229,30 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
     }
 
     private android.widget.LinearLayout mSidebar;
+    private android.widget.FrameLayout mSidebarPanel;
+    private View mSidebarLine;
+    private boolean mSidebarOpen;
+
+    /** Closed, the sidebar is an icon column that only openSidebar() can give focus to. */
+    private void setSidebarOpen(boolean open) {
+        mSidebarOpen = open;
+        ViewGroup.LayoutParams lp = mSidebarPanel.getLayoutParams();
+        lp.width = getResources().getDimensionPixelSize(open
+                ? R.dimen.ddtube_nav_rail_expanded_width : R.dimen.ddtube_nav_rail_collapsed_width);
+        mSidebarPanel.setLayoutParams(lp);
+        // The frame around the panel does not clip: the line is cut to the icon column here.
+        int inset = getResources().getDimensionPixelSize(R.dimen.ddtube_space_m);
+        mSidebarLine.getLayoutParams().width = open ? ViewGroup.LayoutParams.MATCH_PARENT : lp.width - 2 * inset;
+        mSidebarLine.requestLayout();
+        mSidebar.setDescendantFocusability(open ? ViewGroup.FOCUS_AFTER_DESCENDANTS : ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+        for (int i = 0; i < mSidebar.getChildCount(); i++) {
+            View row = mSidebar.getChildAt(i);
+            if (row instanceof android.widget.TextView) {
+                ((android.widget.TextView) row).setText(open ? getString((int) row.getTag()) : "");
+            }
+        }
+    }
+
     /** What had focus when the sidebar opened. */
     private View mFocusBeforeSidebar;
 
@@ -220,7 +261,7 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
             return false;
         }
         mFocusBeforeSidebar = getView().findFocus();
-        mSidebar.setVisibility(View.VISIBLE);
+        setSidebarOpen(true);
         return mSidebar.getChildAt(0).requestFocus(); // Search: the current destination
     }
 
@@ -230,7 +271,7 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
         if (previous == null || !previous.isShown() || !previous.requestFocus()) {
             showKeyboard();
         }
-        mSidebar.setVisibility(View.GONE);
+        setSidebarOpen(false);
     }
 
     /** Opens (or returns to) the keyboard. */
@@ -249,7 +290,7 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
      * results, if there are any), and only then leaves Search.
      */
     public boolean handleBack() {
-        if (mSidebar != null && mSidebar.getVisibility() == View.VISIBLE) {
+        if (mSidebarOpen) {
             closeSidebar();
             return true;
         }
@@ -334,14 +375,13 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
             }
         });
 
-        // LEFT from the keyboard: the suggestion on that level, else the field controls.
+        // LEFT from the keyboard: the suggestion on that level, else the sidebar.
         mKeyboard.setLeftEdgeHandler(row -> {
             int count = mSuggestions.getChildCount();
             if (count > 0) {
                 return mSuggestions.getChildAt(Math.max(0, Math.min(row - 1, count - 1))).requestFocus();
             }
-            View orb = mBar.findViewById(R.id.lb_search_bar_search_orb);
-            return orb != null && orb.requestFocus();
+            return openSidebar();
         });
 
         // The panel steps aside while focus is in the results, and comes back on UP.

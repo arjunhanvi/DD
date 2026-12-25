@@ -71,8 +71,8 @@
          and does NOT reflow when the rail expands: the expanded labels are drawn
          over the rows instead, which is how the official TV app behaves and what
          keeps expansion free of any measure/layout pass. -->
-    <!-- DDTube: the sidebar is temporary. Closed it takes no space; it opens on LEFT or BACK. -->
-    <dimen name="ddtube_nav_rail_collapsed_width">0dp</dimen>
+    <!-- DDTube: the collapsed sidebar stays on screen as an icon column. -->
+    <dimen name="ddtube_nav_rail_collapsed_width">72dp</dimen>
     <!-- Expanded panel width. Reference: content starts ~8% collapsed and
          ~27% expanded; on a 960dp-wide TV that is ~77dp and ~259dp. -->
     <dimen name="ddtube_nav_rail_expanded_width">240dp</dimen>
@@ -362,6 +362,12 @@
     <dimen name="ddtube_duration_badge_inset">6dp</dimen>
     <dimen name="ddtube_duration_badge_pad_h">5dp</dimen>
     <dimen name="ddtube_duration_badge_pad_v">3dp</dimen>
-    <!-- DDTube: the sidebar panel on the Search screen. -->
+    <!-- Black strip under the rail: rail 72 + most of the gap to the content edge (120). -->
+    <dimen name="ddtube_rail_mask_width">112dp</dimen>
+    <dimen name="ddtube_spinner_large">56dp</dimen>
+    <dimen name="ddtube_spinner_small">32dp</dimen>
+    <!-- DDTube: the sidebar on the Search screen. -->
     <dimen name="ddtube_search_rail_row">40dp</dimen>
+    <!-- Its icons line up with those of the main screen, where the account row comes first. -->
+    <dimen name="ddtube_search_rail_top">71dp</dimen>
 </resources>
