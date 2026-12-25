@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- YouTube's player needs to know which site embeds it (error 153 without it). -->
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex">
+<title>DDTube for Samsung TV</title>
+<link rel="icon" href="../assets/star.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<nav id="rail" data-group="rail" aria-label="Main menu"></nav>
+<main id="view"></main>
+<div id="brand"><img src="../assets/star.png" alt=""><span>DDTube</span><em id="stage"></em></div>
+<section id="player" hidden>
+  <div id="stagebox"><div id="yt"></div></div>
+  <div id="bar">
+    <h2 id="ptitle"></h2><p id="pchannel"></p>
+    <div id="track"><i id="fill"></i></div>
+    <p id="times"><span id="ptime"></span><span id="phint">OK pause &nbsp; ◀ ▶ skip 10 s &nbsp; BACK leave</span></p>
+  </div>
+  <div id="pstate" hidden><img class="spin" src="../assets/star.png" alt="Loading"><p id="pmsg"></p><div id="pbuttons" data-group="pbuttons"></div></div>
+</section>
+<noscript>DDTube needs JavaScript.</noscript>
+<script src="config.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
