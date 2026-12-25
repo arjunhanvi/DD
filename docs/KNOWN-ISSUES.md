@@ -13,7 +13,7 @@
 - **The numbers come from an emulator.** Speed on a TCL or another real TV has not been measured.
 - **Signed-in pages were not checked in this round.** The test TV has no account: Subscriptions, Liked, Watch later and
   Playlists with real content still need a look on a real TV.
-- After 2.6.0 the rows of a Library or Subscriptions page share their cards. Only a page with one row could be tried, because
+- Since 2.6.1 the rows of a Library or Subscriptions page share their cards. Only a page with one row could be tried, because
   several rows need an account: check these pages first on a real TV.
 - An update in the app stops at Android's own question whether DDTube may install apps. That is intended.
 

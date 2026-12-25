@@ -1,6 +1,6 @@
 # Speed of the Android app
 
-26 December 2026. Version 2.6.0 compared with the changes made after it (not released yet).
+26 December 2026. Version 2.6.0 compared with the changes released as 2.6.1.
 
 ## How far these numbers can be trusted
 
