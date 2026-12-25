@@ -6,9 +6,11 @@ import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.common.LeanbackActivity;
+import com.liskovsoft.smartyoutubetv2.tv.ui.intro.IntroOverlay;
 
 public class BrowseActivity extends LeanbackActivity {
     private static final String TAG = BrowseActivity.class.getSimpleName();
+    private IntroOverlay mIntro;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -18,6 +20,9 @@ public class BrowseActivity extends LeanbackActivity {
         } catch (NoClassDefFoundError e) {
             // Failed resolution of: Landroidx/lifecycle/ViewTreeLifecycleOwner;
             MessageHelpers.showMessage(this, e.getMessage());
+        }
+        if (savedInstanceState == null) {
+            mIntro = IntroOverlay.attachIfDue(this);
         }
     }
 
@@ -35,7 +40,20 @@ public class BrowseActivity extends LeanbackActivity {
     }
 
     @Override
+    protected void onPause() {
+        super.onPause();
+        // Another screen (a dialog, an account choice) came up: nothing may cover it.
+        if (mIntro != null) {
+            mIntro.remove();
+            mIntro = null;
+        }
+    }
+
+    @Override
     public boolean dispatchKeyEvent(android.view.KeyEvent event) {
+        if (mIntro != null && mIntro.dispatchKeyEvent(event)) {
+            return true;
+        }
         // DDTube: a key press cancels a pending "focus Home content" from BACK.
         if (event.getAction() == android.view.KeyEvent.ACTION_DOWN
                 && event.getKeyCode() != android.view.KeyEvent.KEYCODE_BACK) {

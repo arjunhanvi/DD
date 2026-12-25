@@ -69,7 +69,7 @@ method and for what each one is for.
 | OkHttp Profiler 1.0.8 (debug builds only) | LocaleBro | Apache 2.0 |
 | **ZXing core 3.3.3** | ZXing Authors | Apache 2.0 |
 | Roboto typeface | Google LLC | Apache 2.0 — the Android platform family, requested as `sans-serif`; not bundled |
-| League Gothic typeface | The League of Moveable Type (Tyler Finck, Caroline Hadilaksono, Micah Rich) | SIL Open Font License 1.1 — revival of Alternate Gothic No. 1; used only to render the DDTube wordmark artwork (`tools/make_brand.py`); font and licence in `tools/brand/fonts/`, not bundled in the APK |
+| League Gothic typeface | The League of Moveable Type (Tyler Finck, Caroline Hadilaksono, Micah Rich) | SIL Open Font License 1.1 — revival of Alternate Gothic No. 1; used only to render the DDTube wordmark artwork (`tools/make_brand.py`) and the shapes of its six letters in the intro (`tools/make_intro_assets.py`); font and licence in `tools/brand/fonts/`, not bundled in the APK |
 
 ### Note on J2V8 and the Eclipse Public License
 

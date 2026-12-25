@@ -5,6 +5,7 @@ import android.os.Bundle;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.SplashPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.SplashView;
 import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
+import com.liskovsoft.smartyoutubetv2.tv.ui.intro.IntroOverlay;
 
 public class SplashActivity extends MotherActivity implements SplashView {
     private static final String TAG = SplashActivity.class.getSimpleName();
@@ -16,6 +17,9 @@ public class SplashActivity extends MotherActivity implements SplashView {
         super.onCreate(savedInstanceState);
 
         mNewIntent = getIntent();
+        if (savedInstanceState == null) {
+            IntroOverlay.onAppStart(mNewIntent);
+        }
 
         mPresenter = SplashPresenter.instance(this);
         mPresenter.setView(this);
@@ -29,6 +33,7 @@ public class SplashActivity extends MotherActivity implements SplashView {
         super.onNewIntent(intent);
 
         mNewIntent = intent;
+        IntroOverlay.onAppStart(intent);
 
         mPresenter.onViewInitialized();
     }
